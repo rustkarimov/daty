@@ -177,6 +177,18 @@
     flex-shrink: 0;
 }
 
+/* Фикс для полей даты и времени */
+.formInput[type="time"],
+.formInput[type="date"] {
+    padding: 6px 12px;
+    height: 40px;
+    min-height: 40px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
 @keyframes fadeInUp {
     from {
         opacity: 0;

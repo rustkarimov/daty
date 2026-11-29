@@ -48,7 +48,7 @@
 
 /* ---- Поля ввода ---- */
 .input {
-    width: 90px;
+    width: 105px;
     height: 32px;
     padding: 4px 8px;
     font-size: 0.85rem;
@@ -159,10 +159,10 @@
     }
     
     .input {
-        width: 75px;
-        height: 28px;
-        font-size: 12px;
-        padding: 2px 6px;
+        width: 115px;
+        height: 40px;
+        font-size: 16px; /* Обязательно 16px, чтобы iOS не приближал экран при клике */
+        padding: 6px 8px;
     }
     
     .iconBtn {
