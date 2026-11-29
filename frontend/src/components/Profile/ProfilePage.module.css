@@ -307,6 +307,60 @@
 }
 
 /* ============================================================ */
+/* ========== АВТОДОПОЛНЕНИЕ АДРЕСА =========================== */
+/* ============================================================ */
+
+.suggestionsWrapper {
+    position: relative;
+}
+
+.suggestionsList {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--gray-100);
+    border: 1px solid var(--gray-300);
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    z-index: 100;
+    list-style: none;
+    padding: 4px 0;
+    margin: 4px 0 0 0;
+    max-height: 250px;
+    overflow-y: auto;
+}
+
+.suggestionItem {
+    padding: 10px 12px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    color: var(--gray-800);
+    border-bottom: 1px solid var(--gray-200);
+    transition: background 0.1s;
+}
+
+.suggestionItem:last-child {
+    border-bottom: none;
+}
+
+.suggestionItemActive {
+    background: white;
+}
+
+.suggestionIcon {
+    color: var(--gray-400);
+    margin-right: 8px;
+}
+
+.suggestionState {
+    padding: 10px 12px;
+    color: var(--gray-500);
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+/* ============================================================ */
 /* ==================== АДАПТИВ =============================== */
 /* ============================================================ */
 
