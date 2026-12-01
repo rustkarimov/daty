@@ -4,7 +4,7 @@
 import json
 import re
 from collections import defaultdict
-from datetime import date
+from datetime import date, datetime
 
 from django.shortcuts import render, get_object_or_404
 from django.http import JsonResponse
@@ -129,21 +129,51 @@ def _collect_clients(master, only_confirmed=False):
             if data['last_visit'] is None or booking.date > data['last_visit']:
                 data['last_visit'] = booking.date
 
-    # 4. Добавляем клиентов из ЧС, которых нет в списке
+    # 4. Добавляем клиентов из ЧС (даже если они удалены из записей)
     for bl in BlacklistedClient.objects.filter(master=master):
-        if bl.phone not in clients_data:
-            bl_hash = compute_phone_hash(bl.phone, key)
-            if bl_hash not in clients_data:
-                clients_data[bl.phone] = {
-                    'names': {bl.name or 'Без имени'},
-                    'phone': format_phone(bl.phone),
-                    'phone_raw': bl.phone,
-                    'total_visits': 0,
-                    'first_visit': None,
-                    'last_visit': None,
-                    'services': {},
-                    'is_blacklisted': True,
-                }
+
+        phone_cleaned = bl.phone
+        
+        # Проверяем, есть ли уже этот клиент в нашем словаре (по номеру телефона)
+        # Мы используем номер как ключ, чтобы точно сопоставить с теми, кто есть в Booking
+        if phone_cleaned not in clients_data:
+            # Если нет — создаем для него карточку с нуля
+            clients_data[phone_cleaned] = {
+                'names': {bl.name} if bl.name else set(),
+                'phone': format_phone(phone_cleaned),
+                'phone_raw': phone_cleaned,
+                'total_visits': 0,
+                'first_visit': None,
+                'last_visit': None,
+                'services': {},
+                'is_blacklisted': True,
+            }
+        else:
+            # Если он уже есть (были записи), просто помечаем его как ЧС и добавляем имя
+            clients_data[phone_cleaned]['is_blacklisted'] = True
+            if bl.name:
+                clients_data[phone_cleaned]['names'].add(bl.name)
+
+    # ДОБАВЛЯЕМ: Собираем клиентов из отмененных записей (в т.ч. из ЧС)
+    cancelled_bookings = CancelledBooking.objects.filter(master=master)
+    for cb in cancelled_bookings:
+        phone_cleaned = decrypt_phone_normalized(cb.encrypted_phone, key)
+        if not phone_cleaned:
+            continue
+            
+        client_key = phone_cleaned # или cb.phone_hash, если он там есть
+        
+        if client_key not in clients_data:
+            clients_data[client_key] = {
+                'names': {cb.client_name},
+                'phone': format_phone(phone_cleaned),
+                'phone_raw': phone_cleaned,
+                'total_visits': 0,
+                'first_visit': None,
+                'last_visit': None,
+                'services': {},
+                'is_blacklisted': False,
+            }
 
     return clients_data, blacklisted_phones
 
@@ -375,18 +405,34 @@ def api_blacklist_add(request):
         if not phone_cleaned or len(phone_cleaned) != 11:
             return api_error('Неверный формат номера', status=400)
 
+        # --- 1. ВЫЧИСЛЯЕМ ХЕШ СРАЗУ ---
+        key = master.get_encryption_key()
+        from ..utils.crypto_utils import compute_phone_hash, encrypt_phone
+        phone_hash = compute_phone_hash(phone_cleaned, key)
+
         obj, created = BlacklistedClient.objects.update_or_create(
             master=master,
             phone=phone_cleaned,
             defaults={'name': name, 'reason': reason},
         )
 
-        # Отменяем все будущие записи этого клиента.
-        # Используем phone_hash для быстрого поиска (O(1) по индексу).
-        today = date.today()
-        key = master.get_encryption_key()
-        phone_hash = compute_phone_hash(phone_cleaned, key)
+        # --- 2. СОЗДАЕМ ФАНТОМНУЮ ЗАПИСЬ В ИСТОРИИ ---
+        has_history = CancelledBooking.objects.filter(master=master, phone_hash=phone_hash).exists() if phone_hash else False
+        
+        if not has_history:
+            CancelledBooking.objects.create(
+                master=master,
+                client_name=name or 'Клиент из ЧС',
+                encrypted_phone=encrypt_phone(phone_cleaned, key),
+                phone_hash=phone_hash,
+                date=date.today(),
+                time=datetime.now().time(),
+                cancelled_by='blacklist',
+                reason=f'Добавлен в ЧС: {reason}',
+            )
 
+        # --- 3. ОТМЕНЯЕМ БУДУЩИЕ ЗАПИСИ ---
+        today = date.today()
         cancelled_count = 0
 
         if phone_hash:
@@ -398,12 +444,12 @@ def api_blacklist_add(request):
             )
 
             for booking in future_bookings:
-                # Сохраняем в CancelledBooking
                 CancelledBooking.objects.create(
                     master=master,
                     service=booking.service,
                     client_name=booking.client_name,
                     encrypted_phone=bytes(booking.encrypted_phone),
+                    phone_hash=phone_hash, # Передаем хеш, чтобы он тоже сохранился!
                     client_comment=booking.client_comment,
                     date=booking.date,
                     time=booking.time,
@@ -411,7 +457,6 @@ def api_blacklist_add(request):
                     reason=f'Клиент добавлен в ЧС: {reason}',
                     original_booking_id=booking.id,
                 )
-                # Удаляем оригинальную запись
                 booking.delete()
                 cancelled_count += 1
 
@@ -429,7 +474,9 @@ def api_blacklist_add(request):
 
     except json.JSONDecodeError:
         return api_error('Неверный формат данных', status=400)
-    except Exception:
+    except Exception as e:
+        import logging
+        logging.getLogger(__name__).exception(f'Ошибка добавления в ЧС: {e}')
         return api_error('Ошибка при добавлении в черный список', status=500)
 
 

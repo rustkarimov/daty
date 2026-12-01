@@ -3,7 +3,7 @@ import BlacklistModal from './BlacklistModal';
 import styles from './ClientDetailsModal.module.css';
 import useBodyLock from '../../hooks/useBodyLock';
 
-export default function ClientDetailsModal({ client, onClose }) {
+export default function ClientDetailsModal({ client, onClose, onDataChanged }) {
     useBodyLock();
     const [blacklistModalOpen, setBlacklistModalOpen] = useState(false);
 
@@ -116,8 +116,8 @@ export default function ClientDetailsModal({ client, onClose }) {
                     onClose={() => setBlacklistModalOpen(false)}
                     onSaved={() => {
                         setBlacklistModalOpen(false);
-                        onClose();
-                        window.location.reload();
+                        onClose(); // Закрываем детали клиента
+                        if (onDataChanged) onDataChanged(); // ← Обновляем список в родителе
                     }}
                     initialName={client?.name || ''}
                     initialPhone={client?.phone || ''}

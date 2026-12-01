@@ -118,9 +118,9 @@ export default function DashboardPage({
 
             <PublicLinkCard publicLink={publicLink} />
 
-            <PushSettings />
-
             <WorkModeToggle currentMode={masterMode} />
+
+            <PushSettings />
 
             {!showOnboardingBanner && (
                 <div className="card mb-4">

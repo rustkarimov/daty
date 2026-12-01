@@ -137,7 +137,7 @@ export default function ClientsPage() {
                 });
 
                 setClients(newClients);
-                setTotalClients(data.total || 0);
+                // setTotalClients(data.total || 0); // НЕ перезаписываем общую статистику при поиске
                 setHasMore(false);
                 setLoadingClients(false);
             })
@@ -180,12 +180,16 @@ export default function ClientsPage() {
                 loading={loadingBlacklist}
                 onAddClick={() => setBlacklistModalOpen(true)}
                 onDataChanged={reloadBlacklist}
+                onClientsChanged={() => reloadClients(true)}
             />
 
             {blacklistModalOpen && (
                 <BlacklistModal
                     onClose={() => setBlacklistModalOpen(false)}
-                    onSaved={reloadBlacklist}
+                    onSaved={() => {
+                        reloadBlacklist();
+                        reloadClients(true); // Обновляем основной список
+                    }}
                 />
             )}
 
@@ -193,6 +197,12 @@ export default function ClientsPage() {
                 <ClientDetailsModal
                     client={getClientData(detailsClientKey)}
                     onClose={() => setDetailsClientKey(null)}
+                    onDataChanged={() => {
+                        // Вызывается, если из модалки добавили в ЧС
+                        reloadBlacklist();
+                        reloadClients(true);
+                        setDetailsClientKey(null); // Закрываем детали
+                    }}
                 />
             )}
         </div>

@@ -8,6 +8,7 @@ export default function BlacklistSection({
     loading,
     onAddClick,
     onDataChanged,
+    onClientsChanged,
 }) {
     const { showAlert, showConfirm } = useModal();
 
@@ -21,7 +22,10 @@ export default function BlacklistSection({
         try {
             const data = await removeFromBlacklist(client.id);
             if (data.success) {
-                onDataChanged();
+                onDataChanged();       // Обновляем сам блок ЧС
+                if (onClientsChanged) {
+                    onClientsChanged(); // ← Обновляем общий список клиентов (чтобы пропал бейдж)
+                }
             } else {
                 showAlert(data.error || 'Ошибка удаления', 'error');
             }

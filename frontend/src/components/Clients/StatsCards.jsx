@@ -25,7 +25,7 @@ export default function StatsCards({ totalClients, totalBookings, avgVisits }) {
                     <i className="fas fa-user-clock" />
                 </div>
                 <div className={styles.number}>{avgVisits}</div>
-                <div className={styles.label}>Среднее визитов на клиента</div>
+                <div className={styles.label}>Среднее количество визитов</div>
             </div>
         </div>
     );

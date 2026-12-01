@@ -39,6 +39,8 @@ export default function SupportChatModal() {
     const lastMessageIdRef = useRef(null);
     const intervalRef = useRef(null);
 
+    const [selectedMsgId, setSelectedMsgId] = useState(null);
+
     // Автоувеличение высоты textarea
     useEffect(() => {
         if (textareaRef.current) {
@@ -165,8 +167,12 @@ export default function SupportChatModal() {
 
     function handleBackdropClick(e) {
         if (e.target === e.currentTarget) {
-            closeModal();
-            refreshUnreadCount();
+            if (selectedMsgId) {
+                setSelectedMsgId(null); // Сбрасываем выделение, если кликнули мимо
+            } else {
+                closeModal();
+                refreshUnreadCount();
+            }
         }
     }
 
@@ -222,16 +228,19 @@ export default function SupportChatModal() {
                     {isUser ? (
                         <>
                             <div className={styles.messageTime}>{time}</div>
-                            <div className={styles.messageBubbleUser}>
+                            <div 
+                                className={`${styles.messageBubbleUser} ${selectedMsgId === msg.id ? styles.messageSelected : ''}`}
+                                onClick={() => setSelectedMsgId(selectedMsgId === msg.id ? null : msg.id)}
+                            >
                                 {messageContent}
-                                {/* Кнопка удаления (только для своих) */}
-                                <button 
-                                    className={styles.deleteMsgBtn}
-                                    onClick={() => handleDelete(msg.id)}
-                                    title="Удалить сообщение"
-                                >
-                                    <i className="fas fa-trash" />
-                                </button>
+                                {selectedMsgId === msg.id && (
+                                    <button 
+                                        className={styles.deleteMsgBtnMobile}
+                                        onClick={(e) => { e.stopPropagation(); handleDelete(msg.id); }}
+                                    >
+                                        <i className="fas fa-trash" />
+                                    </button>
+                                )}
                             </div>
                         </>
                     ) : (
@@ -270,7 +279,7 @@ export default function SupportChatModal() {
                     </button>
                 </div>
 
-                <div className={styles.body} ref={messagesContainerRef}>
+                <div className={styles.body} ref={messagesContainerRef} onClick={() => setSelectedMsgId(null)}>
                     {loading ? (
                         <div className={styles.loading}>
                             <div className="spinner-border" style={{ color: 'var(--primary)' }} />
