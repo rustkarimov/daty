@@ -230,7 +230,10 @@ export default function SupportChatModal() {
                             <div className={styles.messageTime}>{time}</div>
                             <div 
                                 className={`${styles.messageBubbleUser} ${selectedMsgId === msg.id ? styles.messageSelected : ''}`}
-                                onClick={() => setSelectedMsgId(selectedMsgId === msg.id ? null : msg.id)}
+                                onClick={(e) => {
+                                    e.stopPropagation(); // ← ВОТ ЭТА СТРОКА ОСТАНАВЛИВАЕТ ВСПЛЫТИЕ
+                                    setSelectedMsgId(selectedMsgId === msg.id ? null : msg.id);
+                                }}
                             >
                                 {messageContent}
                                 {selectedMsgId === msg.id && (
