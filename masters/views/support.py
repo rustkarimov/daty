@@ -9,6 +9,8 @@ from django.views.decorators.http import require_http_methods
 from ..models import SupportMessage
 from ..utils.response_utils import api_success, api_error
 from django.utils import timezone
+from ..utils.email_utils import send_email_notification
+
 
 
 @login_required
@@ -57,11 +59,27 @@ def send_support_message(request):
         support_msg = SupportMessage.objects.create(
             master=master,
             direction='user',
-            message=message or ' ',
+            message=message or ' ',  # Пробел, чтобы база не ругалась
             image=image_file,
-            is_read=False,
+            is_read=False
         )
         
+        # --- ОТПРАВЛЯЕМ УВЕДОМЛЕНИЕ НА ПОЧТУ ---
+        
+        master_name = master.first_name or master.user.phone
+        text_preview = message[:100] + '...' if len(message) > 100 else message
+        if not text_preview and image_file:
+            text_preview = '[Прикреплено изображение]'
+
+        subject = "Новое сообщение в поддержку"
+        email_msg = (
+            f"Новое сообщение в чате поддержки.\n\n"
+            f"От мастера: {master_name}\n"
+            f"Телефон: {master.user.phone}\n\n"
+            f"Текст:\n{text_preview}"
+        )
+        send_email_notification(subject, email_msg)
+
         return api_success({'message': 'Сообщение отправлено'})
         
     except Exception as e:

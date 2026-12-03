@@ -3,6 +3,7 @@ from django.dispatch import receiver
 import logging
 
 from .models import CustomUser, Master, Booking, Notification
+from .utils.email_utils import send_email_notification 
 
 logger = logging.getLogger(__name__)
 
@@ -13,6 +14,16 @@ def create_master_profile(sender, instance, created, **kwargs):
     if created:
         Master.objects.get_or_create(user=instance)
         logger.info(f"Создан профиль мастера для пользователя {instance.phone}")
+        
+        # --- ОТПРАВЛЯЕМ УВЕДОМЛЕНИЕ НА ПОЧТУ ---
+        name = instance.first_name or 'Без имени'
+        subject = "Новая регистрация"
+        message = (
+            f"Зарегистрирован новый мастер.\n\n"
+            f"Имя: {name}\n"
+            f"Телефон: {instance.phone}"
+        )
+        send_email_notification(subject, message)
 
 
 @receiver(post_save, sender=CustomUser)
