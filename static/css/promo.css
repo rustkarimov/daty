@@ -1701,163 +1701,117 @@ body {
     }
 }
 
-
 /* ============================================================ */
-/* ========== СЕКЦИЯ: ДЛЯ КОГО ЭТО ========== */
+/* ========== СЕКЦИЯ: КОМУ ПОДХОДЯТ ДАТЫ ====================== */
 /* ============================================================ */
 
 .for-whom-section {
-    padding: 50px 0;
+    padding: 60px 0;
     background: white;
 }
 
 .for-whom-section .section-header {
-    margin-bottom: 60px;   /* ← добавить отступ */
+    margin-bottom: 40px;
 }
 
-.for-whom-section .section-title {
-    font-family: 'Nunito', system-ui, sans-serif;
-    font-weight: 800;
-    font-size: 2.5rem;
-    color: #1a1a2e;
-    margin-bottom: 8px;
-    letter-spacing: -0.5px;
-}
-
-.for-whom-section .section-subtitle {
-    font-family: 'Nunito', system-ui, sans-serif;
-    font-weight: 400;
-    font-size: 1.1rem;
-    color: #6b7280;
-    margin: 0;
-    line-height: 1.1;
-}
-
-.mosaic-grid {
+/* Сетка фотографий */
+.professions-photo-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    grid-template-rows: auto auto;
-    gap: 16px;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 12px;
+    margin-bottom: 40px;
+}
+
+.professions-photo-grid .photo-item {
     width: 100%;
-    max-width: 700px;
-    margin: 0 auto;
-    padding: 0 20px;
-}
-
-.mosaic-item {
-    position: relative;
-    border-radius: 16px;
+    border-radius: 12px;
     overflow: hidden;
-    aspect-ratio: 3 / 4;
-    cursor: pointer;
-    transition: box-shadow 0.3s ease, outline 0.3s ease, opacity 0.3s ease;
-    outline: 2px solid transparent;
-    outline-offset: -2px;
+    aspect-ratio: 1 / 1; /* Делает картинки квадратными */
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
-.mosaic-item img {
+.professions-photo-grid .photo-item img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    display: block;
+    transition: transform 0.3s ease;
 }
 
-/* Активная карточка — рамка + тень */
-.mosaic-item:hover {
-    outline-offset: -3px;
-    z-index: 10;
-    box-shadow: 0 12px 40px rgba(64, 83, 211, 0.15);
+.professions-photo-grid .photo-item:hover img {
+    transform: scale(1.05);
 }
 
-/* Затемнение остальных */
-.mosaic-grid:hover .mosaic-item:not(:hover) {
-    opacity: 0.5;
-}
-
-/* Размеры ячеек */
-.mosaic-item-1 {
-    grid-column: 1 / 2;
-    grid-row: 1 / 3;
-    aspect-ratio: auto;
-    min-height: 300px;
-}
-
-.mosaic-item-2 {
-    grid-column: 2 / 3;
-    grid-row: 1 / 2;
-}
-
-.mosaic-item-3 {
-    grid-column: 3 / 4;
-    grid-row: 1 / 2;
-}
-
-.mosaic-item-4 {
-    grid-column: 2 / 3;
-    grid-row: 2 / 3;
-}
-
-.mosaic-item-5 {
-    grid-column: 3 / 4;
-    grid-row: 2 / 3;
-}
-
-.mosaic-overlay {
-    position: absolute;
-    bottom: 20px;
-    left: 0;
-    right: 0;
-    opacity: 0;
-    transform: translateY(20px) scale(0.95);
-    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-    pointer-events: none;
-    z-index: 5;
-    width: 100%;
-}
-
-.mosaic-item:hover .mosaic-overlay {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-}
-
-.mosaic-bubble {
+/* Теги профессий */
+.professions-tags {
     display: flex;
-    align-items: center;
+    flex-wrap: wrap;
     justify-content: center;
-    width: 90%;                    /* ← 80% от ширины карточки */
-    /* max-width: 180px; */
-    padding: 14px 20px;
-    background: rgba(255, 255, 255, 0.88);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-    border-radius: 20px 20px 20px 4px;
-    box-shadow: 0 8px 30px rgba(64, 83, 211, 0.15);
-    transform: rotate(-2deg);
-    transition: all 0.4s ease;
-    font-family: 'Nunito', system-ui, sans-serif;
-    font-weight: 900;
-    font-size: 20px;
-    color: var(--primary);
-    letter-spacing: -0.3px;
-    text-align: center;
-    white-space: normal;
-    line-height: 1.2;
-    margin: 0 auto;                   
+    gap: 8px;
+    max-width: 900px;
+    margin: 0 auto;
 }
 
-/* Текст — 90% от ширины облачка */
-.mosaic-bubble .bubble-text {
-    display: block;
-    width: 90%;                    /* ← 90% от ширины облачка */
-    max-width: 100%;
-    text-align: center;
+.profession-tag {
+    background: var(--gray-50);
+    color: var(--gray-700);
+    font-size: 0.85rem;
+    padding: 6px 16px;
+    border-radius: 20px;
+    border: 1px solid var(--gray-200);
+    white-space: nowrap;
 }
 
-.mosaic-item:hover .mosaic-bubble {
-    transform: rotate(1deg);
+/* ============================================================ */
+/* ========== АДАПТИВ ДЛЯ СЕКЦИИ ============================== */
+/* ============================================================ */
+
+@media (max-width: 992px) {
+    /* На планшетах — по 3 в ряд */
+    .professions-photo-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+    }
 }
 
+@media (max-width: 768px) {
+    .for-whom-section {
+        padding: 40px 0;
+    }
+    
+    .for-whom-section .section-header {
+        margin-bottom: 24px;
+    }
 
+    .for-whom-section .section-title {
+        font-size: 1.6rem;
+    }
+
+    .for-whom-section .section-subtitle {
+        font-size: 0.95rem;
+    }
+
+    /* На мобильных — по 3 в ряд, минимальные отступы */
+    .professions-photo-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px; /* Маленький отступ между картинками */
+        margin-bottom: 24px;
+    }
+
+    .professions-photo-grid .photo-item {
+        border-radius: 8px; /* Чуть меньше скругление */
+    }
+
+    /* Теги на мобильных */
+    .professions-tags {
+        gap: 6px;
+    }
+
+    .profession-tag {
+        font-size: 0.75rem;
+        padding: 4px 12px;
+        border-radius: 16px;
+    }
+}
 
 /* ============================================================ */
 /* ========== БЛОГ ========== */
@@ -1923,6 +1877,157 @@ body {
     color: var(--primary);
     font-weight: 600;
     font-size: 0.9rem;
+}
+
+/* ============================================================ */
+/* ========== БЛОГ (СТАТЬИ) =================================== */
+/* ============================================================ */
+
+.blog-main-title {
+    font-size: 2.4rem;
+}
+
+/* Фильтры рубрик (текстовое меню) */
+.blog-filters {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 24px;
+    margin-bottom: 48px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.blog-filter-link {
+    font-size: 0.95rem;
+    color: var(--gray-500);
+    text-decoration: none;
+    font-weight: 500;
+    padding: 4px 0;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s ease;
+}
+
+.blog-filter-link:hover {
+    color: var(--primary);
+}
+
+.blog-filter-link.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+    font-weight: 700;
+}
+
+/* Сетка карточек */
+.blog-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+}
+
+/* Карточка */
+.blog-card {
+    background: white;
+    border-radius: 16px;
+    padding: 24px;
+    border: 1px solid var(--gray-200);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.blog-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(64, 83, 211, 0.08);
+}
+
+.blog-card-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.blog-card-date {
+    font-size: 0.8rem;
+    color: var(--gray-500);
+}
+
+.blog-card-category {
+    font-size: 0.7rem;
+    color: var(--primary);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.blog-card-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin: 0 0 12px 0;
+    flex-grow: 1;
+    line-height: 1.4;
+}
+
+.blog-card-title a {
+    color: var(--gray-800);
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.blog-card-title a:hover {
+    color: var(--primary);
+}
+
+.blog-card-excerpt {
+    font-size: 0.9rem;
+    color: var(--gray-600);
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.blog-card-link {
+    margin-top: auto;
+    font-weight: 600;
+    color: var(--primary);
+    text-decoration: none;
+    font-size: 0.9rem;
+}
+
+.blog-card-link:hover {
+    text-decoration: underline;
+}
+
+.blog-empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--gray-500);
+}
+
+.blog-empty-state p {
+    font-size: 1.1rem;
+    margin-bottom: 20px;
+}
+
+/* Адаптив для блога */
+@media (max-width: 768px) {
+    .blog-main-title {
+        font-size: 1.8rem;
+    }
+    .blog-filters {
+        gap: 16px;
+        margin-bottom: 30px;
+        justify-content: flex-start;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        padding-bottom: 10px;
+        -webkit-overflow-scrolling: touch;
+    }
+    .blog-filter-link {
+        white-space: nowrap;
+    }
 }
 
 /* ===== Страница статьи ===== */
@@ -2025,6 +2130,8 @@ body {
     color: var(--gray-600);
     margin-bottom: 20px;
 }
+
+
 
 @media (max-width: 768px) {
     .article-title {

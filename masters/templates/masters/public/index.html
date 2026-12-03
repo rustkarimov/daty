@@ -396,68 +396,56 @@
     </div>
 </section>
 
-<!-- ============================================================ -->
-<!-- СЕКЦИЯ: ДЛЯ КОГО ЭТО -->
-<!-- ============================================================ -->
 
+<!-- ============================================================ -->
+<!-- СЕКЦИЯ: ДЛЯ КОГО ЭТО (Упрощенная) -->
+<!-- ============================================================ -->
 <section id="for-whom" class="for-whom-section">
     <div class="container">
         <div class="section-header text-center">
-            <h2 class="section-title">Кому нужны даты</h2>
+            <!-- <h2 class="section-title">Кому подходят ДАТЫ</h2> -->
             <p class="section-subtitle">Сервис для мастеров, которые ценят своё время</p>
         </div>
-        <div class="row g-3 categories-grid justify-content-center">
-            <div class="mosaic-grid">
-
-                <!-- 1. Маникюр -->
-                <div class="mosaic-item mosaic-item-1">
-                    <img src="{% static 'images/nail.webp' %}" alt="Мастер">
-                    <div class="mosaic-overlay">
-                        <div class="mosaic-bubble">Маникюр</div>
-                    </div>
-                </div>
-
-                <!-- 2. Стоматолог (длинное слово) -->
-                <div class="mosaic-item mosaic-item-2">
-                    <img src="{% static 'images/dentist.webp' %}" alt="Мастер">
-                    <div class="mosaic-overlay">
-                        <div class="mosaic-bubble long">Стоматолог</div>
-                    </div>
-                </div>
-
-                <!-- 3. Автомеханик (длинное слово) -->
-                <div class="mosaic-item mosaic-item-3">
-                    <img src="{% static 'images/mechanic.webp' %}" alt="Мастер">
-                    <div class="mosaic-overlay">
-                        <div class="mosaic-bubble long">Автомеханик</div>
-                    </div>
-                </div>
-
-                <!-- 4. Тренер -->
-                <div class="mosaic-item mosaic-item-4">
-                    <img src="{% static 'images/fit.webp' %}" alt="Мастер">
-                    <div class="mosaic-overlay">
-                        <div class="mosaic-bubble">Тренер</div>
-                    </div>
-                </div>
-
-                <!-- 5. Визажист -->
-                <div class="mosaic-item mosaic-item-5">
-                    <img src="{% static 'images/makeup.webp' %}" alt="Мастер">
-                    <div class="mosaic-overlay">
-                        <div class="mosaic-bubble">Визажист</div>
-                    </div>
-                </div>
-
-                <!-- 6. Барбер -->
-                <!-- <div class="mosaic-item mosaic-item-6">
-                    <img src="{% static 'images/barber.webp' %}" alt="Мастер">
-                    <div class="mosaic-overlay">
-                        <div class="mosaic-bubble">Барбер</div>
-                    </div>
-                </div> -->
-
+        
+        <!-- Сетка фотографий -->
+        <div class="professions-photo-grid">
+            <div class="photo-item">
+                <img src="{% static 'images/nail.webp' %}" alt="Мастер маникюра" loading="lazy">
             </div>
+            <div class="photo-item">
+                <img src="{% static 'images/dentist.webp' %}" alt="Стоматолог" loading="lazy">
+            </div>
+            <div class="photo-item">
+                <img src="{% static 'images/mechanic.webp' %}" alt="Автомеханик" loading="lazy">
+            </div>
+            <div class="photo-item">
+                <img src="{% static 'images/fit.webp' %}" alt="Тренер" loading="lazy">
+            </div>
+            <div class="photo-item">
+                <img src="{% static 'images/makeup.webp' %}" alt="Визажист" loading="lazy">
+            </div>
+            <div class="photo-item">
+                <img src="{% static 'images/barber.webp' %}" alt="Барбер" loading="lazy">
+            </div>
+        </div>
+
+        <!-- Список профессий -->
+        <div class="professions-tags">
+            <span class="profession-tag">Мастера маникюра</span>
+            <span class="profession-tag">Парикмахеры</span>
+            <span class="profession-tag">Репетиторы</span>
+            <span class="profession-tag">Визажисты</span>
+            <span class="profession-tag">Стоматологи</span>
+            <span class="profession-tag">Автомеханики</span>
+            <span class="profession-tag">Тренеры</span>
+            <span class="profession-tag">Психологи</span>
+            <span class="profession-tag">Юристы</span>
+            <span class="profession-tag">Мастера по ремонту</span>
+            <span class="profession-tag">Фотографы</span>
+            <span class="profession-tag">Кондитеры</span>
+            <span class="profession-tag">Швеи</span>
+            <span class="profession-tag">Массажисты</span>
+            <span class="profession-tag">Флористы</span>
         </div>
     </div>
 </section>
