@@ -182,7 +182,7 @@ body {
 }
 
 
-.btn-pink {
+/* .btn-pink {
     background: var(--primary) !important;
     color: white !important;
     border: none !important;
@@ -203,7 +203,6 @@ body {
     box-shadow: none !important;
 }
 
-/* ===== КНОПКА OUTLINE-PINK (ГЛОБАЛЬНАЯ) ===== */
 .btn-outline-pink {
     border: 1px solid var(--primary) !important;
     color: var(--primary) !important;
@@ -224,7 +223,7 @@ body {
     color: white !important;
     transform: none !important;
     box-shadow: none !important;
-}
+} */
 
 
 

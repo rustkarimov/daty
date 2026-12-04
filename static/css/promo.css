@@ -25,15 +25,14 @@ body {
 .btn-pink {
     position: relative !important; 
     overflow: hidden;
-    background: var(--primary) !important;
+    background: red !important;
     border: none;
     color: white;
     padding: 14px 36px;
     border-radius: 100px;
-    font-weight: 600;
+    font-weight: 800;
     font-size: 1rem;
     transition: all 0.3s ease;
-    box-shadow: 0 4px 15px rgba(64, 83, 211, 0.25);
     text-decoration: none;
     display: inline-flex;
     align-items: center;
@@ -57,8 +56,8 @@ body {
 }
 
 .btn-pink:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 30px rgba(64, 83, 211, 0.35);
+    /* transform: translateY(-2px); */
+    /* box-shadow: 0 8px 30px rgba(64, 83, 211, 0.35); */
     color: white;
     text-decoration: none;
 }
@@ -2989,3 +2988,88 @@ body {
 
 
 
+/* Новые карточки возможностей */
+.feature-card-new {
+    background: white;
+    border-radius: 20px;
+    padding: 30px 24px;
+    height: 100%;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+    border: 1px solid rgba(0,0,0,0.05);
+    transition: all 0.3s ease;
+}
+
+.feature-card-new:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+}
+
+.feature-accent {
+    background: linear-gradient(135deg, #1a1a2e 0%, #2d2d44 100%);
+    color: white;
+    border: none;
+}
+
+.feature-accent .feature-title {
+    color: white;
+}
+
+.icon-white {
+    background: rgba(255,255,255,0.1) !important;
+    color: white !important;
+}
+
+/* Куки-баннер */
+.cookie-banner {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: rgba(26, 26, 46, 0.95);
+    backdrop-filter: blur(10px);
+    color: white;
+    padding: 20px;
+    z-index: 9999;
+    transform: translateY(100%);
+    transition: transform 0.3s ease;
+}
+
+.cookie-banner.show {
+    transform: translateY(0);
+}
+
+.cookie-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.cookie-content p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.8);
+}
+
+.cookie-content a {
+    color: #8b9af0;
+    text-decoration: underline;
+}
+
+/* Мобильная адаптация куки */
+@media (max-width: 768px) {
+    .cookie-content {
+        flex-direction: column;
+        align-items: flex-start;
+        text-align: left;
+    }
+    .cookie-content button {
+        width: 100%;
+    }
+    .btn-hero-cta {
+        width: 100%;
+        text-align: center;
+    }
+}
