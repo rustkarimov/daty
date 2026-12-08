@@ -104,10 +104,10 @@ def api_profile_update(request):
                 master.login = new_login
             # Если пусто — не трогаем (логин остаётся прежним)
 
-        # Режим работы
-        work_mode = data.get('work_mode')
-        if work_mode in ('home', 'away'):
-            master.work_mode = work_mode
+        # Режим выездов
+        uses_away_mode = data.get('uses_away_mode')
+        if uses_away_mode is not None:
+            master.uses_away_mode = bool(uses_away_mode)
 
         # --- НОВОЕ ПОЛЕ: Показывать телефон ---
         show_phone_on_public = data.get('show_phone_on_public')
@@ -143,11 +143,11 @@ def api_profile_update(request):
                 'bio': master.bio,
                 'address': master.address,
                 'public_slug': master.public_slug,
-                'work_mode': master.work_mode,
+                'uses_away_mode': master.uses_away_mode,
                 'away_travel_time_before_default': master.away_travel_time_before_default,
                 'away_travel_time_after_default': master.away_travel_time_after_default,
                 'arrival_window_minutes': master.arrival_window_minutes,
-                'show_phone_on_public': master.show_phone_on_public, # ← ДОБАВЛЕНО В ОТВЕТ
+                'show_phone_on_public': master.show_phone_on_public,
             }
         })
 

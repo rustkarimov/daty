@@ -25,7 +25,7 @@ from ..utils.response_utils import api_success, api_error
 
 def get_schedule_models(master):
     """Возвращает модели и флаги для текущего режима мастера."""
-    if master.work_mode == 'away':
+    if master.uses_away_mode:
         return {
             'Schedule': AwaySchedule,
             'ExtraWorkingDay': AwayExtraDay,
@@ -779,7 +779,7 @@ def api_update_general_settings(request):
 
         if lead_time is not None:
             master.min_booking_lead_time = max(0, int(lead_time))
-        if home_buffer is not None and master.work_mode == 'home':
+        if home_buffer is not None and not master.uses_away_mode:
             master.home_buffer_between_bookings = max(0, int(home_buffer))
         if pending_reminder_enabled is not None:
             master.pending_reminder_enabled = bool(pending_reminder_enabled)
@@ -805,7 +805,7 @@ def api_update_away_travel(request):
     """Сохраняет настройки выезда: дорога до/после, интервал прибытия."""
     try:
         master = request.user.master
-        if master.work_mode != 'away':
+        if not master.uses_away_mode:
             return api_error('Доступно только в выездном режиме', status=400)
 
         data = json.loads(request.body)

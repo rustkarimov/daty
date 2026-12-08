@@ -182,7 +182,7 @@ def create_booking(request, identifier):
         travel_time_after = data.get('travel_time_after')
         duration_extra_minutes = data.get('duration_extra_minutes')
 
-        is_away = master.work_mode == 'away'
+        is_away = master.uses_away_mode
 
         if is_away and not client_address:
             return api_error('Укажите адрес для выезда', status=400)
@@ -353,7 +353,7 @@ def create_multiple_bookings(request, identifier):
         travel_time_after = data.get('travel_time_after')
         duration_extra_minutes = data.get('duration_extra_minutes')
 
-        is_away = master.work_mode == 'away'
+        is_away = master.uses_away_mode
 
         if is_away and not client_address:
             return api_error('Укажите адрес для выезда', status=400)

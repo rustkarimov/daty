@@ -405,7 +405,6 @@ def api_blacklist_add(request):
         if not phone_cleaned or len(phone_cleaned) != 11:
             return api_error('Неверный формат номера', status=400)
 
-        # --- 1. ВЫЧИСЛЯЕМ ХЕШ СРАЗУ ---
         key = master.get_encryption_key()
         from ..utils.crypto_utils import compute_phone_hash, encrypt_phone
         phone_hash = compute_phone_hash(phone_cleaned, key)
@@ -416,22 +415,7 @@ def api_blacklist_add(request):
             defaults={'name': name, 'reason': reason},
         )
 
-        # --- 2. СОЗДАЕМ ФАНТОМНУЮ ЗАПИСЬ В ИСТОРИИ ---
-        has_history = CancelledBooking.objects.filter(master=master, phone_hash=phone_hash).exists() if phone_hash else False
-        
-        if not has_history:
-            CancelledBooking.objects.create(
-                master=master,
-                client_name=name or 'Клиент из ЧС',
-                encrypted_phone=encrypt_phone(phone_cleaned, key),
-                phone_hash=phone_hash,
-                date=date.today(),
-                time=datetime.now().time(),
-                cancelled_by='blacklist',
-                reason=f'Добавлен в ЧС: {reason}',
-            )
-
-        # --- 3. ОТМЕНЯЕМ БУДУЩИЕ ЗАПИСИ ---
+        # 1. Ищем будущие записи этого клиента
         today = date.today()
         cancelled_count = 0
 
@@ -449,7 +433,7 @@ def api_blacklist_add(request):
                     service=booking.service,
                     client_name=booking.client_name,
                     encrypted_phone=bytes(booking.encrypted_phone),
-                    phone_hash=phone_hash, # Передаем хеш, чтобы он тоже сохранился!
+                    phone_hash=phone_hash, 
                     client_comment=booking.client_comment,
                     date=booking.date,
                     time=booking.time,
@@ -459,6 +443,23 @@ def api_blacklist_add(request):
                 )
                 booking.delete()
                 cancelled_count += 1
+
+        # 2. Если будущих записей не было — создаем фантомную, чтобы клиент остался в истории
+        if cancelled_count == 0:
+            # Проверяем, есть ли уже хоть какая-то история (вдруг он был в ЧС раньше)
+            has_history = CancelledBooking.objects.filter(master=master, phone_hash=phone_hash).exists() if phone_hash else False
+            
+            if not has_history:
+                CancelledBooking.objects.create(
+                    master=master,
+                    client_name=name or 'Клиент из ЧС',
+                    encrypted_phone=encrypt_phone(phone_cleaned, key),
+                    phone_hash=phone_hash,
+                    date=today,
+                    time=datetime.now().time(),
+                    cancelled_by='blacklist',
+                    reason=f'Добавлен в ЧС: {reason}',
+                )
 
         return api_success({
             'created': created,

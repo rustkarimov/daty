@@ -143,7 +143,7 @@ class ScheduleCalculator:
 
     def is_away_mode(self) -> bool:
         """Выездной ли мастер."""
-        return self.master.work_mode == 'away'
+        return self.master.uses_away_mode
 
     def get_working_hours_for_date(self, target_date: date):
         """Рабочие часы с учётом режима мастера."""

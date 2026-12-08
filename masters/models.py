@@ -65,10 +65,6 @@ class CustomUser(AbstractUser):
 # ============================================================
 
 class Master(models.Model):
-    WORK_MODE_CHOICES = [
-        ('home', 'Дома'),
-        ('away', 'Выезд'),
-    ]
 
     PUSH_STATUS_CHOICES = [
         ('unknown', 'Не решено'),
@@ -118,11 +114,10 @@ class Master(models.Model):
     )
 
     # ---- Режим работы ----
-    work_mode = models.CharField(
-        max_length=10,
-        choices=WORK_MODE_CHOICES,
-        default='home',
-        verbose_name="Режим работы",
+    uses_away_mode = models.BooleanField(
+        default=False,
+        verbose_name="Использует выездной режим",
+        help_text="Если включено, мастер может принимать заказы на выезде"
     )
 
     min_booking_lead_time = models.IntegerField(

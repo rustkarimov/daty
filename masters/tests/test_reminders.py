@@ -26,7 +26,7 @@ class SendPendingRemindersTest(TestCase):
 
     def setUp(self):
         self.master = create_master()
-        self.master.work_mode = 'home'
+        self.master.uses_away_mode = False
         self.master.save()
         self.service = create_service(self.master)
         create_schedule(self.master)

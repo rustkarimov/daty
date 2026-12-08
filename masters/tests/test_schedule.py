@@ -17,7 +17,7 @@ class HomeScheduleCalculatorTest(TestCase):
 
     def setUp(self):
         self.master = create_master()
-        self.master.work_mode = 'home'
+        self.master.uses_away_mode = False
         self.master.home_buffer_between_bookings = 15 # Буфер 15 мин
         self.master.save()
         
@@ -63,7 +63,7 @@ class AwayScheduleCalculatorTest(TestCase):
 
     def setUp(self):
         self.master = create_master()
-        self.master.work_mode = 'away'
+        self.master.uses_away_mode = True
         self.master.away_travel_time_before_default = 30
         self.master.away_travel_time_after_default = 30
         self.master.arrival_window_minutes = 30
@@ -207,7 +207,7 @@ class MidnightScheduleTest(TestCase):
 
     def setUp(self):
         self.master = create_master()
-        self.master.work_mode = 'away'
+        self.master.uses_away_mode = True
         self.master.away_travel_time_before_default = 0
         self.master.away_travel_time_after_default = 0
         self.master.arrival_window_minutes = 0
