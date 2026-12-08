@@ -196,6 +196,7 @@ class ScheduleCalculator:
             end_dt += timedelta(minutes=booking.buffer_after_minutes or 0)
 
             travel_after = 0
+                        
             if self.is_away_mode():
                 before = booking.travel_time_before or 0
                 travel_after = booking.travel_time_after or 0
@@ -203,8 +204,9 @@ class ScheduleCalculator:
 
                 start_dt = start_dt - timedelta(minutes=before)
                 end_dt = end_dt + timedelta(minutes=arrival_window + travel_after)
-            else:
-                end_dt += timedelta(minutes=self.master.home_buffer_between_bookings or 0)
+            
+            # Общая пауза между записями (работает ВСЕГДА)
+            end_dt += timedelta(minutes=self.master.home_buffer_between_bookings or 0)
 
             # Обрезаем «вчерашний» хвост — он не должен блокировать сегодня
             start_minutes = to_minutes(start_dt)

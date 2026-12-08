@@ -103,7 +103,7 @@ class Master(models.Model):
     )
 
     pending_reminder_enabled = models.BooleanField(
-        default=True,
+        default=False,
         verbose_name="Напоминать о неподтверждённых заявках",
         help_text="Отправлять push-уведомление, если pending-заявка висит слишком долго",
     )
@@ -137,7 +137,7 @@ class Master(models.Model):
         help_text="Для расчёта времени на дорогу",
     )
     away_travel_time_before_default = models.IntegerField(
-        default=0,
+        default=30,
         verbose_name="Время на дорогу туда по умолчанию (мин)",
     )
     away_travel_time_after_default = models.IntegerField(

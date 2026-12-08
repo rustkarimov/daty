@@ -18,6 +18,80 @@ import {
 } from '../../api/schedule';
 import styles from './SchedulePage.module.css';
 
+// ============================================================
+// ОБНОВЛЕННЫЙ КОМПОНЕНТ СВОРАЧИВАЕМОЙ СЕКЦИИ
+// ============================================================
+function CollapsibleSection({ title, children, defaultOpen = false, onAdd, isDimmed = false }) {
+    const [isOpen, setIsOpen] = useState(defaultOpen);
+
+    return (
+        <div className={styles.card} style={{ padding: 0, overflow: 'hidden', marginBottom: '16px' }}>
+            <div 
+                style={{ 
+                    display: 'flex', 
+                    alignItems: 'center', 
+                    padding: '16px 20px', 
+                    minHeight: '60px',
+                    cursor: 'pointer',
+                    borderBottom: isOpen ? '1px solid var(--gray-200)' : 'none',
+                }}
+                onClick={() => setIsOpen(!isOpen)}
+            >
+                <i 
+                    className={`fas fa-chevron-right ${isOpen ? 'fa-rotate-90' : ''}`} 
+                    style={{ 
+                        marginRight: '12px', 
+                        fontSize: '0.9rem', 
+                        color: isDimmed ? 'var(--gray-300)' : 'var(--gray-500)', 
+                        transition: 'transform 0.2s' 
+                    }}
+                />
+                <div style={{ 
+                    fontWeight: 700, 
+                    fontSize: '1.1rem', 
+                    color: isDimmed ? 'var(--gray-400)' : '#1a1a2e', 
+                    flex: 1,
+                    transition: 'color 0.2s'
+                }}>
+                    {title}
+                </div>
+                {onAdd && (
+                    <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); onAdd(); }}
+                        style={{
+                            width: 28,
+                            height: 28,
+                            borderRadius: '50%',
+                            border: 'none',
+                            background: isOpen ? 'var(--primary)' : 'transparent',
+                            color: isOpen ? 'white' : 'transparent',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            cursor: isOpen ? 'pointer' : 'default',
+                            fontSize: '0.8rem',
+                            transition: 'all 0.2s',
+                        }}
+                        title="Добавить"
+                    >
+                        <i className="fas fa-plus" />
+                    </button>
+                )}
+            </div>
+
+            {isOpen && (
+                <div style={{ padding: '20px' }}>
+                    {children}
+                </div>
+            )}
+        </div>
+    );
+}
+
+// ============================================================
+// ОСНОВНОЙ КОМПОНЕНТ
+// ============================================================
 export default function SchedulePage({
     masterMode = 'home',
     initialAwayTravelBefore = 0,
@@ -28,7 +102,6 @@ export default function SchedulePage({
     initialPendingReminderEnabled = true,
     initialPendingReminderHours = 4,
 }) {
-    // Данные
     const [schedules, setSchedules] = useState([]);
     const [futureExtraDays, setFutureExtraDays] = useState([]);
     const [pastExtraDays, setPastExtraDays] = useState([]);
@@ -37,21 +110,20 @@ export default function SchedulePage({
     const [daysOff, setDaysOff] = useState([]);
     const [vacations, setVacations] = useState([]);
 
-    // Загрузка
     const [loadingSchedules, setLoadingSchedules] = useState(true);
     const [loadingExtra, setLoadingExtra] = useState(true);
     const [loadingDaysOff, setLoadingDaysOff] = useState(true);
     const [loadingVacations, setLoadingVacations] = useState(true);
 
-    // Модалки
     const [scheduleModal, setScheduleModal] = useState(null);
-    const [extraDayModal, setExtraDayModal] = useState(null); // null | { mode: 'add' } | { mode: 'edit', id: ... }
+    const [extraDayModal, setExtraDayModal] = useState(null);
     const [dayOffModal, setDayOffModal] = useState(false);
+
+    // Стейт для отслеживания выездного режима (для серого заголовка)
+    const [isAwayEnabled, setIsAwayEnabled] = useState(masterMode === 'away');
 
     const { showAlert } = useModal();
     const isAway = masterMode === 'away';
-
-    // ---------- Загрузка данных ----------
 
     const reloadSchedules = useCallback(() => {
         setLoadingSchedules(true);
@@ -135,56 +207,81 @@ export default function SchedulePage({
                 <h2>Расписание</h2>
             </div>
 
-            {/* Секция 1: Общие настройки */}
-            <GeneralSettingsSection
-                isAway={isAway}
-                initialMinLeadTime={initialMinLeadTime}
-                initialHomeBuffer={initialHomeBuffer}
-                initialPendingReminderEnabled={initialPendingReminderEnabled}
-                initialPendingReminderHours={initialPendingReminderHours}
-            />
+            {/* 1. Общие настройки */}
+            <CollapsibleSection title="Общие настройки" defaultOpen={false}>
+                <GeneralSettingsSection
+                    isAway={isAway}
+                    initialMinLeadTime={initialMinLeadTime}
+                    initialHomeBuffer={initialHomeBuffer}
+                    onSaved={() => {}}
+                />
+            </CollapsibleSection>
 
-            {/* Секция 2: Выездной режим (только away) */}
-            {isAway && (
+            {/* 2. Выездной режим (с серым заголовком, если выключен) */}
+            <CollapsibleSection 
+                title="Выездной режим" 
+                defaultOpen={false}
+                isDimmed={!isAwayEnabled}
+            >
                 <AwaySettingsSection
+                    isAway={isAway}
                     initialAwayTravelBefore={initialAwayTravelBefore}
                     initialAwayTravelAfter={initialAwayTravelAfter}
                     initialArrivalWindow={initialArrivalWindow}
+                    initialPendingReminderEnabled={initialPendingReminderEnabled}
+                    initialPendingReminderHours={initialPendingReminderHours}
+                    onModeChange={setIsAwayEnabled} // <--- Передаем коллбэк
+                    onSaved={() => window.location.reload()}
                 />
-            )}
+            </CollapsibleSection>
 
-            {/* Секция 3: Регулярная работа */}
-            <SchedulesSection
-                schedules={schedules}
-                loading={loadingSchedules}
-                onEdit={(schedule) => setScheduleModal({ mode: 'edit', schedule })}
-                onDelete={() => reloadSchedules()}
-                onDataChanged={reloadSchedules}
+            {/* 3. Регулярная работа */}
+            <CollapsibleSection 
+                title="Регулярная работа" 
+                defaultOpen={false}
                 onAdd={() => setScheduleModal({ mode: 'add' })}
-            />
+            >
+                <SchedulesSection
+                    schedules={schedules}
+                    loading={loadingSchedules}
+                    onEdit={(schedule) => setScheduleModal({ mode: 'edit', schedule })}
+                    onDelete={() => reloadSchedules()}
+                    onDataChanged={reloadSchedules}
+                />
+            </CollapsibleSection>
 
-            {/* Секция 4: Дополнительно работаю */}
-            <ExtraDaysSection
-                futureDays={futureExtraDays}
-                pastDays={pastExtraDays}
-                pastDaysHasMore={pastDaysHasMore}
-                loading={loadingExtra}
-                onLoadMorePast={loadMorePastDays}
-                onDataChanged={reloadExtraDays}
+            {/* 4. Дополнительно работаю */}
+            <CollapsibleSection 
+                title="Дополнительно работаю" 
+                defaultOpen={false}
                 onAdd={() => setExtraDayModal({ mode: 'add' })}
-                onEditDay={(id) => setExtraDayModal({ mode: 'edit', id })} // ← ПЕРЕДАЕМ СЮДА
-            />
+            >
+                <ExtraDaysSection
+                    futureDays={futureExtraDays}
+                    pastDays={pastExtraDays}
+                    pastDaysHasMore={pastDaysHasMore}
+                    loading={loadingExtra}
+                    onLoadMorePast={loadMorePastDays}
+                    onDataChanged={reloadExtraDays}
+                    onEditDay={(id) => setExtraDayModal({ mode: 'edit', id })}
+                />
+            </CollapsibleSection>
 
-            {/* Секция 5: Выходные и отпуска */}
-            <DaysOffSection
-                daysOff={daysOff}
-                vacations={vacations}
-                loading={loadingDaysOff}
-                loadingVacations={loadingVacations}
-                onDataChanged={reloadDaysOff}
-                onDataChangedVacations={reloadVacations}
+            {/* 5. Выходные и отпуска */}
+            <CollapsibleSection 
+                title="Выходные и отпуска" 
+                defaultOpen={false}
                 onAdd={() => setDayOffModal(true)}
-            />
+            >
+                <DaysOffSection
+                    daysOff={daysOff}
+                    vacations={vacations}
+                    loading={loadingDaysOff}
+                    loadingVacations={loadingVacations}
+                    onDataChanged={reloadDaysOff}
+                    onDataChangedVacations={reloadVacations}
+                />
+            </CollapsibleSection>
 
             {/* Модалки */}
             {scheduleModal && (

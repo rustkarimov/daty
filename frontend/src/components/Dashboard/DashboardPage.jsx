@@ -5,7 +5,6 @@ import UpcomingBookings from './UpcomingBookings';
 import Calendar from './Calendar/Calendar';
 import EditBookingModal from './Calendar/EditBookingModal';
 import PushSettings from '../Push/PushSettings';
-import WorkModeToggle from './WorkModeToggle';
 import OnboardingModal from './OnboardingModal';
 import useModal from '../../hooks/useModal';
 
@@ -117,8 +116,6 @@ export default function DashboardPage({
             />
 
             <PublicLinkCard publicLink={publicLink} />
-
-            <WorkModeToggle currentMode={masterMode} />
 
             <PushSettings />
 

@@ -47,7 +47,7 @@ def api_profile_update(request):
     """
     Сохраняет данные профиля мастера.
     POST /api/profile/update/
-    Body: JSON { first_name, last_name, login, address, bio, work_mode, show_phone_on_public }
+    Body: JSON { first_name, last_name, login, address, bio, show_phone_on_public, uses_away_mode }
     """
     try:
         try:
@@ -77,10 +77,19 @@ def api_profile_update(request):
                 
             if new_login and new_login != (master.login or ''):
                 
-                # ТРАНСЛИТЕРАЦИЯ
-                translited = transliterate.translit(new_login, reversed=True)
-                # Очистка: только a-z, 0-9, -, _ (все в нижнем регистре)
-                new_login = re.sub(r'[^a-z0-9_-]', '', translited.lower())
+                import transliterate
+                import re
+                
+                # Проверяем, есть ли в строке кириллица
+                has_cyrillic = bool(re.search('[а-яА-ЯёЁ]', new_login))
+                
+                if has_cyrillic:
+                    # Если есть русские буквы — транслитерируем
+                    translited = transliterate.translit(new_login, reversed=True)
+                    new_login = re.sub(r'[^a-z0-9_-]', '', translited.lower())
+                else:
+                    # Если уже латиница — просто чистим от лишних символов
+                    new_login = re.sub(r'[^a-z0-9_-]', '', new_login.lower())
 
                 if len(new_login) < 3:
                     return JsonResponse({
@@ -102,19 +111,17 @@ def api_profile_update(request):
             
             if new_login:
                 master.login = new_login
-            # Если пусто — не трогаем (логин остаётся прежним)
 
-        # Режим выездов
+        # --- ОБРАБОТКА НОВЫХ ПОЛЕЙ ---
+        show_phone_on_public = data.get('show_phone_on_public')
+        if show_phone_on_public is not None:
+            master.show_phone_on_public = bool(show_phone_on_public)
+            
         uses_away_mode = data.get('uses_away_mode')
         if uses_away_mode is not None:
             master.uses_away_mode = bool(uses_away_mode)
 
-        # --- НОВОЕ ПОЛЕ: Показывать телефон ---
-        show_phone_on_public = data.get('show_phone_on_public')
-        if show_phone_on_public is not None:
-            master.show_phone_on_public = bool(show_phone_on_public)
-        # --------------------------------------
-
+        # --- ОСТАЛЬНЫЕ ПОЛЯ ---
         if first_name is not None:
             master.first_name = first_name
         if last_name is not None:
@@ -143,11 +150,11 @@ def api_profile_update(request):
                 'bio': master.bio,
                 'address': master.address,
                 'public_slug': master.public_slug,
+                'show_phone_on_public': master.show_phone_on_public,
                 'uses_away_mode': master.uses_away_mode,
                 'away_travel_time_before_default': master.away_travel_time_before_default,
                 'away_travel_time_after_default': master.away_travel_time_after_default,
                 'arrival_window_minutes': master.arrival_window_minutes,
-                'show_phone_on_public': master.show_phone_on_public,
             }
         })
 
@@ -156,7 +163,7 @@ def api_profile_update(request):
     except Exception as e:
         import logging
         logging.getLogger(__name__).exception(f'Ошибка в api_profile_update: {e}')
-        return JsonResponse({'success': False, 'error': 'Ошибка при сохранении'}, status=500)
+        return JsonResponse({'success': False, 'error': f'Ошибка при сохранении: {e}'}, status=500)
 
 
 # ============================================================

@@ -60,7 +60,7 @@ def schedule(request):
     return render(request, 'masters/schedule.html', {
         'master': master,
         'schedules': schedules,
-        'mode': master.work_mode,
+        'mode': 'away' if master.uses_away_mode else 'home',
     })
 
 
@@ -767,7 +767,7 @@ def api_delete_day_off_by_date(request):
 @login_required
 @require_http_methods(["POST"])
 def api_update_general_settings(request):
-    """Сохраняет общие настройки: ограничитель, буфер, напоминания."""
+    """Сохраняет общие настройки: ограничитель, буфер, напоминания, выездной режим и дорогу."""
     try:
         master = request.user.master
         data = json.loads(request.body)
@@ -776,7 +776,15 @@ def api_update_general_settings(request):
         home_buffer = data.get('home_buffer_between_bookings')
         pending_reminder_enabled = data.get('pending_reminder_enabled')
         pending_reminder_hours = data.get('pending_reminder_hours')
+        
+        uses_away_mode = data.get('uses_away_mode')
+        
+        # Поля дороги
+        away_before = data.get('away_travel_time_before_default')
+        away_after = data.get('away_travel_time_after_default')
+        arrival = data.get('arrival_window_minutes')
 
+        # --- ОБЩИЕ НАСТРОЙКИ ---
         if lead_time is not None:
             master.min_booking_lead_time = max(0, int(lead_time))
         if home_buffer is not None and not master.uses_away_mode:
@@ -785,6 +793,25 @@ def api_update_general_settings(request):
             master.pending_reminder_enabled = bool(pending_reminder_enabled)
         if pending_reminder_hours is not None:
             master.pending_reminder_hours = max(1, int(pending_reminder_hours))
+            
+        # --- ВЫЕЗДНОЙ РЕЖИМ ---
+        if uses_away_mode is not None:
+            master.uses_away_mode = bool(uses_away_mode)
+
+        # --- НАСТРОЙКИ ДОРОГИ (сохраняем только если режим включен) ---
+        if master.uses_away_mode:
+            if away_before is not None:
+                master.away_travel_time_before_default = max(0, int(away_before))
+            if away_after is not None:
+                master.away_travel_time_after_default = max(0, int(away_after))
+            if arrival is not None:
+                v = int(arrival)
+                if v < 0: v = 0
+                if v > 120: v = 120
+                allowed = [0, 15, 30, 45, 60, 100, 120]
+                if v not in allowed:
+                    v = min(allowed, key=lambda x: abs(x - v))
+                master.arrival_window_minutes = v
 
         master.save()
 
@@ -793,10 +820,16 @@ def api_update_general_settings(request):
             'home_buffer_between_bookings': master.home_buffer_between_bookings,
             'pending_reminder_enabled': master.pending_reminder_enabled,
             'pending_reminder_hours': master.pending_reminder_hours,
+            'uses_away_mode': master.uses_away_mode,
+            'away_travel_time_before_default': master.away_travel_time_before_default,
+            'away_travel_time_after_default': master.away_travel_time_after_default,
+            'arrival_window_minutes': master.arrival_window_minutes,
         })
     except json.JSONDecodeError:
         return api_error('Неверный формат данных', status=400)
     except Exception as e:
+        import logging
+        logging.getLogger(__name__).exception(f'Ошибка сохранения общих настроек: {e}')
         return api_error('Ошибка сохранения', status=500)
 
 @login_required

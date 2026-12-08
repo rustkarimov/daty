@@ -305,3 +305,62 @@ class MidnightScheduleTest(TestCase):
             f"Слоты до 01:30 должны быть заняты (бронь 00:30 + дорога до 60 мин), "
             f"но найдены: {[s['start'] for s in inside]}"
         )
+
+
+
+class AwayModeSettingsTest(TestCase):
+    """Тесты переключения выездного режима и его настроек."""
+
+    def setUp(self):
+        self.master = create_master()
+        self.master.uses_away_mode = False
+        self.master.save()
+        self.client.force_login(self.master.user)
+
+    def test_toggle_away_mode(self):
+        """Включение выездного режима."""
+        url = '/api/settings/general/'
+        response = self.client.post(
+            url,
+            data=json.dumps({'uses_away_mode': True}),
+            content_type='application/json'
+        )
+        self.assertEqual(response.status_code, 200)
+        self.master.refresh_from_db()
+        self.assertTrue(self.master.uses_away_mode)
+
+    def test_update_away_travel_settings(self):
+        """Сохранение настроек времени на дорогу."""
+        self.master.uses_away_mode = True
+        self.master.save()
+        
+        url = '/api/away-travel/update/'
+        response = self.client.post(
+            url,
+            data=json.dumps({
+                'away_travel_time_before_default': 45,
+                'away_travel_time_after_default': 15,
+                'arrival_window_minutes': 60,
+            }),
+            content_type='application/json'
+        )
+        self.assertEqual(response.status_code, 200)
+        
+        self.master.refresh_from_db()
+        self.assertEqual(self.master.away_travel_time_before_default, 45)
+        self.assertEqual(self.master.away_travel_time_after_default, 15)
+        self.assertEqual(self.master.arrival_window_minutes, 60)
+
+    def test_away_travel_rejects_when_mode_off(self):
+        """Нельзя менять настройки дороги, если режим выключен."""
+        self.master.uses_away_mode = False
+        self.master.save()
+        
+        url = '/api/away-travel/update/'
+        response = self.client.post(
+            url,
+            data=json.dumps({'away_travel_time_before_default': 45}),
+            content_type='application/json'
+        )
+        # Ожидаем 400, так как в api_update_away_travel есть проверка
+        self.assertEqual(response.status_code, 400)
