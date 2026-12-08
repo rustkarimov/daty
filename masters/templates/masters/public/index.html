@@ -17,12 +17,12 @@
             <div class="col-lg-6 hero-content">
        
                 <h1 class="hero-title hero-title-black">
-                    Твои клиенты запишутся<br>
+                    Клиенты запишутся<br>
                     за пару кликов
                 </h1>
 
                 <p class="hero-description">
-                    Сервис для тех, кто устал тратить время на переписки. Умный календарь, автоматические напоминания и личная страница для записи — всё в одном месте.
+                    Гибкое расписание, умный календарь, пуш-уведомления и личная страница — всё в одном сервисе
                 </p>
                 
                 <div class="hero-buttons">
@@ -32,312 +32,490 @@
                     </a>
                 </div>
             </div>
-            <!-- Правая колонка: смартфон -->
-            <div class="col-lg-6 hero-image">
-                <div class="hero-phone-wrapper">
-                    <div class="hero-phone">
-                        <div class="hero-notch">
-                            <div class="hero-notch-camera"></div>
-                            <div class="hero-notch-speaker"></div>
-                        </div>
-                        <div class="hero-screen" id="heroScreen">
-                            <img src="{% static 'images/calendar.png' %}" alt="Календарь" class="hero-screenshot active" data-index="0">
-                            <img src="{% static 'images/booking.png' %}" alt="Записи" class="hero-screenshot" data-index="1">
-                            <img src="{% static 'images/services.png' %}" alt="Услуги" class="hero-screenshot" data-index="2">
-                            <img src="{% static 'images/stat.png' %}" alt="Статистика" class="hero-screenshot" data-index="2">
-                        </div>
-                        <div class="hero-home-button"></div>
-                        <div class="hero-side-button hero-side-top"></div>
-                        <div class="hero-side-button hero-side-bottom"></div>
-                    </div>
-                    <div class="hero-phone-indicators">
-                        <span class="hero-phone-dot active" data-index="0"></span>
-                        <span class="hero-phone-dot" data-index="1"></span>
-                        <span class="hero-phone-dot" data-index="2"></span>
-                    </div>
-                </div>
+
+                        <!-- Правая колонка: Видео в смартфоне -->
+<div class="col-lg-6 hero-image">
+    <div class="hero-single-phone-wrapper">
+        <!-- Легкое парение -->
+        <div class="hero-single-phone animate-float">
+            
+            <!-- Фоновая тень под телефоном (для объема) -->
+            <div class="phone-shadow"></div>
+
+            <!-- Твой мокап -->
+            <img src="{% static 'images/phone-front.png' %}" alt="Смартфон" class="phone-frame-img">
+            
+            <!-- Видео внутри экрана -->
+            <div class="phone-screen-container">
+                <video autoplay loop muted playsinline poster="{% static 'images/video-poster.jpg' %}">
+                    <!-- Твое смонтированное видео (лучше webm, если есть) -->
+                    <source src="{% static 'video/hero.webm' %}" type="video/webm">
+                </video>
             </div>
+
+            <!-- Блик на стекле (чтобы видео выглядело как под стеклом) -->
+            <div class="phone-glare"></div>
+        </div>
+    </div>
+</div>
+
+            
         </div>
     </div>
 </div>
 
 
 <!-- ============================================================ -->
-<!-- СЕКЦИЯ: ВОЗМОЖНОСТИ -->
+<!-- СЕКЦИЯ: BENTO-СЕТКА (ПОЧЕМУ МЫ) -->
 <!-- ============================================================ -->
-<section id="features" class="features-section section-gray">
+<!-- ============================================================ -->
+<!-- СЕКЦИЯ: BENTO-СЕТКА (ПОЧЕМУ МЫ) -->
+<!-- ============================================================ -->
+<section id="why-us" class="py-5" style="background: #f8f9fa; padding: 80px 0;">
     <div class="container">
-        <div class="features-grid-new">
-            <div class="features-header">
-                <h2 class="features-title">Что ты получишь</h2>
+        <div class="text-center mb-5">
+            <h2 style="font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 2.5rem; color: #1a1a2e; letter-spacing: -0.5px;">
+                Всё, что нужно мастеру. Без компромиссов.
+            </h2>
+            <p style="font-size: 1.1rem; color: #6b7280; max-width: 600px; margin: 16px auto 0;">
+                Мы не просто делаем календарь. Мы создаем инструмент, который экономит ваше время и деньги.
+            </p>
+        </div>
+
+        <div class="bento-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 240px; gap: 20px;">
+            
+            <!-- Плитка 1: Бесплатно -->
+            <div class="bento-item" style="grid-column: span 2; grid-row: span 2; background: #fff; border-radius: 32px; padding: 40px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 10px 30px rgba(0,0,0,0.03); border: 1px solid #e5e7eb; position: relative; overflow: hidden;">
+                <div style="position: absolute; top: -50px; right: -50px; width: 250px; height: 250px; background: radial-gradient(circle, rgba(64, 83, 211, 0.08) 0%, transparent 70%); border-radius: 50%;"></div>
+                <div style="position: relative; z-index: 1;">
+                    <div style="font-size: 6rem; font-weight: 900; font-family: 'Nunito', sans-serif; color: #1a1a2e; line-height: 1; letter-spacing: -3px;">
+                        0 ₽
+                    </div>
+                    <h3 style="font-size: 2rem; font-weight: 600; color: #1a1a2e; margin-top: 10px; letter-spacing: 1px;">Навсегда</h3>
+                </div>
+                <p style="font-size: 1.1rem; color: #4b5563; line-height: 1.5; max-width: 80%; position: relative; z-index: 1;">
+                    Абсолютно бесплатный тариф. Без скрытых платежей, без подписок и без ограничений по времени.
+                </p>
             </div>
 
-            <div class="row">
-                <!-- 1. Умное расписание -->
-                <div class="col-lg-4 col-md-6 mb-4">
-                    <div class="feature-card-new">
-                        <div class="feature-header">
-                            <div class="feature-icon-new">
-                                <i class="fas fa-calendar-alt"></i>
-                            </div>
-                            <h4 class="feature-title">Календарь, который работает за вас</h4>
-                        </div>
-                        <p class="feature-desc">Автоматически подбирает свободные окна для клиентов</p>
-                    </div>
+            <!-- Плитка 2: Приложение без App Store -->
+            <div class="bento-item" style="grid-column: span 2; grid-row: span 1; background: linear-gradient(135deg, #4053d3 0%, #6c7bdb 100%); border-radius: 32px; padding: 32px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 10px 30px rgba(64, 83, 211, 0.2); position: relative; overflow: hidden;">
+                <div style="max-width: 55%; z-index: 2;">
+                    <h3 style="font-size: 1.5rem; font-weight: 700; color: #fff; margin-bottom: 8px;">Приложение без App Store</h3>
+                    <p style="font-size: 1rem; color: rgba(255,255,255,0.85); margin: 0; line-height: 1.4;">Установите на телефон прямо из браузера. Работает как обычное приложение (PWA).</p>
                 </div>
-
-                <!-- 2. Шифрование данных -->
-                <div class="col-lg-4 col-md-6 mb-4">
-                    <div class="feature-card-new feature-accent">
-                        <div class="feature-header">
-                            <div class="feature-icon-new icon-white">
-                                <i class="fas fa-lock"></i>
-                            </div>
-                            <h4 class="feature-title">Безопасность данных</h4>
-                        </div>
-                        <p class="feature-desc text-white-50">Телефоны клиентов в надёжной безопасности</p>
+                
+                <!-- Мокап: иконки на фоне и окно установки -->
+                <div style="position: relative; width: 45%; height: 100%; display: flex; align-items: center; justify-content: flex-end; z-index: 1;">
+                    <!-- Задние иконки -->
+                    <div style="position: absolute; right: 0; top: 10%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; opacity: 0.4;">
+                        <div style="width: 32px; height: 32px; background: #fff; border-radius: 8px;"></div>
+                        <div style="width: 32px; height: 32px; background: #fff; border-radius: 8px;"></div>
+                        <div style="width: 32px; height: 32px; background: #fff; border-radius: 8px;"></div>
+                        <div style="width: 32px; height: 32px; background: #fff; border-radius: 8px;"></div>
+                        <div style="width: 32px; height: 32px; background: #fff; border-radius: 8px;"></div>
+                        <div style="width: 32px; height: 32px; background: #fff; border-radius: 8px;"></div>
                     </div>
-                </div>
-
-                <!-- 3. Детальная статистика -->
-                <div class="col-lg-4 col-md-6 mb-4">
-                    <div class="feature-card-new">
-                        <div class="feature-header">
-                            <div class="feature-icon-new">
-                                <i class="fas fa-chart-bar"></i>
-                            </div>
-                            <h4 class="feature-title">Аналитика и цифры</h4>
+                    <!-- Окно установки -->
+                    <div style="background: rgba(255,255,255,0.95); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px; width: 140px; backdrop-filter: blur(10px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); position: relative; z-index: 2; transform: translateY(10px);">
+                        <div style="background: #f3f4f6; border-radius: 8px; padding: 8px; display: flex; align-items: center; gap: 8px;">
+                            <img src="{% static 'images/logo-small.png' %}" style="width: 24px; height: 24px;" alt="logo">
+                            <div style="font-size: 0.7rem; font-weight: 700; color: #000; line-height: 1.1;">ДАТЫ<br><span style="font-weight: 400; color: #666;">на экран</span></div>
                         </div>
-                        <p class="feature-desc">Загруженность, лояльные клиенты и другая инфа — в реальном времени</p>
-                    </div>
-                </div>
-
-                <!-- 4. Автонапоминания -->
-                <div class="col-lg-4 col-md-6 mb-4">
-                    <div class="feature-card-new">
-                        <div class="feature-header">
-                            <div class="feature-icon-new">
-                                <i class="fas fa-bell"></i>
-                            </div>
-                            <h4 class="feature-title">Забытые визиты — нет</h4>
-                        </div>
-                        <p class="feature-desc">Клиенты не забудут о записи — можно позвонить или написать из личного кабинета</p>
-                    </div>
-                </div>
-
-                <!-- 5. Страница для клиентов -->
-                <div class="col-lg-4 col-md-6 mb-4">
-                    <div class="feature-card-new">
-                        <div class="feature-header">
-                            <div class="feature-icon-new">
-                                <i class="fas fa-globe"></i>
-                            </div>
-                            <h4 class="feature-title">Твоя личная страница</h4>
-                        </div>
-                        <p class="feature-desc">Личная страница с именем, услугами и расписанием</p>
-                    </div>
-                </div>
-
-                <!-- 6. Запись в 2 клика -->
-                <div class="col-lg-4 col-md-6 mb-4">
-                    <div class="feature-card-new">
-                        <div class="feature-header">
-                            <div class="feature-icon-new">
-                                <i class="fas fa-bolt"></i>
-                            </div>
-                            <h4 class="feature-title">Запись в 2 клика</h4>
-                        </div>
-                        <p class="feature-desc">Клиент выбирает услугу, время и записывается за секунды</p>
+                        <div style="background: var(--primary); color: white; border-radius: 8px; padding: 6px; text-align: center; font-size: 0.7rem; font-weight: 600;">Установить</div>
                     </div>
                 </div>
             </div>
+
+            <!-- Плитка 3: Push-уведомления -->
+            <div class="bento-item" style="grid-column: span 1; grid-row: span 1; background: #fff; border-radius: 32px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 10px 30px rgba(0,0,0,0.03); border: 1px solid #e5e7eb; position: relative; overflow: hidden;">
+                <h3 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e;">Push-уведомления</h3>
+                
+                <!-- Мокап: иконки на фоне и пуш -->
+                <div style="position: relative; margin-top: 12px; display: flex; justify-content: center;">
+                    <!-- Размытые иконки -->
+                    <div style="display: flex; gap: 6px; opacity: 0.15; position: absolute; top: 0;">
+                        <i class="fab fa-whatsapp" style="font-size: 1.5rem;"></i>
+                        <i class="fab fa-telegram" style="font-size: 1.5rem;"></i>
+                        <i class="fas fa-envelope" style="font-size: 1.5rem;"></i>
+                        <i class="fas fa-phone" style="font-size: 1.5rem;"></i>
+                    </div>
+                    <!-- Уведомление -->
+                    <div style="background: rgba(255,255,255,0.9); border-radius: 16px; padding: 12px; box-shadow: 0 8px 25px rgba(0,0,0,0.1); border: 1px solid rgba(0,0,0,0.05); backdrop-filter: blur(10px); position: relative; z-index: 2; width: 100%;">
+                        <div style="display: flex; gap: 8px; align-items: flex-start;">
+                            <img src="{% static 'images/logo-small.png' %}" style="width: 20px; height: 20px; border-radius: 4px;" alt="icon">
+                            <div>
+                                <div style="font-size: 0.6rem; font-weight: 700; color: #1a1a2e; text-transform: uppercase;">ДАТЫ · сейчас</div>
+                                <div style="font-size: 0.8rem; font-weight: 600; color: #1a1a2e; line-height: 1.2; margin-top: 2px;">Новая запись: Анна</div>
+                                <div style="font-size: 0.7rem; color: #6b7280; margin-top: 2px;">Сегодня в 14:00</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Плитка 4: Мессенджеры -->
+            <div class="bento-item" style="grid-column: span 1; grid-row: span 1; background: #fff; border-radius: 32px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 10px 30px rgba(0,0,0,0.03); border: 1px solid #e5e7eb; position: relative; overflow: hidden;">
+                <h3 style="font-size: 1.1rem; font-weight: 700; color: #1a1a2e;">Связь в 1 клик</h3>
+                
+                <!-- Мокап меню связи -->
+                <div style="background: #fff; border-radius: 12px; padding: 6px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); border: 1px solid #e5e7eb; margin-top: 12px;">
+                    <div style="display: flex; align-items: center; gap: 8px; padding: 5px 6px; font-size: 0.75rem; color: #374151; border-bottom: 1px solid #f3f4f6;"><i class="fas fa-phone" style="color: #4053d3; width: 14px; text-align: center;"></i> Позвонить</div>
+                    <div style="display: flex; align-items: center; gap: 8px; padding: 5px 6px; font-size: 0.75rem; color: #374151; border-bottom: 1px solid #f3f4f6;"><i class="fab fa-whatsapp" style="color: #25D366; width: 14px; text-align: center;"></i> WhatsApp</div>
+                    <div style="display: flex; align-items: center; gap: 8px; padding: 5px 6px; font-size: 0.75rem; color: #374151; border-bottom: 1px solid #f3f4f6;"><i class="fab fa-telegram-plane" style="color: #0088cc; width: 14px; text-align: center;"></i> Telegram</div>
+                    <div style="display: flex; align-items: center; gap: 8px; padding: 5px 6px; font-size: 0.75rem; color: #374151; border-bottom: 1px solid #f3f4f6;"><span style="color: #8b5cf6; width: 14px; text-align: center; font-weight: 900; font-size: 0.65rem;">M</span> MAX</div>
+                    <div style="display: flex; align-items: center; gap: 8px; padding: 5px 6px; font-size: 0.75rem; color: #374151;"><i class="fas fa-sms" style="color: #f59e0b; width: 14px; text-align: center;"></i> SMS</div>
+                </div>
+            </div>
+
+            <!-- Плитка 5: Выездной режим -->
+            <div class="bento-item" style="grid-column: span 2; grid-row: span 1; background: #1a1a2e; border-radius: 32px; padding: 32px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+                <div style="max-width: 55%;">
+                    <h3 style="font-size: 1.3rem; font-weight: 700; color: #fff; margin-bottom: 4px;">Выездной режим</h3>
+                    <p style="font-size: 0.95rem; color: rgba(255,255,255,0.7); margin: 0; line-height: 1.4;">Учитываем время на дорогу, чтобы вы не опаздывали.</p>
+                </div>
+                <div style="width: 40%; display: flex; flex-direction: column; gap: 4px;">
+                    <div style="background: rgba(255,255,255,0.1); border-radius: 6px; height: 24px; display: flex; align-items: center; padding: 0 8px; font-size: 0.65rem; color: #fff; border-left: 3px solid #16a34a;">Услуга · 60 мин</div>
+                    <div style="background: repeating-linear-gradient(45deg, rgba(255,255,255,0.05), rgba(255,255,255,0.05) 4px, transparent 4px, transparent 8px); border-radius: 6px; height: 18px; display: flex; align-items: center; justify-content: center; font-size: 0.6rem; color: rgba(255,255,255,0.6); border-left: 3px solid #f59e0b;">🚗 Дорога · 30 мин</div>
+                    <div style="background: rgba(255,255,255,0.1); border-radius: 6px; height: 24px; display: flex; align-items: center; padding: 0 8px; font-size: 0.65rem; color: #fff; border-left: 3px solid #16a34a;">Услуга · 60 мин</div>
+                </div>
+            </div>
+
+            <!-- Плитка 6: Черный список -->
+            <div class="bento-item" style="grid-column: span 2; grid-row: span 1; background: #fef2f2; border-radius: 32px; padding: 32px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 10px 30px rgba(0,0,0,0.02); border: 1px solid #fee2e2;">
+                <div style="max-width: 55%;">
+                    <h3 style="font-size: 1.3rem; font-weight: 700; color: #991b1b; margin-bottom: 4px;">Черный список</h3>
+                    <p style="font-size: 0.95rem; color: #b91c1c; margin: 0; line-height: 1.4;">Оградите себя от проблемных клиентов в один клик.</p>
+                </div>
+                <div style="background: #fff; border-radius: 12px; padding: 12px; box-shadow: 0 4px 15px rgba(239, 68, 68, 0.1); border: 1px solid #fecaca; width: 40%;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                        <div style="font-size: 0.75rem; font-weight: 700; color: #1a1a2e;">Клиент #12</div>
+                        <div style="background: #ef4444; color: white; font-size: 0.5rem; padding: 2px 6px; border-radius: 10px;">В ЧС</div>
+                    </div>
+                    <div style="font-size: 0.65rem; color: #6b7280;">Причина: Не пришёл</div>
+                </div>
+            </div>
+
         </div>
     </div>
 </section>
+
+<!-- Адаптив для Bento-сетки на мобильных -->
+<style>
+@media (max-width: 992px) {
+    .bento-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        grid-auto-rows: auto !important;
+    }
+    .bento-item {
+        grid-column: span 2 !important;
+        grid-row: auto !important;
+        min-height: 220px;
+        padding: 24px !important;
+    }
+    .bento-item[style*="span 1"] {
+        grid-column: span 1 !important;
+    }
+}
+@media (max-width: 576px) {
+    .bento-item[style*="span 1"] {
+        grid-column: span 2 !important; 
+    }
+    .bento-item {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 20px;
+    }
+    .bento-item > div {
+        max-width: 100% !important;
+        width: 100% !important;
+    }
+    /* Убираем фиксированную ширину у мокапов на мобилке */
+    .bento-item div[style*="width: 40%"], 
+    .bento-item div[style*="width: 140px"] {
+        width: 100% !important;
+    }
+}
+</style>
 
 
 <!-- ============================================================ -->
 <!-- СЕКЦИЯ: ТВОЯ ЛИЧНАЯ СТРАНИЦА -->
 <!-- ============================================================ -->
-<section id="personal-page" class="personal-page-section">
+
+
+
+<!-- ============================================================ -->
+<!-- СЕКЦИЯ: ЛИЧНАЯ СТРАНИЦА (ВАРИАНТ 1) -->
+<!-- ============================================================ -->
+<!-- ============================================================ -->
+<!-- СЕКЦИЯ: ЛИЧНАЯ СТРАНИЦА С ВИДЕО -->
+<!-- ============================================================ -->
+<section id="personal-page" class="py-5" style="background: #fff; padding: 100px 0; overflow: hidden;">
     <div class="container">
-        <div class="row align-items-center g-0">
+        <div class="row align-items-center">
             
-            <!-- Левая колонка: текст -->
-            <div class="col-lg-5 personal-page-content">
-                <h2 class="personal-page-title">
-                    Твоя личная страница<br>
-                    с <span class="personal-page-highlight">уникальной ссылкой</span>
+            <!-- Левая колонка: Текст и Ссылка -->
+            <div class="col-lg-5 mb-5 mb-lg-0">
+                <h2 style="font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 3rem; color: #1a1a2e; line-height: 1.1; letter-spacing: -1px; margin-bottom: 24px;">
+                    Твоя страница.<br>
+                    <span style="color: var(--primary);">Твои правила.</span>
                 </h2>
-                <p class="personal-page-desc">
-                    Просто отправь ссылку клиентам — и они увидят твои услуги, свободные окна и смогут записаться в 2 клика. Вот так это выглядит:
+                <p style="font-size: 1.1rem; color: #4b5563; line-height: 1.6; margin-bottom: 32px;">
+                    Отправь одну ссылку в Instagram, Telegram или WhatsApp. Клиент увидит твои услуги, выберет время и запишется сам. Без переписок и звонков.
                 </p>
-                <div class="personal-page-link">
-                    <code>
-                        <i class="fas fa-link"></i>
-                        daty.pro/ваше-имя
-                    </code>
+                
+                <!-- Блок со ссылкой -->
+                <div style="background: #f8f9fa; border: 1px dashed var(--primary); border-radius: 16px; padding: 16px 24px; display: inline-flex; align-items: center; gap: 12px; margin-bottom: 32px;">
+                    <span style="font-size: 1.1rem; font-weight: 600; color: #1a1a2e;">daty.pro/anna</span>
+                    <button style="background: var(--primary); color: white; border: none; border-radius: 8px; padding: 8px 16px; font-size: 0.9rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                        <i class="fas fa-copy"></i> Скопировать
+                    </button>
                 </div>
+                <br>
+                <a href="#" style="color: var(--primary); font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
+                    Посмотреть пример страницы <i class="fas fa-arrow-right"></i>
+                </a>
             </div>
 
-            <!-- Правая колонка: три скрина в ряд (десктоп) -->
-            <div class="col-lg-7 personal-page-screens-wrapper">
-                <div class="personal-page-bg"></div>
-
-                <!-- Три скрина (десктопная версия) -->
-                <div class="desktop-screens">
-                    <div class="screen-item screen-item-1">
-                        <div class="screen-inner">
-                            <!-- Сюда можно поставить фото Анны или скрин её страницы -->
-                            <img src="{% static 'images/anna-master.jpg' %}" alt="Страница мастера Анны">
-                        </div>
-                    </div>
-                    <div class="screen-item screen-item-2">
-                        <div class="screen-inner">
-                            <img src="{% static 'images/personal-page-2.jpg' %}" alt="Выбор услуги">
-                        </div>
-                    </div>
-                    <div class="screen-item screen-item-3">
-                        <div class="screen-inner">
-                            <img src="{% static 'images/personal-page-3.jpg' %}" alt="Запись подтверждена">
-                        </div>
+            <!-- Правая колонка: Видео-мокап -->
+            <div class="col-lg-7 text-center position-relative">
+                <!-- Декор на фоне -->
+                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 400px; height: 400px; background: radial-gradient(circle, rgba(64, 83, 211, 0.1) 0%, transparent 70%); border-radius: 50%; z-index: 0;"></div>
+                
+                <!-- Контейнер для телефона -->
+                <div class="phone-video-wrapper-section" style="position: relative; z-index: 1; display: inline-block; cursor: pointer;" onclick="playPhoneVideo()">
+                    <!-- Твой мокап (прямой телефон) -->
+                    <img src="{% static 'images/phone-front.png' %}" alt="Смартфон" style="width: 280px; filter: drop-shadow(0 30px 50px rgba(0,0,0,0.15)); position: relative; z-index: 2; pointer-events: none;">
+                    
+                    <!-- Контейнер для видео (вырез экрана) -->
+                    <div style="position: absolute; top: 2.2%; left: 5.5%; width: 89%; height: 95.5%; border-radius: 48px; overflow: hidden; z-index: 1; background: #000;">
+                        <video id="phoneSectionVideo" autoplay loop muted playsinline style="width: 100%; height: 100%; object-fit: cover;">
+                            <!-- Твое видео с записью на странице Анны -->
+                            <source src="{% static 'video/clients.webm' %}" type="video/webm">
+                        </video>
                     </div>
                 </div>
-
-                <!-- ===== МОБИЛЬНЫЙ СЛАЙДЕР ===== -->
-                <div class="mobile-slider-wrapper">
-                    <div class="mobile-slider-track" id="sliderTrack">
-                        <div class="mobile-slide" data-index="0">
-                            <div class="slide-inner">
-                                <img src="{% static 'images/anna-master.jpg' %}" alt="Страница мастера Анны">
-                            </div>
-                        </div>
-                        <div class="mobile-slide" data-index="1">
-                            <div class="slide-inner">
-                                <img src="{% static 'images/personal-page-2.jpg' %}" alt="Выбор услуги">
-                            </div>
-                        </div>
-                        <div class="mobile-slide" data-index="2">
-                            <div class="slide-inner">
-                                <img src="{% static 'images/personal-page-3.jpg' %}" alt="Подтверждение">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="mobile-slider-dots">
-                        <span class="dot active" data-index="0"></span>
-                        <span class="dot" data-index="1"></span>
-                        <span class="dot" data-index="2"></span>
-                    </div>
-                </div>
-
+                
             </div>
+
         </div>
     </div>
 </section>
+
+<script>
+// Функция для перезапуска видео при клике на телефон
+function playPhoneVideo() {
+    const video = document.getElementById('phoneSectionVideo');
+    if (video) {
+        video.currentTime = 0;
+        video.play();
+    }
+}
+</script>
+
+<style>
+/* На мобильных уменьшаем телефон */
+@media (max-width: 768px) {
+    .phone-video-wrapper-section img {
+        width: 240px !important;
+    }
+    .phone-video-wrapper-section div {
+        border-radius: 38px !important;
+    }
+}
+</style>
 
 
 <!-- ============================================================ -->
 <!-- СЕКЦИЯ: КАК ЭТО РАБОТАЕТ (ДОРОЖКА) -->
 <!-- ============================================================ -->
-<section id="how-it-works" class="how-it-works-road section-gray">
+
+
+<!-- ============================================================ -->
+<!-- СЕКЦИЯ: ЭКОНОМИЯ (ВАРИАНТ 2 - ЦИФРЫ) -->
+<!-- ============================================================ -->
+<section id="how-it-works-numbers" class="py-5" style="background: #1a1a2e; padding: 80px 0;">
     <div class="container">
-        
-        <div class="road-header">
-            <h2 class="road-title">Экономь до 15 часов в месяц</h2>
-            <p class="road-subtitle">Ты не отвлекаешься — система делает всё сама</p>
+        <div class="text-center mb-5">
+            <h2 style="font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 2.5rem; color: #fff; letter-spacing: -0.5px;">
+                Цени своё время
+            </h2>
+            <p style="font-size: 1.1rem; color: rgba(255,255,255,0.6); max-width: 600px; margin: 16px auto 0;">
+                Каждая минута, потраченная на рутину, — это минута, которую ты не потратил на отдых или работу.
+            </p>
         </div>
 
-        <div class="road-track">
-            <div class="road-line"></div>
-
-            <!-- Шаг 1 -->
-            <div class="road-step">
-                <div class="road-step-content">
-                    <h4 class="road-step-title">Клиент заходит по ссылке</h4>
-                    <p class="road-step-desc">Выбирает услугу и удобное время</p>
-                </div>
-                <div class="road-circle">
-                    <i class="fas fa-mouse-pointer"></i>
-                    <span class="road-number">1</span>
+        <div class="row g-4 text-center">
+            <!-- Цифра 1 -->
+            <div class="col-md-3 col-6">
+                <div style="background: rgba(255,255,255,0.03); border-radius: 24px; padding: 40px 20px; border: 1px solid rgba(255,255,255,0.05); height: 100%;">
+                    <div style="font-size: 4rem; font-weight: 900; font-family: 'Nunito', sans-serif; color: #8b9af0; line-height: 1; margin-bottom: 12px;">15</div>
+                    <div style="font-size: 1.1rem; font-weight: 700; color: #fff; margin-bottom: 8px;">часов</div>
+                    <div style="font-size: 0.85rem; color: rgba(255,255,255,0.5); line-height: 1.4;">экономии в месяц на переписках</div>
                 </div>
             </div>
-
-            <!-- Шаг 2 -->
-            <div class="road-step">
-                <div class="road-circle">
-                    <i class="fas fa-bell"></i>
-                    <span class="road-number">2</span>
-                </div>
-                <div class="road-step-content">
-                    <h4 class="road-step-title">Ты получаешь Push</h4>
-                    <p class="road-step-desc">Уведомление о новой записи приходит мгновенно</p>
+            <!-- Цифра 2 -->
+            <div class="col-md-3 col-6">
+                <div style="background: rgba(255,255,255,0.03); border-radius: 24px; padding: 40px 20px; border: 1px solid rgba(255,255,255,0.05); height: 100%;">
+                    <div style="font-size: 4rem; font-weight: 900; font-family: 'Nunito', sans-serif; color: #8b9af0; line-height: 1; margin-bottom: 12px;">0</div>
+                    <div style="font-size: 1.1rem; font-weight: 700; color: #fff; margin-bottom: 8px;">звонков</div>
+                    <div style="font-size: 0.85rem; color: rgba(255,255,255,0.5); line-height: 1.4;">все записи происходят онлайн</div>
                 </div>
             </div>
-
-            <!-- Шаг 3 -->
-            <div class="road-step">
-                <div class="road-step-content">
-                    <h4 class="road-step-title">Подтверждение</h4>
-                    <p class="road-step-desc">Подтверди из личного кабинета или через мессенджеры</p>
+            <!-- Цифра 3 -->
+            <div class="col-md-3 col-6">
+                <div style="background: rgba(255,255,255,0.03); border-radius: 24px; padding: 40px 20px; border: 1px solid rgba(255,255,255,0.05); height: 100%;">
+                    <div style="font-size: 4rem; font-weight: 900; font-family: 'Nunito', sans-serif; color: #8b9af0; line-height: 1; margin-bottom: 12px;">90%</div>
+                    <div style="font-size: 1.1rem; font-weight: 700; color: #fff; margin-bottom: 8px;">явки</div>
+                    <div style="font-size: 0.85rem; color: rgba(255,255,255,0.5); line-height: 1.4;">клиентов приходят благодаря напоминаниям</div>
                 </div>
-                <div class="road-circle">
-                    <i class="fas fa-check-double"></i>
-                    <span class="road-number">3</span>
+            </div>
+            <!-- Цифра 4 -->
+            <div class="col-md-3 col-6">
+                <div style="background: rgba(255,255,255,0.03); border-radius: 24px; padding: 40px 20px; border: 1px solid rgba(255,255,255,0.05); height: 100%;">
+                    <div style="font-size: 4rem; font-weight: 900; font-family: 'Nunito', sans-serif; color: #8b9af0; line-height: 1; margin-bottom: 12px;">2</div>
+                    <div style="font-size: 1.1rem; font-weight: 700; color: #fff; margin-bottom: 8px;">клика</div>
+                    <div style="font-size: 0.85rem; color: rgba(255,255,255,0.5); line-height: 1.4;">чтобы клиент записался к тебе</div>
                 </div>
             </div>
         </div>
     </div>
 </section>
-
 
 <!-- ============================================================ -->
 <!-- СЕКЦИЯ: КАК ЭТО ВЫГЛЯДИТ (ВИДЕО В МОКАПЕ) -->
 <!-- ============================================================ -->
-<section id="how-it-looks" class="how-it-looks-video">
+<!-- ============================================================ -->
+<!-- СЕКЦИЯ: ИНТЕРФЕЙС КАБИНЕТА (ВМЕСТО ВИДЕО) -->
+<!-- ============================================================ -->
+<!-- ============================================================ -->
+<!-- СЕКЦИЯ: ИНТЕРФЕЙС КАБИНЕТА -->
+<!-- ============================================================ -->
+<section id="dashboard-details" class="py-5" style="background: #fff; padding: 80px 0;">
     <div class="container">
-        <div class="row align-items-center">
+        <div class="text-center mb-5">
+            <h2 style="font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 2.5rem; color: #1a1a2e;">
+                Всё под контролем
+            </h2>
+            <p style="font-size: 1.1rem; color: #6b7280;">Мощный кабинет, в котором нет ничего лишнего</p>
+        </div>
 
-            <div class="col-lg-6 order-lg-1 order-2">
-                <div class="video-mockup-wrapper">
-                    <div class="video-phone">
-                        <div class="video-notch">
-                            <div class="video-notch-camera"></div>
-                            <div class="video-notch-speaker"></div>
-                        </div>
-                        <div class="video-screen">
-                            <video controls poster="{% static 'images/video-poster.jpg' %}" preload="metadata" playsinline>
-                                <source src="{% static 'videos/tour.mp4' %}" type="video/mp4">
-                                Ваш браузер не поддерживает видео.
-                            </video>
-                        </div>
-                        <div class="video-side-button video-side-top"></div>
-                        <div class="video-side-button video-side-bottom"></div>
+        <div class="row g-4 align-items-stretch">
+            <!-- Левая колонка (Календарь) -->
+            <div class="col-lg-7">
+                <div style="background: #f8f9fa; border-radius: 24px; padding: 24px; height: 100%; border: 1px solid #e5e7eb; position: relative; overflow: hidden;">
+                    <h4 style="font-weight: 700; color: #1a1a2e; margin-bottom: 20px; font-size: 1.2rem;">Умный календарь</h4>
+                    <div style="background: #fff; border-radius: 16px; height: 300px; display: flex; align-items: center; justify-content: center; border: 1px solid #e5e7eb; overflow: hidden;">
+                        <img src="{% static 'images/calendar-mockup.jpg' %}" alt="Календарь" style="width: 100%; height: 100%; object-fit: cover;">
                     </div>
                 </div>
             </div>
 
-            <div class="col-lg-6 order-lg-2 order-1">
-                <div class="video-content">
-                    <h2 class="video-title">Как это выглядит</h2>
-                    <p class="video-subtitle">Посмотри, как работает кабинет мастера. Это просто.</p>
-
-                    <ul class="video-features-list">
-                        <li><i class="fas fa-check-circle"></i> Все записи на дашборде</li>
-                        <li><i class="fas fa-check-circle"></i> Календарь с занятыми слотами</li>
-                        <li><i class="fas fa-check-circle"></i> Карточка клиента с историей</li>
-                        <li><i class="fas fa-check-circle"></i> Статистика в реальном времени</li>
-                    </ul>
-
-                    <a href="#" class="btn btn-pink btn-hero-cta mt-4" data-bs-toggle="modal" data-bs-target="#registerModal">
-                        Попробовать бесплатно
-                        <i class="fas fa-arrow-right ms-2"></i>
-                    </a>
+            <!-- Правая колонка (Расписание и Клиенты) -->
+            <div class="col-lg-5 d-flex flex-column gap-4">
+                <!-- Настройка расписания -->
+                <div style="background: #f8f9fa; border-radius: 24px; padding: 24px; flex: 1; border: 1px solid #e5e7eb;">
+                    <h4 style="font-weight: 700; color: #1a1a2e; margin-bottom: 16px; font-size: 1.1rem;">Гибкое расписание</h4>
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 10px 14px; border-radius: 12px; border: 1px solid #e5e7eb; font-size: 0.9rem; color: #374151;">
+                            <span><i class="far fa-calendar-alt me-2" style="color: #4053d3;"></i>Регулярные дни</span>
+                            <span style="font-weight: 600;">Пн-Пт</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 10px 14px; border-radius: 12px; border: 1px solid #e5e7eb; font-size: 0.9rem; color: #374151;">
+                            <span><i class="fas fa-plane me-2" style="color: #f59e0b;"></i>Отпуск</span>
+                            <span style="font-weight: 600;">1-10 июля</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 10px 14px; border-radius: 12px; border: 1px solid #e5e7eb; font-size: 0.9rem; color: #374151;">
+                            <span><i class="fas fa-clock me-2" style="color: #10b981;"></i>Обед</span>
+                            <span style="font-weight: 600;">13:00 - 14:00</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Карточка клиента (Скриншот) -->
+                <div style="background: #f8f9fa; border-radius: 24px; padding: 24px; flex: 1; border: 1px solid #e5e7eb;">
+                    <h4 style="font-weight: 700; color: #1a1a2e; margin-bottom: 16px; font-size: 1.1rem;">Карточка клиента</h4>
+                    <div style="background: #fff; border-radius: 12px; height: 120px; border: 1px solid #e5e7eb; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+                        <!-- Сюда вставишь скриншот карточки -->
+                        <img src="{% static 'images/client-card-mockup.jpg' %}" alt="Клиент" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
                 </div>
             </div>
-
         </div>
     </div>
 </section>
+
+<!-- ============================================================ -->
+<!-- СЕКЦИЯ: ПРОФЕССИИ (БЕГУЩАЯ СТРОКА) -->
+<!-- ============================================================ -->
+<section id="for-whom" class="py-5" style="background: #fff; padding: 60px 0; overflow: hidden;">
+    <div class="container text-center mb-4">
+        <h2 style="font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 2rem; color: #1a1a2e;">
+            Для кого мы работаем
+        </h2>
+    </div>
+
+    <!-- Бегущая строка -->
+    <div class="marquee-wrapper" style="width: 100%; overflow: hidden; position: relative; display: flex; white-space: nowrap; mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);">
+        <div class="marquee-track" style="display: flex; gap: 40px; animation: scroll 30s linear infinite;">
+            <!-- Первый набор -->
+            <span style="font-size: 1.5rem; font-weight: 700; color: #d1d5db;">Мастера маникюра</span>
+            <span style="font-size: 1.5rem; font-weight: 700; color: #4053d3;">•</span>
+            <span style="font-size: 1.5rem; font-weight: 700; color: #d1d5db;">Парикмахеры</span>
+            <span style="font-size: 1.5rem; font-weight: 700; color: #4053d3;">•</span>
+            <span style="font-size: 1.5rem; font-weight: 700; color: #d1d5db;">Репетиторы</span>
+            <span style="font-size: 1.5rem; font-weight: 700; color: #4053d3;">•</span>
+            <span style="font-size: 1.5rem; font-weight: 700; color: #d1d5db;">Стоматологи</span>
+            <span style="font-size: 1.5rem; font-weight: 700; color: #4053d3;">•</span>
+            <span style="font-size: 1.5rem; font-weight: 700; color: #d1d5db;">Автомеханики</span>
+            <span style="font-size: 1.5rem; font-weight: 700; color: #4053d3;">•</span>
+            <span style="font-size: 1.5rem; font-weight: 700; color: #d1d5db;">Психологи</span>
+            <span style="font-size: 1.5rem; font-weight: 700; color: #4053d3;">•</span>
+            <span style="font-size: 1.5rem; font-weight: 700; color: #d1d5db;">Фотографы</span>
+            <span style="font-size: 1.5rem; font-weight: 700; color: #4053d3;">•</span>
+            <span style="font-size: 1.5rem; font-weight: 700; color: #d1d5db;">Кондитеры</span>
+            <span style="font-size: 1.5rem; font-weight: 700; color: #4053d3;">•</span>
+            
+            <!-- Дубликат для бесконечности -->
+            <span style="font-size: 1.5rem; font-weight: 700; color: #d1d5db;">Мастера маникюра</span>
+            <span style="font-size: 1.5rem; font-weight: 700; color: #4053d3;">•</span>
+            <span style="font-size: 1.5rem; font-weight: 700; color: #d1d5db;">Парикмахеры</span>
+            <span style="font-size: 1.5rem; font-weight: 700; color: #4053d3;">•</span>
+            <span style="font-size: 1.5rem; font-weight: 700; color: #d1d5db;">Репетиторы</span>
+            <span style="font-size: 1.5rem; font-weight: 700; color: #4053d3;">•</span>
+            <span style="font-size: 1.5rem; font-weight: 700; color: #d1d5db;">Стоматологи</span>
+            <span style="font-size: 1.5rem; font-weight: 700; color: #4053d3;">•</span>
+            <span style="font-size: 1.5rem; font-weight: 700; color: #d1d5db;">Автомеханики</span>
+            <span style="font-size: 1.5rem; font-weight: 700; color: #4053d3;">•</span>
+            <span style="font-size: 1.5rem; font-weight: 700; color: #d1d5db;">Психологи</span>
+            <span style="font-size: 1.5rem; font-weight: 700; color: #4053d3;">•</span>
+            <span style="font-size: 1.5rem; font-weight: 700; color: #d1d5db;">Фотографы</span>
+            <span style="font-size: 1.5rem; font-weight: 700; color: #4053d3;">•</span>
+            <span style="font-size: 1.5rem; font-weight: 700; color: #d1d5db;">Кондитеры</span>
+            <span style="font-size: 1.5rem; font-weight: 700; color: #4053d3;">•</span>
+        </div>
+    </div>
+
+    <div class="container text-center mt-4">
+        <p style="color: #6b7280; max-width: 600px; margin: 0 auto;">
+            И тысячи других специалистов, которые ценят своё время и хотят работать без хаоса.
+        </p>
+    </div>
+</section>
+
+<style>
+/* Анимация бегущей строки */
+@keyframes scroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); } /* Сдвиг на половину, так как у нас дубликат */
+}
+
+/* Пауза при наведении */
+.marquee-wrapper:hover .marquee-track {
+    animation-play-state: paused;
+}
+</style>
 
 
 <!-- ============================================================ -->
@@ -747,5 +925,12 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 </script>
+
+
+
+
+
+
+
 
 {% endblock %}

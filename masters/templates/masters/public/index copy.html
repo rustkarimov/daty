@@ -1,0 +1,791 @@
+{% extends 'masters/public/promo_base.html' %}
+{% load static %}
+
+{% block title %}ДАТЫ — сервис для мастеров, самозанятых, тех, кто работает на себя{% endblock %}
+{% block description %}Платформа для мастеров и специалистов: онлайн-запись клиентов, умный календарь, автоматизация работы для парикмахеров, репетиторов, мастеров маникюра и всех, кто работает на себя{% endblock %}
+{% block keywords %}самозанятый мастер, онлайн запись, расписание для мастеров, услуги на дому, работа с клиентами{% endblock %}
+
+{% block content %}
+
+<!-- ============================================================ -->
+<!-- СЕКЦИЯ: HERO -->
+<!-- ============================================================ -->
+<div id="hero" class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <!-- Левая колонка: текст -->
+            <div class="col-lg-6 hero-content">
+       
+                <h1 class="hero-title hero-title-black">
+                    Твои клиенты запишутся<br>
+                    за пару кликов
+                </h1>
+
+                <p class="hero-description">
+                    Гибкое расписание, умный календарь, пуш-уведомления и личная страница — всё в одном сервисе
+                </p>
+                
+                <div class="hero-buttons">
+                    <a href="#" class="btn btn-pink btn-hero-cta" data-bs-toggle="modal" data-bs-target="#registerModal">
+                        Начать бесплатно
+                        <i class="fas fa-arrow-right ms-2"></i>
+                    </a>
+                </div>
+            </div>
+
+                        <!-- Правая колонка: Видео в смартфоне -->
+<div class="col-lg-6 hero-image">
+    <div class="hero-single-phone-wrapper">
+        <!-- Легкое парение -->
+        <div class="hero-single-phone animate-float">
+            
+            <!-- Фоновая тень под телефоном (для объема) -->
+            <div class="phone-shadow"></div>
+
+            <!-- Твой мокап -->
+            <img src="{% static 'images/phone-front.png' %}" alt="Смартфон" class="phone-frame-img">
+            
+            <!-- Видео внутри экрана -->
+            <div class="phone-screen-container">
+                <video autoplay loop muted playsinline poster="{% static 'images/video-poster.jpg' %}">
+                    <!-- Твое смонтированное видео (лучше webm, если есть) -->
+                    <source src="{% static 'video/hero.webm' %}" type="video/webm">
+                </video>
+            </div>
+
+            <!-- Блик на стекле (чтобы видео выглядело как под стеклом) -->
+            <div class="phone-glare"></div>
+        </div>
+    </div>
+</div>
+
+            
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- СЕКЦИЯ: ВОЗМОЖНОСТИ -->
+<!-- ============================================================ -->
+<section id="features" class="features-section section-gray">
+    <div class="container">
+        <div class="features-grid-new">
+            <div class="features-header">
+                <h2 class="features-title">Что ты получишь</h2>
+            </div>
+
+            <div class="row">
+                <!-- 1. Умное расписание -->
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="feature-card-new">
+                        <div class="feature-header">
+                            <div class="feature-icon-new">
+                                <i class="fas fa-calendar-alt"></i>
+                            </div>
+                            <h4 class="feature-title">Календарь, который работает за вас</h4>
+                        </div>
+                        <p class="feature-desc">Автоматически подбирает свободные окна для клиентов</p>
+                    </div>
+                </div>
+
+                <!-- 2. Шифрование данных -->
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="feature-card-new">
+                        <div class="feature-header">
+                            <div class="feature-icon-new">
+                                <i class="fas fa-lock"></i>
+                            </div>
+                            <h4 class="feature-title">Безопасность данных</h4>
+                        </div>
+                        <p class="feature-desc">Телефоны клиентов в надёжной безопасности</p>
+                    </div>
+                </div>
+
+                <!-- 3. Детальная статистика -->
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="feature-card-new">
+                        <div class="feature-header">
+                            <div class="feature-icon-new">
+                                <i class="fas fa-chart-bar"></i>
+                            </div>
+                            <h4 class="feature-title">Аналитика и цифры</h4>
+                        </div>
+                        <p class="feature-desc">Загруженность, лояльные клиенты и другая инфа — в реальном времени</p>
+                    </div>
+                </div>
+
+                <!-- 4. Автонапоминания -->
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="feature-card-new">
+                        <div class="feature-header">
+                            <div class="feature-icon-new">
+                                <i class="fas fa-bell"></i>
+                            </div>
+                            <h4 class="feature-title">Забытые визиты — нет</h4>
+                        </div>
+                        <p class="feature-desc">Клиенты не забудут о записи — можно позвонить или написать из личного кабинета</p>
+                    </div>
+                </div>
+
+                <!-- 5. Страница для клиентов -->
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="feature-card-new">
+                        <div class="feature-header">
+                            <div class="feature-icon-new">
+                                <i class="fas fa-globe"></i>
+                            </div>
+                            <h4 class="feature-title">Твоя личная страница</h4>
+                        </div>
+                        <p class="feature-desc">Личная страница с именем, услугами и расписанием</p>
+                    </div>
+                </div>
+
+                <!-- 6. Запись в 2 клика -->
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="feature-card-new">
+                        <div class="feature-header">
+                            <div class="feature-icon-new">
+                                <i class="fas fa-bolt"></i>
+                            </div>
+                            <h4 class="feature-title">Запись в 2 клика</h4>
+                        </div>
+                        <p class="feature-desc">Клиент выбирает услугу, время и записывается за секунды</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- Правая колонка: смартфон -->
+            <div class="col-lg-6 hero-image">
+                <div class="hero-phone-wrapper">
+                    <div class="hero-phone">
+                        <div class="hero-notch">
+                            <div class="hero-notch-camera"></div>
+                            <div class="hero-notch-speaker"></div>
+                        </div>
+                        <div class="hero-screen" id="heroScreen">
+                            <img src="{% static 'images/calendar.png' %}" alt="Календарь" class="hero-screenshot active" data-index="0">
+                            <img src="{% static 'images/booking.png' %}" alt="Записи" class="hero-screenshot" data-index="1">
+                            <img src="{% static 'images/services.png' %}" alt="Услуги" class="hero-screenshot" data-index="2">
+                            <img src="{% static 'images/stat.png' %}" alt="Статистика" class="hero-screenshot" data-index="2">
+                        </div>
+                        <div class="hero-home-button"></div>
+                        <div class="hero-side-button hero-side-top"></div>
+                        <div class="hero-side-button hero-side-bottom"></div>
+                    </div>
+                    <div class="hero-phone-indicators">
+                        <span class="hero-phone-dot active" data-index="0"></span>
+                        <span class="hero-phone-dot" data-index="1"></span>
+                        <span class="hero-phone-dot" data-index="2"></span>
+                    </div>
+                </div>
+            </div>
+
+<!-- ============================================================ -->
+<!-- СЕКЦИЯ: ТВОЯ ЛИЧНАЯ СТРАНИЦА -->
+<!-- ============================================================ -->
+<section id="personal-page" class="personal-page-section">
+    <div class="container">
+        <div class="row align-items-center g-0">
+            
+            <!-- Левая колонка: текст -->
+            <div class="col-lg-5 personal-page-content">
+                <h2 class="personal-page-title">
+                    Твоя личная страница<br>
+                    с <span class="personal-page-highlight">уникальной ссылкой</span>
+                </h2>
+                <p class="personal-page-desc">
+                    Просто отправь ссылку клиентам — и они увидят твои услуги, свободные окна и смогут записаться в 2 клика. Вот так это выглядит:
+                </p>
+                <div class="personal-page-link">
+                    <code>
+                        <i class="fas fa-link"></i>
+                        daty.pro/ваше-имя
+                    </code>
+                </div>
+            </div>
+
+            <!-- Правая колонка: три скрина в ряд (десктоп) -->
+            <div class="col-lg-7 personal-page-screens-wrapper">
+                <div class="personal-page-bg"></div>
+
+                <!-- Три скрина (десктопная версия) -->
+                <div class="desktop-screens">
+                    <div class="screen-item screen-item-1">
+                        <div class="screen-inner">
+                            <!-- Сюда можно поставить фото Анны или скрин её страницы -->
+                            <img src="{% static 'images/anna-master.jpg' %}" alt="Страница мастера Анны">
+                        </div>
+                    </div>
+                    <div class="screen-item screen-item-2">
+                        <div class="screen-inner">
+                            <img src="{% static 'images/personal-page-2.jpg' %}" alt="Выбор услуги">
+                        </div>
+                    </div>
+                    <div class="screen-item screen-item-3">
+                        <div class="screen-inner">
+                            <img src="{% static 'images/personal-page-3.jpg' %}" alt="Запись подтверждена">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ===== МОБИЛЬНЫЙ СЛАЙДЕР ===== -->
+                <div class="mobile-slider-wrapper">
+                    <div class="mobile-slider-track" id="sliderTrack">
+                        <div class="mobile-slide" data-index="0">
+                            <div class="slide-inner">
+                                <img src="{% static 'images/anna-master.jpg' %}" alt="Страница мастера Анны">
+                            </div>
+                        </div>
+                        <div class="mobile-slide" data-index="1">
+                            <div class="slide-inner">
+                                <img src="{% static 'images/personal-page-2.jpg' %}" alt="Выбор услуги">
+                            </div>
+                        </div>
+                        <div class="mobile-slide" data-index="2">
+                            <div class="slide-inner">
+                                <img src="{% static 'images/personal-page-3.jpg' %}" alt="Подтверждение">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mobile-slider-dots">
+                        <span class="dot active" data-index="0"></span>
+                        <span class="dot" data-index="1"></span>
+                        <span class="dot" data-index="2"></span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ============================================================ -->
+<!-- СЕКЦИЯ: КАК ЭТО РАБОТАЕТ (ДОРОЖКА) -->
+<!-- ============================================================ -->
+<section id="how-it-works" class="how-it-works-road section-gray">
+    <div class="container">
+        
+        <div class="road-header">
+            <h2 class="road-title">Экономь до 15 часов в месяц</h2>
+            <p class="road-subtitle">Ты не отвлекаешься — система делает всё сама</p>
+        </div>
+
+                <div class="road-track">
+            <div class="road-line"></div>
+
+            <!-- Шаг 1 -->
+            <div class="road-step">
+                <div class="road-step-content">
+                    <h4 class="road-step-title">Клиент заходит по ссылке</h4>
+                    <p class="road-step-desc">Выбирает нужную услугу и свободное время</p>
+                </div>
+                <div class="road-circle">
+                    <i class="fas fa-mouse-pointer"></i>
+                    <span class="road-number">1</span>
+                </div>
+            </div>
+
+            <!-- Шаг 2 -->
+            <div class="road-step">
+                <div class="road-circle">
+                    <i class="fas fa-calendar-check"></i>
+                    <span class="road-number">2</span>
+                </div>
+                <div class="road-step-content">
+                    <h4 class="road-step-title">Запись в календаре</h4>
+                    <p class="road-step-desc">Слот автоматически бронируется за клиентом</p>
+                </div>
+            </div>
+
+            <!-- Шаг 3 -->
+            <div class="road-step">
+                <div class="road-step-content">
+                    <h4 class="road-step-title">Ты получаешь Push</h4>
+                    <p class="road-step-desc">Уведомление о новой записи приходит мгновенно</p>
+                </div>
+                <div class="road-circle">
+                    <i class="fas fa-bell"></i>
+                    <span class="road-number">3</span>
+                </div>
+            </div>
+
+            <!-- Шаг 4 -->
+            <div class="road-step">
+                <div class="road-circle">
+                    <i class="fas fa-check-double"></i>
+                    <span class="road-number">4</span>
+                </div>
+                <div class="road-step-content">
+                    <h4 class="road-step-title">Подтверждение</h4>
+                    <p class="road-step-desc">Подтверди из личного кабинета или через мессенджеры</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ============================================================ -->
+<!-- СЕКЦИЯ: КАК ЭТО ВЫГЛЯДИТ (ВИДЕО В МОКАПЕ) -->
+<!-- ============================================================ -->
+<section id="how-it-looks" class="how-it-looks-video">
+    <div class="container">
+        <div class="row align-items-center">
+
+            <div class="col-lg-6 order-lg-1 order-2">
+                <div class="video-mockup-wrapper">
+                    <div class="video-phone">
+                        <div class="video-notch">
+                            <div class="video-notch-camera"></div>
+                            <div class="video-notch-speaker"></div>
+                        </div>
+                        <div class="video-screen">
+                            <video controls poster="{% static 'images/video-poster.jpg' %}" preload="metadata" playsinline>
+                                <source src="{% static 'videos/tour.mp4' %}" type="video/mp4">
+                                Ваш браузер не поддерживает видео.
+                            </video>
+                        </div>
+                        <div class="video-side-button video-side-top"></div>
+                        <div class="video-side-button video-side-bottom"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6 order-lg-2 order-1">
+                <div class="video-content">
+                    <h2 class="video-title">Как это выглядит</h2>
+                    <p class="video-subtitle">Посмотри, как работает кабинет мастера. Это просто.</p>
+
+                    <ul class="video-features-list">
+                        <li><i class="fas fa-check-circle"></i> Все записи на дашборде</li>
+                        <li><i class="fas fa-check-circle"></i> Календарь с занятыми слотами</li>
+                        <li><i class="fas fa-check-circle"></i> Карточка клиента с историей</li>
+                        <li><i class="fas fa-check-circle"></i> Статистика в реальном времени</li>
+                    </ul>
+
+                    <a href="#" class="btn btn-pink btn-hero-cta mt-4" data-bs-toggle="modal" data-bs-target="#registerModal">
+                        Попробовать бесплатно
+                        <i class="fas fa-arrow-right ms-2"></i>
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- ============================================================ -->
+<!-- СЕКЦИЯ: ДЛЯ КОГО ЭТО -->
+<!-- ============================================================ -->
+<section id="for-whom" class="for-whom-section section-gray">
+    <div class="container">
+        <div class="section-header text-center">
+            <p class="section-subtitle">Сервис для мастеров, которые ценят своё время</p>
+        </div>
+        
+        <div class="professions-photo-grid">
+            <div class="photo-item"><img src="{% static 'images/nail.webp' %}" alt="Мастер маникюра" loading="lazy"></div>
+            <div class="photo-item"><img src="{% static 'images/dentist.webp' %}" alt="Стоматолог" loading="lazy"></div>
+            <div class="photo-item"><img src="{% static 'images/mechanic.webp' %}" alt="Автомеханик" loading="lazy"></div>
+            <div class="photo-item"><img src="{% static 'images/fit.webp' %}" alt="Тренер" loading="lazy"></div>
+            <div class="photo-item"><img src="{% static 'images/makeup.webp' %}" alt="Визажист" loading="lazy"></div>
+            <div class="photo-item"><img src="{% static 'images/barber.webp' %}" alt="Барбер" loading="lazy"></div>
+        </div>
+
+        <div class="professions-tags">
+            <span class="profession-tag">Мастера маникюра</span>
+            <span class="profession-tag">Парикмахеры</span>
+            <span class="profession-tag">Репетиторы</span>
+            <span class="profession-tag">Визажисты</span>
+            <span class="profession-tag">Стоматологи</span>
+            <span class="profession-tag">Автомеханики</span>
+            <span class="profession-tag">Тренеры</span>
+            <span class="profession-tag">Психологи</span>
+            <span class="profession-tag">Юристы</span>
+            <span class="profession-tag">Мастера по ремонту</span>
+            <span class="profession-tag">Фотографы</span>
+            <span class="profession-tag">Кондитеры</span>
+            <span class="profession-tag">Швеи</span>
+            <span class="profession-tag">Массажисты</span>
+            <span class="profession-tag">Флористы</span>
+        </div>
+    </div>
+</section>
+
+
+<!-- ============================================================ -->
+<!-- СЕКЦИЯ: ТАРИФЫ -->
+<!-- ============================================================ -->
+<section id="pricing" class="pricing-section">
+    <div class="container">
+        <div class="pricing-header">
+            <h2 class="pricing-title">Выбери свой тариф</h2>
+            <p class="pricing-subtitle">Никаких скрытых платежей</p>
+        </div>
+
+        <div class="pricing-grid">
+            <div class="pricing-card active">
+                <h3>Базовый</h3>
+                <div class="pricing-price">₽0 <span>/ месяц</span></div>
+                <ul class="pricing-features">
+                    <li><i class="fas fa-check"></i>Личная страница мастера</li>
+                    <li><i class="fas fa-check"></i>Удобный кабинет</li>
+                    <li><i class="fas fa-check"></i>Гибкая настройка расписания</li>
+                    <li><i class="fas fa-check"></i>Уведомления о записях</li>
+                    <li><i class="fas fa-check"></i>Статистика</li>
+                    <li><i class="fas fa-check"></i>Прямая связь с клиентами</li>
+                </ul>
+                <a href="#" class="btn btn-pink w-100 justify-content-center" data-bs-toggle="modal" data-bs-target="#registerModal">
+                    Начать бесплатно
+                </a>
+            </div>
+
+            <div class="pricing-card disabled">
+                <h3>Профи</h3>
+                <div class="pricing-price">—</div>
+                <ul class="pricing-features">
+                    <li><i class="fas fa-lock"></i>Неограниченное количество записей</li>
+                    <li><i class="fas fa-lock"></i>Умное расписание</li>
+                    <li><i class="fas fa-lock"></i>SMS-напоминания</li>
+                    <li><i class="fas fa-lock"></i>Расширенная личная страница</li>
+                    <li><i class="fas fa-lock"></i>Голосовой помощник</li>
+                    <li><i class="fas fa-lock"></i>Импорт данных</li>
+                </ul>
+                <button class="btn btn-outline-secondary w-100" disabled>
+                    <i class="fas fa-clock me-2"></i>Скоро
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- СЕКЦИЯ: FAQ -->
+<!-- ============================================================ -->
+<section id="faq" class="faq-section section-gray">
+    <div class="container">
+        <div class="faq-header">
+            <h2 class="faq-title">Частые вопросы</h2>
+            <p class="faq-subtitle">Всё, что ты хотел знать о сервисе</p>
+        </div>
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="faq-list">
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFaq(this)">
+                            <span>Сколько стоит?</span>
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                        <div class="faq-answer">
+                            Базовый тариф бесплатный навсегда. Профи-тариф появится позже — следите за новостями!
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFaq(this)">
+                            <span>Можно ли попробовать?</span>
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                        <div class="faq-answer">
+                            Да, регистрация бесплатна и не требует ввода данных банковской карты. Просто зарегистрируйся и начни пользоваться. При желании аккаунт можно удалить. 
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFaq(this)">
+                            <span>Безопасно ли хранить данные?</span>
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                        <div class="faq-answer">
+                            Да, все номера телефонов клиентов хранятся в зашифрованном виде. Только ты имеешь доступ к этим данным.
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFaq(this)">
+                            <span>Если клиент не имеет возможности записаться?</span>
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                        <div class="faq-answer">
+                            В личном кабинете ты сможешь самостоятельно записать клиента. Процесс занимает не больше 30 секунд.
+                        </div>
+                    </div>
+                    <div class="faq-item">
+                        <div class="faq-question" onclick="toggleFaq(this)">
+                            <span>Нужна ли установка?</span>
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                        <div class="faq-answer">
+                            Нет, всё работает в браузере на любом устройстве — компьютере, планшете или смартфоне. Скоро сделаем мобильное приложение для смартфонов на iOs и Android.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- СЕКЦИЯ: ПОДДЕРЖКА -->
+<!-- ============================================================ -->
+<section id="support" class="support-section">
+    <div class="container">
+        <div class="support-wrapper">
+            <div class="support-content">
+                <h2 class="support-title">Мы всегда рядом</h2>
+                <p class="support-desc">
+                    Наша команда поддержки отвечает на вопросы в течение 15 минут. 
+                    Мы не просто сервис — мы партнёры, которым важно развитие вашего бизнеса.
+                </p>
+            </div>
+
+            <div class="support-image">
+                <img src="{% static 'images/support-chat.png' %}" alt="Чат поддержки" class="support-chat-img">
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ============================================================ -->
+<!-- СЕКЦИЯ: СТАТЬИ-->
+<!-- ============================================================ -->
+<section class="blog-preview-section section-gray" id="blog">
+    <div class="container">
+        <div class="section-header text-center">
+            <h2 class="hero-title">Почитать</h2>
+            <p class="hero-description mx-auto"></p>
+        </div>
+
+        <div class="blog-grid">
+            {% for article in latest_articles %}
+            <a href="/blog/{{ article.slug }}/" class="blog-card">
+                <div class="blog-card-date">{{ article.published_at|date:"d.m.Y" }}</div>
+                <h3 class="blog-card-title">{{ article.title }}</h3>
+                <p class="blog-card-excerpt">
+                    {{ article.excerpt|default:article.content|striptags|truncatechars:100 }}
+                </p>
+                <span class="blog-card-link">Читать</span>
+            </a>
+            {% endfor %}
+        </div>
+
+        <div class="text-center mt-4">
+            <a href="/blog/" class="btn-outline-pink">Все статьи</a>
+        </div>
+    </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- СЕКЦИЯ: CTA (финальный призыв) -->
+<!-- ============================================================ -->
+<section id="cta" class="cta-section">
+    <div class="container">
+        <div class="row justify-content-center text-center">
+            <div class="col-lg-8">
+                <h2 class="cta-title">Попробуем?</h2>
+                <p class="cta-subtitle">
+                    Присоединяйся к мастерам, которые уже экономят время с сервисом Даты
+                </p>
+                <a href="#" class="btn btn-pink btn-hero-cta" data-bs-toggle="modal" data-bs-target="#registerModal">
+                    Начать бесплатно
+                    <i class="fas fa-arrow-right ms-2"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<!-- ============================================================ -->
+<!-- COOKIE BANNER -->
+<!-- ============================================================ -->
+<div id="cookie-banner" class="cookie-banner" style="display: none;">
+    <div class="cookie-content">
+        <p>Мы используем файлы cookie для удобства работы сайта и анализа трафика. Продолжая, вы соглашаетесь с нашей <a href="{% url 'privacy' %}">Политикой конфиденциальности</a>.</p>
+        <button id="accept-cookies" class="btn btn-pink btn-sm">Принять</button>
+    </div>
+</div>
+
+<!-- Скрипты (Оставил все твои скрипты для модалок и мобильного меню) -->
+<script>
+// ============================================================
+// АНИМАЦИЯ СМАРТФОНА В HERO
+// ============================================================
+document.addEventListener('DOMContentLoaded', function() {
+    const screens = document.querySelectorAll('.hero-screenshot');
+    const dots = document.querySelectorAll('.hero-phone-dot');
+    let currentIndex = 0;
+    let interval;
+
+    function showScreen(index) {
+        screens.forEach((s, i) => {
+            s.classList.toggle('active', i === index);
+        });
+        dots.forEach((d, i) => {
+            d.classList.toggle('active', i === index);
+        });
+        currentIndex = index;
+    }
+
+    function nextScreen() {
+        showScreen((currentIndex + 1) % screens.length);
+    }
+
+    function startSlider() {
+        if (interval) clearInterval(interval);
+        interval = setInterval(nextScreen, 3000);
+    }
+
+    dots.forEach((dot, index) => {
+        dot.addEventListener('click', function() {
+            clearInterval(interval);
+            showScreen(index);
+            setTimeout(startSlider, 3000);
+        });
+    });
+
+    showScreen(0);
+    startSlider();
+
+    document.addEventListener('visibilitychange', function() {
+        if (document.hidden) {
+            clearInterval(interval);
+        } else {
+            startSlider();
+        }
+    });
+});
+</script>
+
+<script>
+// ============================================================
+// МОБИЛЬНЫЙ СЛАЙДЕР (Твоя личная страница)
+// ============================================================
+document.addEventListener('DOMContentLoaded', function() {
+    const track = document.getElementById('sliderTrack');
+    if (!track) return;
+
+    const slides = track.querySelectorAll('.mobile-slide');
+    const dots = document.querySelectorAll('.mobile-slider-dots .dot');
+    const totalSlides = slides.length;
+    let currentIndex = 0;
+    let startX = 0;
+    let isDragging = false;
+
+    function updateSlider(index) {
+        const slideWidth = 78;
+        const gap = 12;
+        const offset = -index * (slideWidth + (gap / window.innerWidth * 100));
+        
+        track.style.transform = `translateX(${offset}%)`;
+        
+        slides.forEach((slide, i) => {
+            slide.classList.toggle('active', i === index);
+        });
+        
+        dots.forEach((dot, i) => {
+            dot.classList.toggle('active', i === index);
+        });
+        
+        currentIndex = index;
+    }
+
+    dots.forEach((dot, index) => {
+        dot.addEventListener('click', function() {
+            updateSlider(index);
+        });
+    });
+
+    track.addEventListener('touchstart', function(e) {
+        startX = e.touches[0].clientX;
+        isDragging = true;
+        track.style.transition = 'none';
+    }, { passive: true });
+
+    track.addEventListener('touchmove', function(e) {
+        if (!isDragging) return;
+        const diff = (e.touches[0].clientX - startX) / window.innerWidth * 100;
+        const slideWidth = 78;
+        const gap = 12 / window.innerWidth * 100;
+        const offset = -currentIndex * (slideWidth + gap) + diff;
+        track.style.transform = `translateX(${offset}%)`;
+    }, { passive: true });
+
+    track.addEventListener('touchend', function(e) {
+        if (!isDragging) return;
+        isDragging = false;
+        track.style.transition = 'transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)';
+        
+        const diff = (e.changedTouches[0].clientX - startX);
+        const threshold = 50;
+        
+        if (diff < -threshold && currentIndex < totalSlides - 1) {
+            updateSlider(currentIndex + 1);
+        } else if (diff > threshold && currentIndex > 0) {
+            updateSlider(currentIndex - 1);
+        } else {
+            updateSlider(currentIndex);
+        }
+    }, { passive: true });
+
+    updateSlider(0);
+});
+</script>
+
+<script>
+// ============================================================
+// FAQ АККОРДЕОН
+// ============================================================
+function toggleFaq(element) {
+    const answer = element.nextElementSibling;
+    const icon = element.querySelector('i');
+    const isOpen = answer.classList.contains('open');
+    
+    document.querySelectorAll('.faq-answer').forEach(el => {
+        if (el !== answer) {
+            el.classList.remove('open');
+            el.previousElementSibling.querySelector('i').classList.remove('active');
+        }
+    });
+    
+    if (isOpen) {
+        answer.classList.remove('open');
+        icon.classList.remove('active');
+    } else {
+        answer.classList.add('open');
+        icon.classList.add('active');
+    }
+}
+</script>
+
+<script>
+// ============================================================
+// COOKIE BANNER
+// ============================================================
+document.addEventListener('DOMContentLoaded', function() {
+    const banner = document.getElementById('cookie-banner');
+    const acceptBtn = document.getElementById('accept-cookies');
+    
+    if (banner && localStorage.getItem('cookies_accepted') !== 'true') {
+        setTimeout(() => {
+            banner.style.display = 'block';
+            // Немного анимации
+            setTimeout(() => banner.classList.add('show'), 10);
+        }, 2000); // Показать через 2 секунды
+    }
+    
+    if (acceptBtn) {
+        acceptBtn.addEventListener('click', function() {
+            localStorage.setItem('cookies_accepted', 'true');
+            banner.classList.remove('show');
+            setTimeout(() => banner.style.display = 'none', 300);
+        });
+    }
+});
+</script>
+
+{% endblock %}

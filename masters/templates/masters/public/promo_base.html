@@ -7,6 +7,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}ДАТЫ{% endblock %}</title>
 
+    <link rel="canonical" href="https://daty.pro{{ request.path }}">
+
     <meta name="description" content="{% block description %}
         {% if article %}{{ article.meta_description }}
         {% else %}Сервис для самозанятых мастеров: онлайн-запись клиентов, управление расписанием, автоматизация работы для парикмахеров, мастеров маникюра, репетиторов и всех, кто работает на себя{% endif %}
@@ -16,6 +18,13 @@
         {% if article %}{{ article.meta_keywords }}
         {% else %}самозанятый, мастер, запись клиентов, онлайн-запись, расписание, репетитор, услуги на дому, выездной мастер{% endif %}
     {% endblock %}">
+
+    <meta property="og:title" content="{% block og_title %}{{ block.super }}{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}{{ block.super }}{% endblock %}">
+    <meta property="og:url" content="https://daty.pro{{ request.path }}">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://daty.pro/static/images/og-cover.jpg">
+
 
 
     

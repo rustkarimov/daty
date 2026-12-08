@@ -25,7 +25,7 @@ body {
 .btn-pink {
     position: relative !important; 
     overflow: hidden;
-    background: red !important;
+    background: var(--primary);
     border: none;
     color: white;
     padding: 14px 36px;
@@ -56,16 +56,30 @@ body {
 }
 
 .btn-pink:hover {
-    /* transform: translateY(-2px); */
-    /* box-shadow: 0 8px 30px rgba(64, 83, 211, 0.35); */
-    color: white;
-    text-decoration: none;
+    background: #000000 !important; 
+    color: white !important;
 }
-
 
 .btn-pink:active {
     transform: scale(0.98);
 }
+
+.btn-hero-cta {
+    padding: 16px 40px !important;
+    font-size: 1.1rem !important;
+    border-radius: 100px !important;
+    background: #4053d3;
+    font-weight: 700 !important;
+    border: none !important;
+    color: white !important;
+    /* transition: transform 0.2s ease, box-shadow 0.2s ease !important; */
+}
+
+.btn-hero-cta:hover {
+    background: #4053d3 !important;
+    color: white !important;
+}
+
 
 .btn-outline-pink {
     border: 1px solid var(--primary);
@@ -86,7 +100,7 @@ body {
     background: var(--primary);
     border-color: var(--primary);
     color: white;
-    transform: translateY(-2px);
+    /* transform: translateY(-2px); */
     box-shadow: 0 4px 20px rgba(64, 83, 211, 0.2);
     text-decoration: none;
 }
@@ -217,6 +231,7 @@ body {
         width: 100%;
         margin-top: 12px;
         padding-top: 12px;
+        padding-bottom: 24px;
         border-top: 1px solid var(--gray-200);
     }
     
@@ -240,7 +255,7 @@ body {
 
 .hero-section {
 
-    background: linear-gradient(135deg, #f8f9fa 0%, #f0f2ff 50%, #e0e5ff 100%);
+    /* background: linear-gradient(135deg, #f8f9fa 0%, #f0f2ff 50%, #e0e5ff 100%); */
     position: relative;
     overflow: hidden;
     display: flex;
@@ -257,7 +272,7 @@ body {
     right: -20%;
     width: 800px;
     height: 800px;
-    background: radial-gradient(circle, rgba(139, 92, 246, 0.08) 0%, transparent 70%);
+    /* background: radial-gradient(circle, rgba(139, 92, 246, 0.08) 0%, transparent 70%); */
     border-radius: 50%;
     pointer-events: none;
 }
@@ -269,7 +284,7 @@ body {
     left: -10%;
     width: 600px;
     height: 600px;
-    background: radial-gradient(circle, rgba(196, 181, 253, 0.06) 0%, transparent 70%);
+    /* background: radial-gradient(circle, rgba(196, 181, 253, 0.06) 0%, transparent 70%); */
     border-radius: 50%;
     pointer-events: none;
 }
@@ -283,8 +298,8 @@ body {
 .hero-title {
     font-family: 'Nunito', system-ui, sans-serif;
     font-weight: 900;
-    font-size: 3.2rem;
-    line-height: 1.15;
+    font-size: 4rem;
+    line-height: 1;
     color: #1a1a2e;
     margin-bottom: 1.5rem;
 }
@@ -438,6 +453,115 @@ body {
     border-radius: 4px;
 }
 
+/* ============================================================ */
+/* ========== ИДЕАЛЬНЫЙ ПРЯМОЙ СМАРТФОН В HERO ================ */
+/* ============================================================ */
+
+.hero-single-phone-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px 0;
+    width: 100%;
+}
+
+.hero-single-phone {
+    position: relative;
+    width: 320px; /* Ширина твоего мокапа */
+    height: 650px; /* Высота твоего мокапа */
+
+}
+
+/* Тень, которая "дышит" вместе с телефоном */
+.phone-shadow {
+    position: absolute;
+    bottom: -30px;
+    left: 10%;
+    width: 80%;
+    height: 30px;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.2) 0%, transparent 70%);
+    z-index: 0;
+    animation: shadowPulse 6s ease-in-out infinite;
+}
+
+/* Картинка телефона */
+.phone-frame-img {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    z-index: 2; /* Рамка поверх видео */
+    pointer-events: none;
+    filter: drop-shadow(0 20px 30px rgba(0,0,0,0.05)); /* Легкая тень на самом телефоне */
+}
+
+/* Контейнер для видео (вырез экрана) */
+.phone-screen-container {
+    position: absolute;
+    top: 2.2%; /* ← Подгони под свой мокап */
+    left: 5.5%; /* ← Подгони под свой мокап */
+    width: 89%; /* ← Подгони под свой мокап */
+    height: 95.5%; /* ← Подгони под свой мокап */
+    border-radius: 30px; /* ← Подгони под свой мокап */
+    overflow: hidden;
+    background: #000;
+    z-index: 1; /* Видео под рамкой */
+}
+
+.phone-screen-container video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* Блик на стекле (создает премиальность) */
+.phone-glare {
+    position: absolute;
+    top: 2.2%;
+    left: 5.5%;
+    width: 89%;
+    height: 95.5%;
+    border-radius: 30px;
+    background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.1) 45%, transparent 60%);
+    z-index: 3; /* Блик поверх всего */
+    pointer-events: none;
+}
+
+
+
+/* ============================================================ */
+/* ========== АДАПТИВ ========================================= */
+/* ============================================================ */
+
+@media (max-width: 768px) {
+    .hero-single-phone {
+        width: 250px;
+        height: 500px;
+    }
+    .phone-screen-container,
+    .phone-glare {
+        border-radius: 36px;
+    }
+}
+
+/* ============================================================ */
+/* ========== АДАПТИВ ========================================= */
+/* ============================================================ */
+
+@media (max-width: 768px) {
+    .hero-phone-carousel {
+        width: 240px;
+        height: 480px;
+    }
+    .phone-video-wrapper {
+        border-radius: 36px;
+    }
+    .wrapper-tilted {
+        border-radius: 28px;
+    }
+}
+
 
 @media (min-width: 769px) and (max-width: 1366px) {
     .hero-phone {
@@ -486,7 +610,7 @@ body {
 @media (max-width: 768px) {
 
     .hero-title {
-        font-size: 35px;
+        font-size: 42px;
     }
 
     .hero-description {
