@@ -1,3 +1,4 @@
+// frontend/src/components/Services/ServicesPage.jsx
 import React, { useState, useEffect, useCallback } from 'react';
 import ServicesList from './ServicesList';
 import CategoryModal from './CategoryModal';
@@ -6,12 +7,13 @@ import useModal from '../../hooks/useModal';
 import { loadCategories } from '../../api/services';
 import styles from './ServicesPage.module.css';
 
-export default function ServicesPage() {
+// ДОБАВИЛИ isAwayEnabled в пропсы:
+export default function ServicesPage({ isAwayEnabled = false }) {
     const [categories, setCategories] = useState([]);
     const [uncategorized, setUncategorized] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [categoryModal, setCategoryModal] = useState(null); // null | { mode: 'add' } | { mode: 'edit', category: {...} }
-    const [serviceModal, setServiceModal] = useState(null);   // null | { mode: 'add' } | { mode: 'edit', serviceId: number }
+    const [categoryModal, setCategoryModal] = useState(null);
+    const [serviceModal, setServiceModal] = useState(null);
     const { showAlert } = useModal();
 
     const reloadData = useCallback(() => {
@@ -32,8 +34,6 @@ export default function ServicesPage() {
     useEffect(() => {
         reloadData();
     }, [reloadData]);
-
-    // ---------- Обработчики открытия модалок ----------
 
     function openAddCategory() {
         setCategoryModal({ mode: 'add' });
@@ -69,32 +69,21 @@ export default function ServicesPage() {
 
     return (
         <div className={styles.page}>
-            {/* Заголовок */}
             <div className={styles.pageHeader}>
                 <h2>Мои услуги</h2>
             </div>
 
-            {/* Кнопки действий (десктоп) */}
             <div className={styles.actionsBar}>
-                <button
-                    type="button"
-                    className={styles.btnOutline}
-                    onClick={openAddCategory}
-                >
+                <button type="button" className={styles.btnOutline} onClick={openAddCategory}>
                     <i className="fas fa-folder-plus" />
                     Добавить категорию
                 </button>
-                <button
-                    type="button"
-                    className={styles.btnOutline}
-                    onClick={openAddService}
-                >
+                <button type="button" className={styles.btnOutline} onClick={openAddService}>
                     <i className="fas fa-plus" />
                     Добавить услугу
                 </button>
             </div>
 
-            {/* Список категорий + услуг */}
             {loading ? (
                 <div className={styles.loading}>
                     <div className="spinner-border" style={{ color: 'var(--primary)' }} />
@@ -108,32 +97,23 @@ export default function ServicesPage() {
                     onEditService={openEditService}
                     onEditCategory={openEditCategory}
                     onDataChanged={handleDataChanged}
+                    isAwayEnabled={isAwayEnabled}
                 />
             )}
 
-            {/* Sticky-кнопки (только мобильные) — после списка */}
             <div className={styles.actionsBarStickyWrapper}>
                 <div className={styles.actionsBarSticky}>
-                    <button
-                        type="button"
-                        className={styles.btnOutline}
-                        onClick={openAddCategory}
-                    >
+                    <button type="button" className={styles.btnOutline} onClick={openAddCategory}>
                         <i className="fas fa-folder-plus" />
                         Категория
                     </button>
-                    <button
-                        type="button"
-                        className={styles.btnOutline}
-                        onClick={openAddService}
-                    >
+                    <button type="button" className={styles.btnOutline} onClick={openAddService}>
                         <i className="fas fa-plus" />
                         Услуга
                     </button>
                 </div>
             </div>
 
-            {/* Модалка категории */}
             {categoryModal && (
                 <CategoryModal
                     mode={categoryModal.mode}
@@ -144,13 +124,13 @@ export default function ServicesPage() {
                 />
             )}
 
-            {/* Модалка услуги */}
             {serviceModal && (
                 <ServiceModal
                     mode={serviceModal.mode}
                     serviceId={serviceModal.serviceId}
                     initialCategoryId={serviceModal.categoryId || null}
                     categories={categories}
+                    isAwayEnabled={isAwayEnabled}
                     onClose={closeServiceModal}
                     onSaved={handleDataChanged}
                 />

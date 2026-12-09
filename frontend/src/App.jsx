@@ -62,9 +62,12 @@ function PagePortals() {
                 />,
                 dashboardEl
             )}
+            
 
             {servicesEl && createPortal(
-                <ServicesPage />,
+                <ServicesPage 
+                    isAwayEnabled={servicesEl.dataset.usesAwayMode === 'true'} 
+                />,
                 servicesEl
             )}
 

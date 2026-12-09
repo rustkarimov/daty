@@ -4,6 +4,8 @@
 {% block title %}Мои услуги{% endblock %}
 
 {% block content %}
-<div id="react-services"></div>
+<div id="react-services" 
+     data-uses-away-mode="{{ master.uses_away_mode|yesno:'true,false' }}">
+</div>
 {% csrf_token %}
 {% endblock %}

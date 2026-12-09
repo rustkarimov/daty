@@ -14,6 +14,7 @@ from ..utils.master_utils import get_master_by_identifier
 
 from django.db.models import Max
 
+
 # ============================================================
 # СТРАНИЦА УПРАВЛЕНИЯ УСЛУГАМИ
 # ============================================================
@@ -23,7 +24,10 @@ def services(request):
     """Страница управления услугами"""
     master = request.user.master
     services_list = Service.objects.filter(master=master)
-    return render(request, 'masters/services.html', {'services': services_list})
+    return render(request, 'masters/services.html', {
+        'services': services_list,
+        'master': master,
+    })
 
 
 # ============================================================
@@ -64,7 +68,7 @@ def api_add_service(request):
             duration=data.get('duration'),
             price=data.get('price'),
             is_active=data.get('is_active', True),
-            mode=master.work_mode,
+            is_away_available=data.get('is_away_available', True), # ← ДОБАВИЛИ
         )
 
         return api_success({'service_id': service.id})
@@ -115,6 +119,7 @@ def api_edit_service(request, service_id):
         service.duration = data.get('duration')
         service.price = data.get('price')
         service.is_active = data.get('is_active', True)
+        service.is_away_available = data.get('is_away_available', True) # ← ДОБАВИЛИ
         service.save()
 
         return api_success({'message': 'Услуга обновлена'})
@@ -155,15 +160,14 @@ def get_categories(request):
             'id': cat.id,
             'name': cat.name,
             'order': cat.order,
-            'mode': cat.mode,
             'services': [{
                 'id': s.id,
                 'name': s.name,
                 'description': s.description,
                 'duration': s.duration,
                 'price': float(s.price),
-                'mode': s.mode,
-                'is_active': s.is_active,   # ← добавили
+                'is_active': s.is_active,
+                'is_away_available': s.is_away_available, # ← ДОБАВИЛИ
             } for s in services]
         })
 
@@ -175,8 +179,8 @@ def get_categories(request):
             'description': s.description,
             'duration': s.duration,
             'price': float(s.price),
-            'mode': s.mode,
-            'is_active': s.is_active,   # ← добавили
+            'is_active': s.is_active,
+            'is_away_available': s.is_away_available, # ← ДОБАВИЛИ
         } for s in uncategorized]
     })
 
@@ -196,8 +200,6 @@ def api_add_category(request):
         if not data.get('name'):
             return api_error('Название категории обязательно', status=400)
 
-                
-
         # Если order не передан — ставим следующий (max+1)
         order = data.get('order')
         if order is None:
@@ -210,7 +212,6 @@ def api_add_category(request):
             master=master,
             name=data.get('name'),
             order=int(order) or 1,
-            mode=master.work_mode,
         )
 
         return api_success({'id': category.id})
@@ -276,7 +277,8 @@ def api_get_service(request, service_id):
             'duration': service.duration,
             'price': float(service.price),
             'is_active': service.is_active,
-            'category_id': service.category_id
+            'category_id': service.category_id,
+            'is_away_available': service.is_away_available, # ← ДОБАВИЛИ
         })
     except Service.DoesNotExist:
         return api_error('Услуга не найдена', status=404)
@@ -318,6 +320,7 @@ def get_master_categories(request, identifier):
                 'duration': s.duration,
                 'price': float(s.price),
                 'category_name': cat.name,
+                'is_away_available': s.is_away_available, # ← ДОБАВИЛИ
             } for s in services]
         })
 
@@ -330,5 +333,6 @@ def get_master_categories(request, identifier):
             'duration': s.duration,
             'price': float(s.price),
             'category_name': None,
+            'is_away_available': s.is_away_available, # ← ДОБАВИЛИ
         } for s in uncategorized]
     })

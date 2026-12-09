@@ -235,12 +235,6 @@ class ServiceCategory(models.Model):
     name = models.CharField(max_length=100, verbose_name="Название категории")
     order = models.IntegerField(default=1, verbose_name="Порядок сортировки")
     is_active = models.BooleanField(default=True, verbose_name="Активна")
-    mode = models.CharField(
-        max_length=10,
-        choices=[('home', 'Дома'), ('away', 'Выезд')],
-        default='home',
-        verbose_name="Режим",
-    )
 
     class Meta:
         verbose_name = "Категория услуг"
@@ -267,11 +261,10 @@ class Service(models.Model):
     duration = models.IntegerField(verbose_name="Длительность (минут)")
     price = models.DecimalField(max_digits=8, decimal_places=2, verbose_name="Цена")
     is_active = models.BooleanField(default=True, verbose_name="Активна")
-    mode = models.CharField(
-        max_length=10,
-        choices=[('home', 'Дома'), ('away', 'Выезд')],
-        default='home',
-        verbose_name="Режим",
+    is_away_available = models.BooleanField(
+        default=True,
+        verbose_name="Доступна для выезда",
+        help_text="Можно ли выполнить эту услугу на выезде"
     )
 
     class Meta:

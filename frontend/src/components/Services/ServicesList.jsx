@@ -11,6 +11,7 @@ export default function ServicesList({
     onEditService,
     onEditCategory,
     onDataChanged,
+    isAwayEnabled = false,
 }) {
     const [openCategories, setOpenCategories] = useState(new Set());
     const { showAlert, showConfirm } = useModal();
@@ -149,6 +150,7 @@ export default function ServicesList({
                                         service={service}
                                         onEdit={() => onEditService(service.id)}
                                         onDelete={() => handleDeleteService(service)}
+                                        isAwayEnabled={isAwayEnabled}
                                     />
                                 ))}
                             </div>
@@ -187,6 +189,7 @@ export default function ServicesList({
                                         service={service}
                                         onEdit={() => onEditService(service.id)}
                                         onDelete={() => handleDeleteService(service)}
+                                        isAwayEnabled={isAwayEnabled}
                                     />
                                 ))}
                             </div>
@@ -200,12 +203,22 @@ export default function ServicesList({
 
 // ---------- Карточка услуги ----------
 
-function ServiceCard({ service, onEdit, onDelete }) {
+// ---------- Карточка услуги ----------
+
+function ServiceCard({ service, onEdit, onDelete, isAwayEnabled }) { // <-- ДОБАВИЛИ isAwayEnabled
     const isInactive = service.is_active === false;
 
     return (
         <div className={`${styles.serviceCard} ${isInactive ? styles.serviceCardInactive : ''}`}>
-            <div className={styles.serviceName}>{service.name}</div>
+            <div className={styles.serviceName}>
+                {service.name}
+                {/* Иконка появляется, только если включен выездной режим И услуга доступна */}
+                {isAwayEnabled && service.is_away_available && (
+                    <span title="Доступна для выезда" style={{ marginLeft: '8px', color: '#f59e0b', fontSize: '0.8rem' }}>
+                        <i className="fas fa-car"></i>
+                    </span>
+                )}
+            </div>
 
             {service.description && (
                 <div className={styles.serviceDescription}>{service.description}</div>
@@ -220,20 +233,10 @@ function ServiceCard({ service, onEdit, onDelete }) {
             </div>
 
             <div className={styles.serviceActions}>
-                <button
-                    type="button"
-                    className={styles.iconBtn}
-                    onClick={onEdit}
-                    title="Редактировать"
-                >
+                <button type="button" className={styles.iconBtn} onClick={onEdit} title="Редактировать">
                     <i className="fas fa-edit" />
                 </button>
-                <button
-                    type="button"
-                    className={`${styles.iconBtn} ${styles.iconBtnDanger}`}
-                    onClick={onDelete}
-                    title="Удалить"
-                >
+                <button type="button" className={`${styles.iconBtn} ${styles.iconBtnDanger}`} onClick={onDelete} title="Удалить">
                     <i className="fas fa-trash" />
                 </button>
             </div>

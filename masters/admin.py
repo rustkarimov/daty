@@ -89,9 +89,10 @@ class MasterAdmin(admin.ModelAdmin):
 
 @admin.register(Service)
 class ServiceAdmin(admin.ModelAdmin):
-    list_display = ['name', 'master', 'duration', 'price', 'is_active']
+    list_display = ['name', 'master', 'duration', 'price', 'is_active', 'is_away_available',]
     list_filter = ['master', 'is_active']
     search_fields = ['name', 'master__first_name', 'master__last_name']
+    list_editable = ['is_away_available',]
 
 
 # ============================================================

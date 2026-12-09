@@ -9,6 +9,7 @@ export default function ServiceModal({
     serviceId = null,
     initialCategoryId = null,
     categories = [],
+    isAwayEnabled = false, // <--- Новый проп
     onClose,
     onSaved,
 }) {
@@ -26,9 +27,9 @@ export default function ServiceModal({
     const [formDuration, setFormDuration] = useState('');
     const [formPrice, setFormPrice] = useState('');
     const [formIsActive, setFormIsActive] = useState(true);
+    const [formIsAwayAvailable, setFormIsAwayAvailable] = useState(true); // <--- Новый стейт
 
     // ---------- Загрузка услуги при редактировании ----------
-
     useEffect(() => {
         if (mode !== 'edit' || !serviceId) return;
 
@@ -47,6 +48,7 @@ export default function ServiceModal({
                 setFormDuration(service.duration || '');
                 setFormPrice(service.price || '');
                 setFormIsActive(service.is_active !== false);
+                setFormIsAwayAvailable(service.is_away_available !== false); // <--- Загрузка
                 setLoading(false);
             })
             .catch(error => {
@@ -61,7 +63,6 @@ export default function ServiceModal({
     }
 
     // ---------- Сохранение ----------
-
     async function handleSave(e) {
         e.preventDefault();
 
@@ -90,6 +91,7 @@ export default function ServiceModal({
                 duration,
                 price,
                 is_active: formIsActive,
+                is_away_available: isAwayEnabled ? formIsAwayAvailable : true, // <--- Сохранение
                 category_id: formCategoryId || null,
             };
 
@@ -111,8 +113,6 @@ export default function ServiceModal({
         }
     }
 
-    // ---------- Заголовок ----------
-
     const titleIcon = mode === 'edit' ? 'fa-edit' : 'fa-plus';
     const titleText = mode === 'edit' ? 'Редактировать услугу' : 'Добавить услугу';
 
@@ -124,14 +124,7 @@ export default function ServiceModal({
                         <i className={`fas ${titleIcon}`} />
                         {titleText}
                     </h5>
-                    <button
-                        type="button"
-                        className={styles.closeBtn}
-                        onClick={onClose}
-                        aria-label="Закрыть"
-                    >
-                        ✕
-                    </button>
+                    <button type="button" className={styles.closeBtn} onClick={onClose} aria-label="Закрыть">✕</button>
                 </div>
 
                 <div className={styles.body}>
@@ -185,7 +178,7 @@ export default function ServiceModal({
                                 />
                             </div>
 
-                            {/* Длительность + Цена — в две колонки */}
+                            {/* Длительность + Цена */}
                             <div className={styles.row}>
                                 <div className={styles.formField}>
                                     <label className={styles.formLabel}>
@@ -217,48 +210,58 @@ export default function ServiceModal({
                                 </div>
                             </div>
 
-                            {/* Активна */}
-                            <div className={styles.checkboxField}>
-                                <input
-                                    type="checkbox"
-                                    id="service-active"
-                                    className={styles.checkboxInput}
-                                    checked={formIsActive}
-                                    onChange={e => setFormIsActive(e.target.checked)}
-                                />
-                                <div className={styles.checkboxLabelGroup}>
-                                    <label htmlFor="service-active" className={styles.checkboxLabel}>
-                                        Активна
-                                    </label>
-                                    <span className={styles.checkboxHint}>
-                                        Неактивные услуги не видны клиентам
-                                    </span>
+                            {/* Чекбоксы */}
+                            <div className={styles.checkboxesRow}>
+                                <div className={styles.checkboxField}>
+                                    <input
+                                        type="checkbox"
+                                        id="service-active"
+                                        className={styles.checkboxInput}
+                                        checked={formIsActive}
+                                        onChange={e => setFormIsActive(e.target.checked)}
+                                    />
+                                    <div className={styles.checkboxLabelGroup}>
+                                        <label htmlFor="service-active" className={styles.checkboxLabel}>
+                                            Активна
+                                        </label>
+                                        <span className={styles.checkboxHint}>
+                                            Видна клиентам
+                                        </span>
+                                    </div>
                                 </div>
+
+                                {/* Показываем, только если включен выездной режим */}
+                                {isAwayEnabled && (
+                                    <div className={styles.checkboxField}>
+                                        <input
+                                            type="checkbox"
+                                            id="service-away"
+                                            className={styles.checkboxInput}
+                                            checked={formIsAwayAvailable}
+                                            onChange={e => setFormIsAwayAvailable(e.target.checked)}
+                                        />
+                                        <div className={styles.checkboxLabelGroup}>
+                                            <label htmlFor="service-away" className={styles.checkboxLabel}>
+                                                Доступна для выезда
+                                            </label>
+                                            <span className={styles.checkboxHint}>
+                                                Можно сделать у клиента
+                                            </span>
+                                        </div>
+                                    </div>
+                                )}
                             </div>
                         </form>
                     )}
                 </div>
 
                 <div className={styles.footer}>
-                    <button
-                        type="button"
-                        className={styles.btnSecondary}
-                        onClick={onClose}
-                        disabled={saving}
-                    >
+                    <button type="button" className={styles.btnSecondary} onClick={onClose} disabled={saving}>
                         Отмена
                     </button>
-                    <button
-                        type="submit"
-                        form="service-form"
-                        className={styles.btnPrimary}
-                        disabled={saving || loading}
-                    >
+                    <button type="submit" form="service-form" className={styles.btnPrimary} disabled={saving || loading}>
                         {saving ? (
-                            <>
-                                <i className="fas fa-spinner fa-spin" />
-                                Сохранение...
-                            </>
+                            <><i className="fas fa-spinner fa-spin" /> Сохранение...</>
                         ) : (
                             'Сохранить'
                         )}
