@@ -77,34 +77,42 @@ def delete_schedule(request, schedule_id):
 
 @login_required
 def api_get_schedules(request):
-    """
-    Возвращает список регулярных расписаний мастера (для React).
-    GET /api/schedules/
-    """
+    """Возвращает список регулярных расписаний (объединенный)."""
     master = request.user.master
-    models = get_schedule_models(master)
-    schedules = models['Schedule'].objects.filter(master=master).order_by('day_of_week')
+    
+    # Загружаем оба списка
+    home_schedules = Schedule.objects.filter(master=master)
+    away_schedules = AwaySchedule.objects.filter(master=master)
 
-    data = []
-    for s in schedules:
-        breaks = []
-        if models['has_breaks']:
-            breaks = [{
-                'start': b.start_time.strftime('%H:%M'),
-                'end': b.end_time.strftime('%H:%M'),
-            } for b in s.breaks.all()]
-
-        item = {
+    # Собираем в словарь по дню недели (0-6)
+    result = {}
+    
+    # Сначала добавляем домашние
+    for s in home_schedules:
+        result[s.day_of_week] = {
             'id': s.id,
             'day_of_week': s.day_of_week,
             'day_name': s.get_day_of_week_display(),
             'start_time': s.start_time.strftime('%H:%M'),
             'end_time': s.end_time.strftime('%H:%M'),
-            'breaks': breaks,
+            'breaks': [{'start': b.start_time.strftime('%H:%M'), 'end': b.end_time.strftime('%H:%M')} for b in s.breaks.all()],
+            'is_away_day': False,
         }
-        if models['has_is_working']:
-            item['is_working'] = s.is_working
-        data.append(item)
+        
+    # Затем выездные (они перезаписывают домашние, если совпадают)
+    for s in away_schedules:
+        result[s.day_of_week] = {
+            'id': s.id,
+            'day_of_week': s.day_of_week,
+            'day_name': s.get_day_of_week_display(),
+            'start_time': s.start_time.strftime('%H:%M'),
+            'end_time': s.end_time.strftime('%H:%M'),
+            'breaks': [{'start': b.start_time.strftime('%H:%M'), 'end': b.end_time.strftime('%H:%M')} for b in s.breaks.all()],
+            'is_away_day': True,
+        }
+
+    # Превращаем словарь в список и сортируем
+    data = sorted(result.values(), key=lambda x: x['day_of_week'])
 
     return JsonResponse({'schedules': data})
 
@@ -296,14 +304,26 @@ def api_delete_schedule(request, schedule_id):
     """Удаляет регулярное расписание через API (AJAX)."""
     try:
         master = request.user.master
-        models = get_schedule_models(master)
-        ScheduleModel = models['Schedule']
-
-        schedule_obj = ScheduleModel.objects.get(id=schedule_id, master=master)
-        schedule_obj.delete()
-        return api_success({'message': 'Расписание удалено'})
-    except ScheduleModel.DoesNotExist:
-        return api_error('Расписание не найдено', status=404)
+        data = json.loads(request.body) if request.body else {}
+        mode = data.get('mode', 'away' if master.uses_away_mode else 'home')
+        
+        # Пытаемся удалить в выбранном режиме, затем в другом
+        deleted = False
+        
+        if mode == 'away':
+            deleted = AwaySchedule.objects.filter(id=schedule_id, master=master).delete()[0] > 0
+            if not deleted:
+                deleted = Schedule.objects.filter(id=schedule_id, master=master).delete()[0] > 0
+        else:
+            deleted = Schedule.objects.filter(id=schedule_id, master=master).delete()[0] > 0
+            if not deleted:
+                deleted = AwaySchedule.objects.filter(id=schedule_id, master=master).delete()[0] > 0
+        
+        if deleted:
+            return api_success({'message': 'Расписание удалено'})
+        else:
+            return api_error('Расписание не найдено', status=404)
+            
     except Exception as e:
         return api_error('Ошибка при удалении расписания', status=500)
 

@@ -1,20 +1,17 @@
-// frontend/src/components/Schedule/DayOffModal.jsx
 import React, { useState } from 'react';
 import useModal from '../../hooks/useModal';
 import { addDayOff, addVacation, checkVacationConflicts } from '../../api/schedule';
 import styles from './DayOffModal.module.css';
 import useBodyLock from '../../hooks/useBodyLock';
 
-export default function DayOffModal({ onClose, onSaved }) {
+export default function DayOffModal({ onClose, onSaved, currentMode = 'home' }) {
     useBodyLock();
     const { showAlert, showConfirm } = useModal();
 
-    // ---- Выходной (один день) ----
     const [date, setDate] = useState('');
     const [reason, setReason] = useState('');
     const [savingDayOff, setSavingDayOff] = useState(false);
 
-    // ---- Отпуск (диапазон) ----
     const [vacationStart, setVacationStart] = useState('');
     const [vacationEnd, setVacationEnd] = useState('');
     const [vacationReason, setVacationReason] = useState('');
@@ -35,7 +32,11 @@ export default function DayOffModal({ onClose, onSaved }) {
 
         setSavingDayOff(true);
         try {
-            const data = await addDayOff({ date, reason: reason.trim() });
+            const data = await addDayOff({ 
+                date, 
+                reason: reason.trim(),
+                mode: currentMode // <--- Передаем режим
+            });
             if (data.success) {
                 onSaved();
                 onClose();

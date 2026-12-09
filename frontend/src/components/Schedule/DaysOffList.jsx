@@ -1,12 +1,12 @@
+// frontend/src/components/Schedule/DaysOffList.jsx
 import React from 'react';
 import useModal from '../../hooks/useModal';
 import { deleteDayOff } from '../../api/schedule';
 import styles from './DaysOffList.module.css';
 
-export default function DaysOffList({ daysOff, loading, onDataChanged }) {
+export default function DaysOffList({ daysOff, loading, onDataChanged, currentMode }) {
     const { showAlert, showConfirm } = useModal();
 
-    // Фильтруем будущие (с сегодня и позже)
     const today = new Date().toISOString().split('T')[0];
     const futureDays = daysOff.filter(d => d.date >= today);
 
@@ -15,7 +15,7 @@ export default function DaysOffList({ daysOff, loading, onDataChanged }) {
         if (!ok) return;
 
         try {
-            const data = await deleteDayOff(day.id);
+            const data = await deleteDayOff(day.id, currentMode);
             if (data.success) {
                 onDataChanged();
             } else {

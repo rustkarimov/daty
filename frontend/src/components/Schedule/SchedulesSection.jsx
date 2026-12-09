@@ -7,8 +7,8 @@ export default function SchedulesSection({
     schedules,
     loading,
     onEdit,
-    onDelete,
     onDataChanged,
+    isAwayEnabled,
 }) {
     return (
         <div>
@@ -16,8 +16,8 @@ export default function SchedulesSection({
                 schedules={schedules}
                 loading={loading}
                 onEdit={onEdit}
-                onDelete={onDelete}
                 onDataChanged={onDataChanged}
+                isAwayEnabled={isAwayEnabled}
             />
         </div>
     );

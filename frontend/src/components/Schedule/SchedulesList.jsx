@@ -1,3 +1,4 @@
+// frontend/src/components/Schedule/SchedulesList.jsx
 import React from 'react';
 import useModal from '../../hooks/useModal';
 import { deleteSchedule } from '../../api/schedule';
@@ -8,6 +9,7 @@ export default function SchedulesList({
     loading,
     onEdit,
     onDataChanged,
+    isAwayEnabled,
 }) {
     const { showAlert, showConfirm } = useModal();
 
@@ -19,7 +21,8 @@ export default function SchedulesList({
         if (!ok) return;
 
         try {
-            const data = await deleteSchedule(schedule.id);
+            const mode = schedule.is_away_day ? 'away' : 'home';
+            const data = await deleteSchedule(schedule.id, mode);
             if (data.success) {
                 onDataChanged();
             } else {
@@ -54,6 +57,7 @@ export default function SchedulesList({
                 <thead>
                     <tr>
                         <th>День недели</th>
+                        <th>Режим</th>
                         <th>Начало</th>
                         <th>Конец</th>
                         <th>Перерывы</th>
@@ -62,45 +66,44 @@ export default function SchedulesList({
                 </thead>
                 <tbody>
                     {schedules.map(schedule => (
-                        <tr key={schedule.id}>
+                        <tr key={`${schedule.id}-${schedule.is_away_day ? 'away' : 'home'}`}>
                             <td data-label="day">
                                 <div className={styles.dayCell}>
                                     <strong>{schedule.day_name}</strong>
                                     <div className={styles.mobileActions}>
-                                        <button
-                                            type="button"
-                                            className={styles.iconBtn}
-                                            onClick={() => onEdit(schedule)}
-                                            title="Изменить"
-                                        >
+                                        <button type="button" className={styles.iconBtn} onClick={() => onEdit(schedule)} title="Изменить">
                                             <i className="fas fa-edit" />
                                         </button>
-                                        <button
-                                            type="button"
-                                            className={`${styles.iconBtn} ${styles.iconBtnDanger}`}
-                                            onClick={() => handleDelete(schedule)}
-                                            title="Удалить"
-                                        >
+                                        <button type="button" className={`${styles.iconBtn} ${styles.iconBtnDanger}`} onClick={() => handleDelete(schedule)} title="Удалить">
                                             <i className="fas fa-trash" />
                                         </button>
                                     </div>
                                 </div>
                             </td>
+                            <td data-label="mode">
+                                {isAwayEnabled ? (
+                                    schedule.is_away_day ? (
+                                        <span style={{ color: '#f59e0b', fontSize: '0.8rem', fontWeight: 600 }}>
+                                            <i className="fas fa-car me-1"></i>Выезд
+                                        </span>
+                                    ) : (
+                                        <span style={{ color: '#10b981', fontSize: '0.8rem', fontWeight: 600 }}>
+                                            <i className="fas fa-home me-1"></i>Дом
+                                        </span>
+                                    )
+                                ) : (
+                                    <span style={{ color: '#6b7280', fontSize: '0.8rem' }}>—</span>
+                                )}
+                            </td>
                             <td data-label="start">
-                                <span className={styles.workTimeDesktop}>
-                                    {schedule.start_time}
-                                </span>
-                                <span className={styles.workTimeMobile}>
-                                    {schedule.start_time} - {schedule.end_time}
-                                </span>
+                                <span className={styles.workTimeDesktop}>{schedule.start_time}</span>
+                                <span className={styles.workTimeMobile}>{schedule.start_time} - {schedule.end_time}</span>
                             </td>
                             <td data-label="end">{schedule.end_time}</td>
                             <td data-label="breaks">
                                 {schedule.breaks && schedule.breaks.length > 0 ? (
                                     schedule.breaks.map((b, i) => (
-                                        <span key={i} className={styles.breakText}>
-                                            {b.start} - {b.end}
-                                        </span>
+                                        <span key={i} className={styles.breakText}>{b.start} - {b.end}</span>
                                     ))
                                 ) : (
                                     <span className={styles.textMuted}>—</span>
@@ -108,20 +111,10 @@ export default function SchedulesList({
                             </td>
                             <td data-label="actions" className={styles.desktopActions}>
                                 <div className={styles.actionIcons}>
-                                    <button
-                                        type="button"
-                                        className={styles.iconBtn}
-                                        onClick={() => onEdit(schedule)}
-                                        title="Изменить"
-                                    >
+                                    <button type="button" className={styles.iconBtn} onClick={() => onEdit(schedule)} title="Изменить">
                                         <i className="fas fa-edit" />
                                     </button>
-                                    <button
-                                        type="button"
-                                        className={`${styles.iconBtn} ${styles.iconBtnDanger}`}
-                                        onClick={() => handleDelete(schedule)}
-                                        title="Удалить"
-                                    >
+                                    <button type="button" className={`${styles.iconBtn} ${styles.iconBtnDanger}`} onClick={() => handleDelete(schedule)} title="Удалить">
                                         <i className="fas fa-trash" />
                                     </button>
                                 </div>

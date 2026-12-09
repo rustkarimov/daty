@@ -8,7 +8,9 @@ import useBodyLock from '../../hooks/useBodyLock';
 export default function ExtraDayModal({ 
     mode = 'add', 
     extraDayId = null, 
+    isAwayDay = false, 
     schedules = [], 
+    isAwayEnabled = false,
     onClose, 
     onSaved 
 }) {
@@ -20,20 +22,22 @@ export default function ExtraDayModal({
     const [breakDraft, setBreakDraft] = useState(null);
     const [saving, setSaving] = useState(false);
     const [loading, setLoading] = useState(mode === 'edit');
+    const [isAway, setIsAway] = useState(isAwayDay);
     
     const { showAlert, showConfirm } = useModal();
     const today = new Date().toISOString().split('T')[0];
 
-    // Загрузка данных при редактировании
     useEffect(() => {
         if (mode === 'edit' && extraDayId) {
-            getExtraDay(extraDayId)
+            const modeStr = isAwayDay ? 'away' : 'home';
+            getExtraDay(extraDayId, modeStr)
                 .then(res => {
                     if (res.success) {
                         setDate(res.data.date);
                         setStartTime(res.data.start_time);
                         setEndTime(res.data.end_time);
                         setBreaks(res.data.breaks || []);
+                        setIsAway(isAwayDay);
                     } else {
                         showAlert(res.error || 'Ошибка загрузки', 'error');
                         onClose();
@@ -45,30 +49,25 @@ export default function ExtraDayModal({
                 })
                 .finally(() => setLoading(false));
         }
-    }, [mode, extraDayId, showAlert, onClose]);
+    }, [mode, extraDayId, isAwayDay, showAlert, onClose]);
 
     function handleBackdropClick(e) {
         if (e.target === e.currentTarget) onClose();
     }
 
-    // Проверка конфликта с регулярным расписанием (эта функция потерялась)
     async function checkDayConflict(dateStr) {
         if (!dateStr) return true;
-
         const selectedDate = new Date(dateStr);
-        const jsDay = selectedDate.getDay(); // 0=вс, 1=пн, ..., 6=сб
-        // Django: 0=пн, 6=вс
+        const jsDay = selectedDate.getDay();
         const djangoDay = jsDay === 0 ? 6 : jsDay - 1;
 
-        const matched = schedules.find(s => s.day_of_week === djangoDay);
+        const matched = schedules.find(s => s.day_of_week === djangoDay && s.is_away_day === isAway);
         if (!matched) return true;
-
-        // Если мы редактируем этот же день, не показываем конфликт
         if (mode === 'edit') return true;
 
         return await showConfirm(
-            `Выбранный день (${matched.day_name}) уже есть в регулярном расписании.\n\n` +
-            `Дополнительный рабочий день будет иметь приоритет над регулярным.\n\n` +
+            `Выбранный день (${matched.day_name}) уже есть в расписании.\n\n` +
+            `Дополнительный рабочий день будет иметь приоритет.\n\n` +
             `Продолжить?`,
             { type: 'warning' }
         );
@@ -115,18 +114,6 @@ export default function ExtraDayModal({
             }
         }
 
-        for (let i = 0; i < validBreaks.length; i++) {
-            for (let j = i + 1; j < validBreaks.length; j++) {
-                if (validBreaks[i].start < validBreaks[j].end && validBreaks[j].start < validBreaks[i].end) {
-                    showAlert(
-                        `Перерывы ${validBreaks[i].start}-${validBreaks[i].end} и ${validBreaks[j].start}-${validBreaks[j].end} пересекаются`,
-                        'warning'
-                    );
-                    return;
-                }
-            }
-        }
-
         setSaving(true);
         try {
             const payload = {
@@ -134,6 +121,7 @@ export default function ExtraDayModal({
                 start_time: startTime,
                 end_time: endTime,
                 breaks: validBreaks,
+                mode: isAway ? 'away' : 'home',
             };
             if (mode === 'edit') payload.id = extraDayId;
 
@@ -187,6 +175,20 @@ export default function ExtraDayModal({
                                 required
                             />
                         </div>
+
+                        {isAwayEnabled && (
+                            <div className={styles.formField} style={{ marginBottom: '20px', background: '#f0f9ff', padding: '12px', borderRadius: '8px' }}>
+                                <label style={{ display: 'flex', alignItems: 'center', cursor: 'pointer', margin: 0 }}>
+                                    <input
+                                        type="checkbox"
+                                        checked={isAway}
+                                        onChange={e => setIsAway(e.target.checked)}
+                                        style={{ width: '18px', height: '18px', marginRight: '10px' }}
+                                    />
+                                    <span style={{ fontWeight: 600, color: '#1a1a2e' }}>Выезжаю в этот день</span>
+                                </label>
+                            </div>
+                        )}
 
                         <div className={styles.row}>
                             <div className={styles.formField}>

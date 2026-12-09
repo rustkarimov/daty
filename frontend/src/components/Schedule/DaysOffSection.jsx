@@ -1,3 +1,4 @@
+// frontend/src/components/Schedule/DaysOffSection.jsx
 import React from 'react';
 import DaysOffList from './DaysOffList';
 import VacationList from './VacationList';
@@ -10,6 +11,7 @@ export default function DaysOffSection({
     loadingVacations,
     onDataChanged,
     onDataChangedVacations,
+    currentMode,
 }) {
     return (
         <div>
@@ -17,6 +19,7 @@ export default function DaysOffSection({
                 daysOff={daysOff}
                 loading={loading}
                 onDataChanged={onDataChanged}
+                currentMode={currentMode}
             />
 
             <div style={{ marginTop: 24 }}>

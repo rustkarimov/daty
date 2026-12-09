@@ -15,7 +15,13 @@ const DAYS = [
     { value: 6, label: 'Воскресенье' },
 ];
 
-export default function ScheduleModal({ mode = 'add', schedule = null, onClose, onSaved }) {
+export default function ScheduleModal({ 
+    mode = 'add', 
+    schedule = null, 
+    isAwayEnabled = false,
+    onClose, 
+    onSaved 
+}) {
     useBodyLock();
     const [dayOfWeek, setDayOfWeek] = useState('');
     const [startTime, setStartTime] = useState('');
@@ -23,16 +29,17 @@ export default function ScheduleModal({ mode = 'add', schedule = null, onClose, 
     const [breaks, setBreaks] = useState([]);
     const [breakDraft, setBreakDraft] = useState(null);
     const [saving, setSaving] = useState(false);
+    const [isAway, setIsAway] = useState(isAwayEnabled);
 
     const { showAlert } = useModal();
 
-    // Инициализация при редактировании
     useEffect(() => {
         if (mode === 'edit' && schedule) {
             setDayOfWeek(schedule.day_of_week);
             setStartTime(schedule.start_time);
             setEndTime(schedule.end_time);
             setBreaks(schedule.breaks || []);
+            setIsAway(schedule.is_away_day || false);
         }
     }, [mode, schedule]);
 
@@ -56,14 +63,11 @@ export default function ScheduleModal({ mode = 'add', schedule = null, onClose, 
             return;
         }
 
-        // Проверка перерывов
-        // Если в BreaksEditor есть несохранённый перерыв — добавляем его
         let finalBreaks = [...breaks];
         if (breakDraft && breakDraft.newBreak && breakDraft.newBreak.start && breakDraft.newBreak.end) {
             finalBreaks.push(breakDraft.newBreak);
         }
 
-        // Проверка перерывов
         const validBreaks = finalBreaks.filter(b => b.start && b.end);
         for (const b of validBreaks) {
             if (b.start >= b.end) {
@@ -83,10 +87,11 @@ export default function ScheduleModal({ mode = 'add', schedule = null, onClose, 
                 start_time: startTime,
                 end_time: endTime,
                 breaks: validBreaks,
+                mode: isAway ? 'away' : 'home',
             };
 
             const data = mode === 'edit'
-                ? await editSchedule(schedule.id, payload)
+                ? await editSchedule(schedule.id, { ...payload, id: schedule.id })
                 : await addSchedule(payload);
 
             if (data.success) {
@@ -114,100 +119,58 @@ export default function ScheduleModal({ mode = 'add', schedule = null, onClose, 
                         <i className={`fas ${titleIcon}`} />
                         {titleText}
                     </h5>
-                    <button
-                        type="button"
-                        className={styles.closeBtn}
-                        onClick={onClose}
-                        aria-label="Закрыть"
-                    >
-                        ✕
-                    </button>
+                    <button type="button" className={styles.closeBtn} onClick={onClose} aria-label="Закрыть">✕</button>
                 </div>
 
                 <div className={styles.body}>
                     <form id="schedule-form" onSubmit={handleSave}>
-                        {/* День недели */}
                         <div className={styles.formField}>
                             <label className={styles.formLabel}>День недели</label>
                             {mode === 'edit' ? (
-                                <div className={styles.dayDisplay}>
-                                    {schedule?.day_name}
-                                </div>
+                                <div className={styles.dayDisplay}>{schedule?.day_name}</div>
                             ) : (
-                                <select
-                                    className={styles.formSelect}
-                                    value={dayOfWeek}
-                                    onChange={e => setDayOfWeek(e.target.value)}
-                                >
+                                <select className={styles.formSelect} value={dayOfWeek} onChange={e => setDayOfWeek(e.target.value)}>
                                     <option value="">Выберите день</option>
                                     {DAYS.map(d => (
-                                        <option key={d.value} value={d.value}>
-                                            {d.label}
-                                        </option>
+                                        <option key={d.value} value={d.value}>{d.label}</option>
                                     ))}
                                 </select>
                             )}
                         </div>
 
-                        {/* Часы работы */}
+                        {isAwayEnabled && (
+                            <div className={styles.formField} style={{ marginBottom: '20px', background: '#f0f9ff', padding: '12px', borderRadius: '8px' }}>
+                                <label style={{ display: 'flex', alignItems: 'center', cursor: 'pointer', margin: 0 }}>
+                                    <input
+                                        type="checkbox"
+                                        checked={isAway}
+                                        onChange={e => setIsAway(e.target.checked)}
+                                        style={{ width: '18px', height: '18px', marginRight: '10px' }}
+                                    />
+                                    <span style={{ fontWeight: 600, color: '#1a1a2e' }}>Выезжаю в этот день</span>
+                                </label>
+                            </div>
+                        )}
+
                         <div className={styles.row}>
                             <div className={styles.formField}>
                                 <label className={styles.formLabel}>Начало работы</label>
-                                <input
-                                    type="time"
-                                    className={styles.formInput}
-                                    value={startTime}
-                                    onChange={e => setStartTime(e.target.value)}
-                                    required
-                                />
+                                <input type="time" className={styles.formInput} value={startTime} onChange={e => setStartTime(e.target.value)} required />
                             </div>
                             <div className={styles.formField}>
                                 <label className={styles.formLabel}>Конец работы</label>
-                                <input
-                                    type="time"
-                                    className={styles.formInput}
-                                    value={endTime}
-                                    onChange={e => setEndTime(e.target.value)}
-                                    required
-                                />
+                                <input type="time" className={styles.formInput} value={endTime} onChange={e => setEndTime(e.target.value)} required />
                             </div>
                         </div>
 
-                        {/* Перерывы */}
-                                            
-                        <BreaksEditor
-                            breaks={breaks}
-                            onChange={setBreaks}
-                            onDraftChange={setBreakDraft}
-                            minTime={startTime}
-                            maxTime={endTime}
-                        />
+                        <BreaksEditor breaks={breaks} onChange={setBreaks} onDraftChange={setBreakDraft} minTime={startTime} maxTime={endTime} />
                     </form>
                 </div>
 
                 <div className={styles.footer}>
-                    <button
-                        type="button"
-                        className={styles.btnSecondary}
-                        onClick={onClose}
-                        disabled={saving}
-                    >
-                        Отмена
-                    </button>
-                    <button
-                        type="submit"
-                        form="schedule-form"
-                        className={styles.btnPrimary}
-                        disabled={saving}
-                    >
-                        {saving ? (
-                            <>
-                                <i className="fas fa-spinner fa-spin" />
-                                Сохранение...
-                            </>
-                        ) : (
-                            'Сохранить'
-                        )}
+                    <button type="button" className={styles.btnSecondary} onClick={onClose} disabled={saving}>Отмена</button>
+                    <button type="submit" form="schedule-form" className={styles.btnPrimary} disabled={saving}>
+                        {saving ? 'Сохранение...' : 'Сохранить'}
                     </button>
                 </div>
             </div>

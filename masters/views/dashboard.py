@@ -12,7 +12,6 @@ from django.views.decorators.http import require_http_methods
 from cryptography.fernet import Fernet, InvalidToken
 
 from ..models import Booking, Schedule, DayOff, ExtraWorkingDay, AwaySchedule, AwayExtraDay, AwayDayOff, Master, Service, CustomUser, Vacation
-
 from ..utils.response_utils import api_success, api_error
 from ..utils.crypto_utils import decrypt_phone, format_phone
 
@@ -68,43 +67,15 @@ def dashboard(request):
 
 @login_required
 def get_calendar_schedule(request):
-    """API: возвращает расписание мастера для календаря."""
+    """API: возвращает расписание мастера для календаря (с учётом режима)."""
     master = request.user.master
     is_away = master.uses_away_mode
 
-    # Всегда отдаем домашнее расписание
-    schedules = Schedule.objects.filter(master=master)
-    schedules_data = {}
-    for schedule in schedules:
-        schedules_data[schedule.day_of_week] = {
-            'start': schedule.start_time.strftime('%H:%M'),
-            'end': schedule.end_time.strftime('%H:%M'),
-            'breaks': [{
-                'start': b.start_time.strftime('%H:%M'),
-                'end': b.end_time.strftime('%H:%M')
-            } for b in schedule.breaks.all()]
-        }
-
-    days_off = DayOff.objects.filter(master=master).values_list('date', flat=True)
-    days_off_list = [d.strftime('%Y-%m-%d') for d in days_off]
-
-    extra_days = ExtraWorkingDay.objects.filter(master=master)
-    extra_days_data = {}
-    for day in extra_days:
-        extra_days_data[day.date.strftime('%Y-%m-%d')] = {
-            'start': day.start_time.strftime('%H:%M'),
-            'end': day.end_time.strftime('%H:%M'),
-            'breaks': [{
-                'start': b.start_time.strftime('%H:%M'),
-                'end': b.end_time.strftime('%H:%M')
-            } for b in day.breaks.all()]
-        }
-
-    # Если выездной режим включен, добавляем выездное расписание
     if is_away:
-        away_schedules = AwaySchedule.objects.filter(master=master, is_working=True)
-        for schedule in away_schedules:
-            # Приоритет у выезда: если есть выездное расписание, перезаписываем домашнее
+        # ---- Выездной режим ----
+        schedules = AwaySchedule.objects.filter(master=master, is_working=True)
+        schedules_data = {}
+        for schedule in schedules:
             schedules_data[schedule.day_of_week] = {
                 'start': schedule.start_time.strftime('%H:%M'),
                 'end': schedule.end_time.strftime('%H:%M'),
@@ -114,13 +85,12 @@ def get_calendar_schedule(request):
                 } for b in schedule.breaks.all()],
             }
 
-        away_days_off = AwayDayOff.objects.filter(master=master).values_list('date', flat=True)
-        # Объединяем выходные
-        days_off_list.extend([d.strftime('%Y-%m-%d') for d in away_days_off])
-        days_off_list = list(set(days_off_list))
+        days_off = AwayDayOff.objects.filter(master=master).values_list('date', flat=True)
+        days_off_list = [d.strftime('%Y-%m-%d') for d in days_off]
 
-        away_extra_days = AwayExtraDay.objects.filter(master=master)
-        for day in away_extra_days:
+        extra_days = AwayExtraDay.objects.filter(master=master)
+        extra_days_data = {}
+        for day in extra_days:
             extra_days_data[day.date.strftime('%Y-%m-%d')] = {
                 'start': day.start_time.strftime('%H:%M'),
                 'end': day.end_time.strftime('%H:%M'),
@@ -128,6 +98,34 @@ def get_calendar_schedule(request):
                     'start': b.start_time.strftime('%H:%M'),
                     'end': b.end_time.strftime('%H:%M')
                 } for b in day.breaks.all()],
+            }
+    else:
+        # ---- Домашний режим ----
+        schedules = Schedule.objects.filter(master=master)
+        schedules_data = {}
+        for schedule in schedules:
+            schedules_data[schedule.day_of_week] = {
+                'start': schedule.start_time.strftime('%H:%M'),
+                'end': schedule.end_time.strftime('%H:%M'),
+                'breaks': [{
+                    'start': b.start_time.strftime('%H:%M'),
+                    'end': b.end_time.strftime('%H:%M')
+                } for b in schedule.breaks.all()]
+            }
+
+        days_off = DayOff.objects.filter(master=master).values_list('date', flat=True)
+        days_off_list = [d.strftime('%Y-%m-%d') for d in days_off]
+
+        extra_days = ExtraWorkingDay.objects.filter(master=master)
+        extra_days_data = {}
+        for day in extra_days:
+            extra_days_data[day.date.strftime('%Y-%m-%d')] = {
+                'start': day.start_time.strftime('%H:%M'),
+                'end': day.end_time.strftime('%H:%M'),
+                'breaks': [{
+                    'start': b.start_time.strftime('%H:%M'),
+                    'end': b.end_time.strftime('%H:%M')
+                } for b in day.breaks.all()]
             }
 
     # Отпуска (общие для обоих режимов)
@@ -144,7 +142,7 @@ def get_calendar_schedule(request):
         'days_off': days_off_list,
         'extra_days': extra_days_data,
         'vacations': vacations_list,
-        'mode': 'away' if is_away else 'home',
+        'mode': 'away' if master.uses_away_mode else 'home',
     })
 
 
@@ -164,13 +162,12 @@ def get_bookings_api(request):
     today = date.today()
     current_time = now.time()
 
-    # Убрали фильтр по service_mode, показываем все записи
     bookings = Booking.objects.filter(
         master=master,
         status__in=['confirmed', 'pending'],
         date__gte=today,
+        service_mode='away' if master.uses_away_mode else 'home',
     ).order_by('date', 'time').select_related('service', 'service__category')
-
 
     # Фильтруем: если запись на сегодня, но время уже прошло — исключаем
     filtered_bookings = []
@@ -181,7 +178,6 @@ def get_bookings_api(request):
 
     key = master.get_encryption_key()
 
-    # Пагинация
     total = len(filtered_bookings)
     has_more = offset + limit < total
     bookings_page = filtered_bookings[offset:offset + limit]
@@ -203,7 +199,6 @@ def get_bookings_api(request):
         else:
             date_display = f"{booking.date.day} {get_month_name(booking.date.month)}"
 
-        # Расшифровываем телефон через утилиту
         phone = decrypt_phone(booking.encrypted_phone, key)
 
         phone_cleaned = re.sub(r'\D', '', phone)
@@ -212,7 +207,6 @@ def get_bookings_api(request):
         else:
             formatted_phone = phone
 
-        # Формируем название услуги с категорией
         service_name = booking.service.name
         if booking.service.category:
             service_name = f"{booking.service.category.name}: {service_name}"
@@ -241,10 +235,7 @@ def get_bookings_api(request):
 # ============================================================
 
 def _get_client_stats(master, phone_cleaned, key):
-    """
-    Собирает статистику клиента по номеру телефона.
-    Использует phone_hash для быстрого поиска (O(1) по индексу).
-    """
+    """Собирает статистику клиента по номеру телефона."""
     from ..utils.crypto_utils import compute_phone_hash
 
     phone_hash = compute_phone_hash(phone_cleaned, key)
@@ -320,17 +311,13 @@ def get_booking_details(request, booking_id):
     try:
         key = master.get_encryption_key()
 
-        # Телефон текущего клиента
         phone = decrypt_phone(booking.encrypted_phone, key)
         phone_cleaned = re.sub(r'\D', '', phone)
 
-        # Статистика по клиенту
         stats = _get_client_stats(master, phone_cleaned, key)
 
-        # Услуги текущей записи
         current_services, total_duration = _serialize_current_services(booking)
 
-        # Статус по-русски
         status_map = {
             'confirmed': 'Подтверждена',
             'cancelled': 'Отменена',
@@ -393,11 +380,11 @@ def api_confirm_booking(request, booking_id):
 @login_required
 @require_http_methods(["POST"])
 def api_unconfirm_booking(request, booking_id):
-    """API: снимает подтверждение записи мастером (confirmed → pending для away)."""
+    """API: снимает подтверждение записи мастером."""
     try:
         booking = Booking.objects.get(id=booking_id, master=request.user.master)
         booking.confirmed_by_master = False
-        if booking.service_mode == 'away':  # Исправлено: проверяем service_mode у записи, а не мастера
+        if booking.service_mode == 'away':
             booking.status = 'pending'
         booking.save()
         return api_success({'message': 'Подтверждение снято'})
@@ -415,10 +402,10 @@ def api_unconfirm_booking(request, booking_id):
 def get_bookings_counts(request):
     """API: возвращает количество записей по датам (для календаря)."""
     master = request.user.master
-    # Убрали фильтр по режиму
     bookings = Booking.objects.filter(
         master=master,
         status__in=['confirmed', 'pending'],
+        service_mode='away' if master.uses_away_mode else 'home',
     )
 
     counts = {}
@@ -440,18 +427,18 @@ def get_bookings_by_date(request):
 
     target_date = datetime.strptime(date_str, '%Y-%m-%d').date()
 
-    # Убрали фильтр по режиму
     bookings = Booking.objects.filter(
         master=master,
         date=target_date,
         status__in=['confirmed', 'pending'],
+        service_mode='away' if master.uses_away_mode else 'home',
     ).order_by('time').select_related('service', 'service__category')
 
     key = master.get_encryption_key()
-    
+    is_away = master.uses_away_mode
+
     data = []
     for booking in bookings:
-        # Расшифровываем телефон через утилиту
         phone = decrypt_phone(booking.encrypted_phone, key)
 
         phone_cleaned = re.sub(r'\D', '', phone)
@@ -483,8 +470,7 @@ def get_bookings_by_date(request):
             'duration_extra_minutes': booking.duration_extra_minutes or 0,
         }
 
-        # Проверяем режим конкретной записи
-        if booking.service_mode == 'away':
+        if is_away:
             W = master.arrival_window_minutes or 0
             B = booking.travel_time_before or 0
             F = booking.travel_time_after or 0
@@ -510,7 +496,6 @@ def get_bookings_by_date(request):
                 'travel_after': F,
                 'arrival_window': W,
             })
-        # Для дома рассчитываем начало и конец услуги
         else:
             S = booking.service.duration if booking.service else 0
             extra = booking.duration_extra_minutes or 0
@@ -551,7 +536,6 @@ def get_day_status(request):
     target_date = datetime.strptime(date_str, '%Y-%m-%d').date()
     day_of_week = target_date.weekday()
 
-    # Для модалки дня показываем выездное расписание, если режим включен
     if master.uses_away_mode:
         extra_day = AwayExtraDay.objects.filter(master=master, date=target_date).first()
         is_day_off = AwayDayOff.objects.filter(master=master, date=target_date).exists()
@@ -563,7 +547,6 @@ def get_day_status(request):
         is_day_off = DayOff.objects.filter(master=master, date=target_date).exists()
         schedule = Schedule.objects.filter(master=master, day_of_week=day_of_week).first()
 
-    # Определяем рабочие часы (приоритет: extra_day > schedule)
     start_time = None
     end_time = None
     breaks = []
