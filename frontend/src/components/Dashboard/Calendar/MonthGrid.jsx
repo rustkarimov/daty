@@ -31,6 +31,7 @@ export default function MonthGrid({ year, month, calendarData, countsData, onDay
         let workingClass = '';
         let statusText = '';
         let hasBreaks = false;
+        let isAwayDay = false; // <--- НОВОЕ
 
         if (isDayOff) {
             workingClass = 'non-working';
@@ -38,21 +39,22 @@ export default function MonthGrid({ year, month, calendarData, countsData, onDay
             workingClass = 'working';
             statusText = `${extraDay.start} - ${extraDay.end}`;
             if (extraDay.breaks?.length > 0) hasBreaks = true;
+            isAwayDay = extraDay.is_away_day || false; // <--- НОВОЕ
         } else if (schedule) {
             workingClass = 'working';
             statusText = `${schedule.start} - ${schedule.end}`;
             if (schedule.breaks?.length > 0) hasBreaks = true;
+            isAwayDay = schedule.is_away_day || false; // <--- НОВОЕ
         } else {
             workingClass = 'non-working';
         }
 
-        // Отпуск важнее выходного — если отпуск, принудительно workingClass
-        // (чтобы на мобильном был голубой фон, а не «прозрачный» nonWorking)
         if (isVacation) {
             workingClass = 'working';
+            isAwayDay = false; // В отпуске не важно, выезд или дом
         }
 
-        return { workingClass, statusText, hasBreaks, isVacation };
+        return { workingClass, statusText, hasBreaks, isVacation, isAwayDay }; // <--- Возвращаем isAwayDay
     }
 
     const dayCells = [];
@@ -73,6 +75,7 @@ export default function MonthGrid({ year, month, calendarData, countsData, onDay
                 status={status}
                 bookingCount={bookingCount}
                 hasBreaks={status.hasBreaks}
+                isAwayDay={status.isAwayDay}
                 isToday={isToday}
                 isPast={isPast}
                 onClick={onDayClick}

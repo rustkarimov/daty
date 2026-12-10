@@ -108,14 +108,20 @@
     cursor: default;
 }
 
-/* ---- Рабочий день (плотный серый фон, сплошная рамка) ---- */
+/* ---- Рабочий домашний */
 .dateCell.working {
-    background-color: var(--gray-200);
-    border: 1px solid var(--gray-300);
+    background-color: rgb(209, 247, 209);
+    border: rgb(163, 247, 163);
 }
 
 .dateCell.working:hover {
     border-color: var(--gray-400);
+}
+
+/* Рабочий выездной*/
+.dateCell.awayDay {
+    background-color: #ffedd5; /* Светло-оранжевый */
+    border-color: #fed7aa;
 }
 
 /* ---- Нерабочий день (прозрачный, пунктир) ---- */
@@ -291,6 +297,18 @@
     border: 1px solid var(--gray-300);
 }
 
+/* Легенда: Дома */
+.legendWorkingHome {
+    background-color: rgb(209, 247, 209);
+    border: 1px solid rgb(163, 247, 163);
+}
+
+/* Легенда: Выезд */
+.legendWorkingAway {
+    background-color: #ffedd5;
+    border: 1px solid #fed7aa;
+}
+
 .legendWorking {
     background-color: var(--gray-200);
     border-color: var(--gray-300);
@@ -320,10 +338,12 @@
     font-weight: 700;
 }
 
+
 @keyframes fadeIn {
     from { opacity: 0; transform: translateY(-5px); }
     to { opacity: 1; transform: translateY(0); }
 }
+
 
 /* ============================================================ */
 /* ==================== АДАПТИВ =============================== */
@@ -465,11 +485,17 @@
         margin: 0 auto;
     }
     
-    /* Рабочий день — серый кружок */
+    /* Рабочий день Домашний */
     .dateCell.working .dateNumber {
-        background-color: var(--gray-200);
-        color: var(--gray-900);
+ 
+        background-color: rgb(209, 247, 209);
         font-weight: 800; /* Оставляем жирным */
+    }
+
+    /* Рабочий день Выездной */
+    .dateCell.awayDay .dateNumber {
+        background-color: #ffedd5 !important;
+        font-weight: 800;
     }
 
     /* Нерабочий — без кружка */
@@ -554,6 +580,7 @@
         gap: 8px;
         padding: 10px 12px;
     }
+
 
 }
 

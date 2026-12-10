@@ -69,14 +69,13 @@ def get_calendar_schedule(request):
     """API: возвращает расписание мастера для календаря."""
     master = request.user.master
 
-    # Теперь расписание одно. Берем все дни.
     schedules = Schedule.objects.filter(master=master)
     schedules_data = {}
     for schedule in schedules:
         schedules_data[schedule.day_of_week] = {
             'start': schedule.start_time.strftime('%H:%M'),
             'end': schedule.end_time.strftime('%H:%M'),
-            'is_away_day': schedule.is_away_day,
+            'is_away_day': schedule.is_away_day, # <--- ДОБАВИЛИ
             'breaks': [{
                 'start': b.start_time.strftime('%H:%M'),
                 'end': b.end_time.strftime('%H:%M')
@@ -92,7 +91,7 @@ def get_calendar_schedule(request):
         extra_days_data[day.date.strftime('%Y-%m-%d')] = {
             'start': day.start_time.strftime('%H:%M'),
             'end': day.end_time.strftime('%H:%M'),
-            'is_away_day': day.is_away_day,
+            'is_away_day': day.is_away_day, # <--- ДОБАВИЛИ
             'breaks': [{
                 'start': b.start_time.strftime('%H:%M'),
                 'end': b.end_time.strftime('%H:%M')

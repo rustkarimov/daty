@@ -67,7 +67,7 @@ def get_available_dates(request, identifier):
 
         return JsonResponse({
             'dates': dates_list,
-            'mode': master.work_mode,
+            'mode': 'away' if master.uses_away_mode else 'home',
             'total': total,
             'page': page,
             'limit': limit,
@@ -129,8 +129,17 @@ def get_available_slots(request, identifier):
             original_booking_id=int(original_booking_id) if original_booking_id else None
         )
 
-        # Полная длительность «занятости» для отображения
-        if master.work_mode == 'away':
+        # Определяем режим дня для отображения длительности
+        is_away_day = False
+        if target_date == date.today():
+            current_time = datetime.now().time()
+        
+        # Проверяем, является ли день выездным через калькулятор
+        working_info = calculator.get_working_hours_and_mode_for_date(target_date)
+        if working_info:
+            is_away_day = working_info[2]
+
+        if is_away_day:
             W = master.arrival_window_minutes or 0
             travel_after = master.away_travel_time_after_default or 0
             travel_before = master.away_travel_time_before_default or 0
@@ -141,7 +150,7 @@ def get_available_slots(request, identifier):
 
         return JsonResponse({
             'slots': slots,
-            'mode': master.work_mode,
+            'mode': 'away' if is_away_day else 'home',
             'full_duration': full_duration,
             'travel_time_before': travel_before,
         })
@@ -182,7 +191,14 @@ def create_booking(request, identifier):
         travel_time_after = data.get('travel_time_after')
         duration_extra_minutes = data.get('duration_extra_minutes')
 
-        is_away = master.uses_away_mode
+        # is_away = master.uses_away_mode
+
+        # Определяем, является ли этот день выездным
+        is_away = False
+        calculator = ScheduleCalculator(master)
+        working_info = calculator.get_working_hours_and_mode_for_date(booking_date)
+        if working_info:
+            is_away = working_info[2]
 
         if is_away and not client_address:
             return api_error('Укажите адрес для выезда', status=400)
@@ -353,7 +369,13 @@ def create_multiple_bookings(request, identifier):
         travel_time_after = data.get('travel_time_after')
         duration_extra_minutes = data.get('duration_extra_minutes')
 
-        is_away = master.uses_away_mode
+        # is_away = master.uses_away_mode
+        # Определяем, является ли этот день выездным
+        is_away = False
+        calculator = ScheduleCalculator(master)
+        working_info = calculator.get_working_hours_and_mode_for_date(booking_date)
+        if working_info:
+            is_away = working_info[2]
 
         if is_away and not client_address:
             return api_error('Укажите адрес для выезда', status=400)

@@ -106,13 +106,17 @@ export default function Calendar({ masterSlug, masterMode = 'home', onExternalCh
                 {legendOpen && (
                     <div className={styles.legendContent}>
                         <div className={styles.legendItem}>
-                            <div className={`${styles.legendIcon} ${styles.legendWorking}`}></div>
-                            <span>Рабочий день</span>
+                            <div className={`${styles.legendIcon} ${styles.legendWorkingHome}`}></div>
+                            <span>Работаю дома</span>
                         </div>
                         <div className={styles.legendItem}>
+                            <div className={`${styles.legendIcon} ${styles.legendWorkingAway}`}></div>
+                            <span>Выезд</span>
+                        </div>
+                        {/* <div className={styles.legendItem}>
                             <div className={`${styles.legendIcon} ${styles.legendDayOff}`}></div>
                             <span>Выходной</span>
-                        </div>
+                        </div> */}
                         <div className={styles.legendItem}>
                             <div className={`${styles.legendIcon} ${styles.legendVacation}`}></div>
                             <span>Отпуск</span>

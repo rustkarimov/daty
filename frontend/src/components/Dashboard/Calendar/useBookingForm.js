@@ -1,13 +1,4 @@
 // frontend/src/components/Dashboard/Calendar/useBookingForm.js
-//
-// Общий хук для AddBookingModal, EditBookingModal, ClientFormStep.
-// Управляет состоянием формы бронирования, загрузкой данных и сохранением.
-//
-// mode:
-//   'add'    — создание записи мастером (AddBookingModal)
-//   'edit'   — редактирование записи (EditBookingModal)
-//   'client' — создание записи клиентом (ClientFormStep)
-
 import { useState, useEffect, useCallback } from 'react';
 import {
     loadMasterCategories,
@@ -42,8 +33,7 @@ export default function useBookingForm({
     const isClient = mode === 'client';
 
     // Режим: для edit берём из initialServiceMode, иначе — из masterMode
-    const effectiveMode = isEdit && initialServiceMode ? initialServiceMode : masterMode;
-    const isAway = effectiveMode === 'away';
+    const baseMode = isEdit && initialServiceMode ? initialServiceMode : masterMode;
 
     const maxServices = isEdit ? 1 : MAX_SERVICES_ADD;
 
@@ -63,6 +53,10 @@ export default function useBookingForm({
     const [selectedDate, setSelectedDate] = useState(initialDate || defaultDate || '');
     const [selectedTime, setSelectedTime] = useState(initialTime || defaultTime || '');
     const [selectedSlotEnd, setSelectedSlotEnd] = useState('');
+
+    // ---- Динамический режим дня (Дома / Выезд) ----
+    // Для edit: берем из initialServiceMode. Для add/client: по умолчанию режим мастера.
+    const [isAway, setIsAway] = useState(baseMode === 'away');
 
     // ---- Пагинация дат ----
     const [datesPage, setDatesPage] = useState(1);
@@ -262,11 +256,29 @@ export default function useBookingForm({
         setSelectedService(service);
     }, []);
 
-    const selectDate = useCallback((date) => {
+    // --- ВЫБОР ДАТЫ (с проверкой режима дня) ---
+    const selectDate = useCallback(async (date) => {
         setSelectedDate(date);
         setSelectedTime('');
         setSelectedSlotEnd('');
-    }, []);
+
+        // Запрашиваем статус дня у бэкенда, чтобы понять: дома или выезд
+        if (!isEdit) {
+            try {
+                const status = await loadDayStatus(date);
+                setIsAway(status.is_away_day || false);
+
+                // Если выездной день, подтягиваем дефолтные настройки дороги
+                if (status.is_away_day) {
+                    setTravelBefore(status.away_travel_time_before_default || 0);
+                    setTravelAfter(status.away_travel_time_after_default || 0);
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки статуса дня:', error);
+                // Если ошибка — оставляем текущий режим
+            }
+        }
+    }, [isEdit]);
 
     const selectTime = useCallback((slot) => {
         setSelectedTime(slot.start);
@@ -328,7 +340,7 @@ export default function useBookingForm({
                     time: selectedTime,
                     comment: comment.trim(),
                     status: initialStatus,
-                    client_address: clientAddress.trim(),
+                    client_address: isAway ? clientAddress.trim() : '',
                     travel_time_before: parseInt(travelBefore) || 0,
                     travel_time_after: parseInt(travelAfter) || 0,
                     duration_extra_minutes: parseInt(durationExtra) || 0,

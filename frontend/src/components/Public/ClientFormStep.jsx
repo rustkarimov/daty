@@ -39,6 +39,7 @@ export default function ClientFormStep({
         setComment,
         saving,
         save,
+        isAway: isAwayDay,
     } = form;
 
     async function handleSubmit(e) {
@@ -50,7 +51,7 @@ export default function ClientFormStep({
                 status: data.data?.status,
                 is_away: data.data?.is_away,
                 bookings: data.data?.bookings || [],
-                clientAddress: isAway ? clientAddress.trim() : '',
+                clientAddress: isAwayDay ? clientAddress.trim() : '',
             });
         }
     }
@@ -81,7 +82,7 @@ export default function ClientFormStep({
                         onNameChange={setClientName}
                         onPhoneChange={setClientPhone}
                         onCommentChange={setComment}
-                        isAway={isAway}
+                        isAway={isAwayDay}
                         address={clientAddress}
                         onAddressChange={setClientAddress}
                         showAwayFields={false}

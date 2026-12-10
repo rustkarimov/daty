@@ -1,12 +1,11 @@
 import React from 'react';
 import styles from './Calendar.module.css';
 
-export default function DayCell({ day, dateStr, status, bookingCount, hasBreaks, isToday, isPast, onClick }) {
+export default function DayCell({ day, dateStr, status, bookingCount, hasBreaks, isAwayDay, isToday, isPast, onClick }) {
     const workingClass = status?.workingClass || '';
     const statusText = status?.statusText || '';
     const isVacation = status?.isVacation || false;
 
-    // Для отпуска скрываем все пометки (перерывы, записи, часы работы)
     const showIcons = !isPast && !isVacation;
     const showTime = !isVacation;
 
@@ -15,6 +14,7 @@ export default function DayCell({ day, dateStr, status, bookingCount, hasBreaks,
         workingClass === 'working' ? styles.working : '',
         workingClass === 'non-working' ? styles.nonWorking : '',
         isVacation ? styles.vacation : '',
+        isAwayDay ? styles.awayDay : '', 
         isPast ? styles.past : '',
         isToday ? styles.today : ''
     ].filter(Boolean).join(' ');
