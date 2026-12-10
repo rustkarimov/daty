@@ -19,7 +19,7 @@ import {
 import styles from './SchedulePage.module.css';
 
 // ============================================================
-// ОБНОВЛЕННЫЙ КОМПОНЕНТ СВОРАЧИВАЕМОЙ СЕКЦИИ
+// КОМПОНЕНТ СВОРАЧИВАЕМОЙ СЕКЦИИ
 // ============================================================
 function CollapsibleSection({ title, children, defaultOpen = false, onAdd, isDimmed = false }) {
     const [isOpen, setIsOpen] = useState(defaultOpen);
@@ -124,10 +124,9 @@ export default function SchedulePage({
     const { showAlert } = useModal();
     const isAway = masterMode === 'away';
 
-    // Загрузка расписаний (дома + выезд)
     const reloadSchedules = useCallback(() => {
         setLoadingSchedules(true);
-        loadSchedules() // Без параметров mode, бэкенд сам отдаст всё
+        loadSchedules()
             .then(data => {
                 setSchedules(data.schedules || []);
                 setLoadingSchedules(false);
@@ -139,24 +138,13 @@ export default function SchedulePage({
             });
     }, [showAlert]);
 
-    // Загрузка доп. дней (дома + выезд)
     const reloadExtraDays = useCallback(() => {
         setLoadingExtra(true);
-        Promise.all([
-            loadUpcomingExtraDays('home'), 
-            loadUpcomingExtraDays('away'),
-            loadPastExtraDays(1, 10, 'home'),
-            loadPastExtraDays(1, 10, 'away')
-        ])
-            .then(([homeUp, awayUp, homePast, awayPast]) => {
-                const homeFuture = (homeUp.future_days || []).map(d => ({ ...d, is_away_day: false }));
-                const awayFuture = (awayUp.future_days || []).map(d => ({ ...d, is_away_day: true }));
-                const homePastDays = (homePast.past_days || []).map(d => ({ ...d, is_away_day: false }));
-                const awayPastDays = (awayPast.past_days || []).map(d => ({ ...d, is_away_day: true }));
-
-                setFutureExtraDays([...homeFuture, ...awayFuture].sort((a, b) => new Date(a.date) - new Date(b.date)));
-                setPastExtraDays([...homePastDays, ...awayPastDays].sort((a, b) => new Date(b.date) - new Date(a.date)));
-                setPastDaysHasMore(homePast.has_more || awayPast.has_more);
+        Promise.all([loadUpcomingExtraDays(), loadPastExtraDays(1, 10)])
+            .then(([upcoming, past]) => {
+                setFutureExtraDays(upcoming.future_days || []);
+                setPastExtraDays(past.past_days || []);
+                setPastDaysHasMore(past.has_more);
                 setPastDaysPage(1);
                 setLoadingExtra(false);
             })
@@ -166,14 +154,11 @@ export default function SchedulePage({
             });
     }, []);
 
-    // Загрузка выходных (дома + выезд)
     const reloadDaysOff = useCallback(() => {
         setLoadingDaysOff(true);
-        Promise.all([loadDaysOff('home'), loadDaysOff('away')])
-            .then(([homeData, awayData]) => {
-                const homeDays = (homeData.days_off || []).map(d => ({ ...d, is_away_day: false }));
-                const awayDays = (awayData.days_off || []).map(d => ({ ...d, is_away_day: true }));
-                setDaysOff([...homeDays, ...awayDays].sort((a, b) => new Date(a.date) - new Date(b.date)));
+        loadDaysOff()
+            .then(data => {
+                setDaysOff(data.days_off || []);
                 setLoadingDaysOff(false);
             })
             .catch(error => {
@@ -204,15 +189,10 @@ export default function SchedulePage({
 
     function loadMorePastDays() {
         const nextPage = pastDaysPage + 1;
-        Promise.all([
-            loadPastExtraDays(nextPage, 10, 'home'),
-            loadPastExtraDays(nextPage, 10, 'away')
-        ])
-            .then(([homePast, awayPast]) => {
-                const homePastDays = (homePast.past_days || []).map(d => ({ ...d, is_away_day: false }));
-                const awayPastDays = (awayPast.past_days || []).map(d => ({ ...d, is_away_day: true }));
-                setPastExtraDays(prev => [...prev, ...homePastDays, ...awayPastDays].sort((a, b) => new Date(b.date) - new Date(a.date)));
-                setPastDaysHasMore(homePast.has_more || awayPast.has_more);
+        loadPastExtraDays(nextPage, 10)
+            .then(data => {
+                setPastExtraDays(prev => [...prev, ...(data.past_days || [])]);
+                setPastDaysHasMore(data.has_more);
                 setPastDaysPage(nextPage);
             })
             .catch(error => {
@@ -283,7 +263,7 @@ export default function SchedulePage({
                     loading={loadingExtra}
                     onLoadMorePast={loadMorePastDays}
                     onDataChanged={reloadExtraDays}
-                    onEditDay={(id, isAwayDay) => setExtraDayModal({ mode: 'edit', id, isAwayDay })}
+                    onEditDay={(id) => setExtraDayModal({ mode: 'edit', id })}
                 />
             </CollapsibleSection>
 
@@ -318,8 +298,6 @@ export default function SchedulePage({
                 <ExtraDayModal
                     mode={extraDayModal.mode}
                     extraDayId={extraDayModal.id}
-                    isAwayDay={extraDayModal.isAwayDay}
-                    schedules={schedules}
                     isAwayEnabled={isAwayEnabled}
                     onClose={() => setExtraDayModal(null)}
                     onSaved={reloadExtraDays}
@@ -333,6 +311,7 @@ export default function SchedulePage({
                         reloadDaysOff();
                         reloadVacations();
                     }}
+                    isAwayEnabled={isAwayEnabled}
                 />
             )}
         </div>

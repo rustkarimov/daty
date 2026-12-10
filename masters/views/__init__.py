@@ -57,10 +57,8 @@ from .services import (
 from .schedule import (  
     # Регулярное расписание
     schedule,
-    delete_schedule,
     api_get_schedules,
     api_add_schedule,
-    api_edit_schedule,
     api_delete_schedule,
     # Дополнительные рабочие дни
     api_add_extra_day,
@@ -74,9 +72,8 @@ from .schedule import (
     api_add_day_off,
     api_delete_day_off,
     api_delete_day_off_by_date,
-    # Время на дорогу (away)
+    # Настройки и отпуска
     api_update_away_travel,
-
     api_update_general_settings,
     get_vacations_list,
     api_add_vacation,

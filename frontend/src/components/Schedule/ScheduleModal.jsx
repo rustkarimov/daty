@@ -1,7 +1,8 @@
+// frontend/src/components/Schedule/ScheduleModal.jsx
 import React, { useState, useEffect } from 'react';
 import BreaksEditor from '../Dashboard/Calendar/BreaksEditor';
 import useModal from '../../hooks/useModal';
-import { addSchedule, editSchedule } from '../../api/schedule';
+import { addSchedule } from '../../api/schedule';
 import styles from './ScheduleModal.module.css';
 import useBodyLock from '../../hooks/useBodyLock';
 
@@ -87,12 +88,11 @@ export default function ScheduleModal({
                 start_time: startTime,
                 end_time: endTime,
                 breaks: validBreaks,
-                mode: isAway ? 'away' : 'home',
+                is_away_day: isAway,
             };
+            if (mode === 'edit') payload.id = schedule.id;
 
-            const data = mode === 'edit'
-                ? await editSchedule(schedule.id, { ...payload, id: schedule.id })
-                : await addSchedule(payload);
+            const data = await addSchedule(payload);
 
             if (data.success) {
                 onSaved();

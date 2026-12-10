@@ -1,42 +1,33 @@
-// ============================================================
-// API для страницы «Расписание»
-// ============================================================
-
+// frontend/src/api/schedule.js
 import { request } from '../utils/api';
 
-// Регулярное расписание
-export function loadSchedules(mode = 'home') {
-    return request(`/api/schedules/?mode=${mode}`, { method: 'GET' });
+// ---------- РЕГУЛЯРНОЕ РАСПИСАНИЕ ----------
+export function loadSchedules() {
+    return request('/api/schedules/', { method: 'GET' });
 }
 
 export function addSchedule(data) {
     return request('/api/schedule/add/', {
         method: 'POST',
-        body: JSON.stringify(data), // data уже должен содержать mode
-    });
-}
-
-export function editSchedule(id, data) {
-    return request(`/api/schedule/${id}/edit/`, {
-        method: 'POST',
         body: JSON.stringify(data),
     });
 }
 
-export function deleteSchedule(id, mode = 'home') {
-    return request(`/api/schedule/${id}/delete/`, { 
-        method: 'POST',
-        body: JSON.stringify({ mode })
-    });
+export function deleteSchedule(id) {
+    return request(`/api/schedule/${id}/delete/`, { method: 'POST' });
 }
 
-// Дополнительные дни
-export function loadUpcomingExtraDays(mode = 'home') {
-    return request(`/api/extra-days/upcoming/?mode=${mode}`, { method: 'GET' });
+// ---------- ДОПОЛНИТЕЛЬНЫЕ РАБОЧИЕ ДНИ ----------
+export function loadUpcomingExtraDays() {
+    return request('/api/extra-days/upcoming/', { method: 'GET' });
 }
 
-export function loadPastExtraDays(page = 1, limit = 10, mode = 'home') {
-    return request(`/api/extra-days/past/?page=${page}&limit=${limit}&mode=${mode}`, { method: 'GET' });
+export function loadPastExtraDays(page = 1, limit = 10) {
+    return request(`/api/extra-days/past/?page=${page}&limit=${limit}`, { method: 'GET' });
+}
+
+export function getExtraDay(id) {
+    return request(`/api/extra-days/${id}/get/`, { method: 'GET' });
 }
 
 export function addExtraDay(data) {
@@ -46,20 +37,13 @@ export function addExtraDay(data) {
     });
 }
 
-export function deleteExtraDay(id, mode = 'home') {
-    return request(`/api/extra-days/${id}/delete/`, { 
-        method: 'POST',
-        body: JSON.stringify({ mode })
-    });
+export function deleteExtraDay(id) {
+    return request(`/api/extra-days/${id}/delete/`, { method: 'POST' });
 }
 
-export function getExtraDay(id, mode = 'home') {
-    return request(`/api/extra-days/${id}/get/?mode=${mode}`, { method: 'GET' });
-}
-
-// Выходные
-export function loadDaysOff(mode = 'home') {
-    return request(`/api/days-off/list/?mode=${mode}`, { method: 'GET' });
+// ---------- ВЫХОДНЫЕ ДНИ ----------
+export function loadDaysOff() {
+    return request('/api/days-off/list/', { method: 'GET' });
 }
 
 export function addDayOff(data) {
@@ -69,14 +53,11 @@ export function addDayOff(data) {
     });
 }
 
-export function deleteDayOff(id, mode = 'home') {
-    return request(`/api/days-off/${id}/delete/`, { 
-        method: 'POST',
-        body: JSON.stringify({ mode })
-    });
+export function deleteDayOff(id) {
+    return request(`/api/days-off/${id}/delete/`, { method: 'POST' });
 }
 
-
+// ---------- ОБЩИЕ НАСТРОЙКИ ----------
 export function updateAwayTravel(data) {
     return request('/api/away-travel/update/', {
         method: 'POST',
@@ -91,9 +72,7 @@ export function updateGeneralSettings(data) {
     });
 }
 
-
 // ---------- ОТПУСКА ----------
-
 export function loadVacations() {
     return request('/api/vacations/list/', { method: 'GET' });
 }

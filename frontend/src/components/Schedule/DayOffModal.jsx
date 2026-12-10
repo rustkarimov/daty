@@ -1,17 +1,21 @@
+// frontend/src/components/Schedule/DayOffModal.jsx
 import React, { useState } from 'react';
 import useModal from '../../hooks/useModal';
 import { addDayOff, addVacation, checkVacationConflicts } from '../../api/schedule';
 import styles from './DayOffModal.module.css';
 import useBodyLock from '../../hooks/useBodyLock';
 
-export default function DayOffModal({ onClose, onSaved, currentMode = 'home' }) {
+export default function DayOffModal({ onClose, onSaved, isAwayEnabled = false }) {
     useBodyLock();
     const { showAlert, showConfirm } = useModal();
 
+    // Выходной (один день)
     const [date, setDate] = useState('');
     const [reason, setReason] = useState('');
+    const [isAway, setIsAway] = useState(false);
     const [savingDayOff, setSavingDayOff] = useState(false);
 
+    // Отпуск (диапазон)
     const [vacationStart, setVacationStart] = useState('');
     const [vacationEnd, setVacationEnd] = useState('');
     const [vacationReason, setVacationReason] = useState('');
@@ -23,6 +27,7 @@ export default function DayOffModal({ onClose, onSaved, currentMode = 'home' }) 
         if (e.target === e.currentTarget) onClose();
     }
 
+    // ---------- Выходной день ----------
     async function handleSaveDayOff(e) {
         e.preventDefault();
         if (!date) {
@@ -35,7 +40,6 @@ export default function DayOffModal({ onClose, onSaved, currentMode = 'home' }) 
             const data = await addDayOff({ 
                 date, 
                 reason: reason.trim(),
-                mode: currentMode // <--- Передаем режим
             });
             if (data.success) {
                 onSaved();
@@ -52,6 +56,7 @@ export default function DayOffModal({ onClose, onSaved, currentMode = 'home' }) 
         }
     }
 
+    // ---------- Отпуск ----------
     function handleVacationStartChange(e) {
         const value = e.target.value;
         setVacationStart(value);
@@ -157,7 +162,7 @@ export default function DayOffModal({ onClose, onSaved, currentMode = 'home' }) 
                                     required
                                 />
                             </div>
-
+                            
                             <div className={styles.formField}>
                                 <label className={styles.formLabel}>Причина (необязательно)</label>
                                 <input

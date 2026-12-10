@@ -1,9 +1,6 @@
 """
 Расчёт свободного времени мастера.
-
-Поддерживает два режима:
-- 'home' — домашний (Schedule + ExtraWorkingDay + Break + ExtraWorkingDayBreak)
-- 'away' — выездной (AwaySchedule + AwayExtraDay), с учётом дороги и буферов
+Единая логика с флагом is_away_day.
 """
 from datetime import datetime, time, timedelta, date
 from typing import List
@@ -14,9 +11,6 @@ from ..models import (
     DayOff,
     Booking,
     ExtraWorkingDay,
-    AwaySchedule,
-    AwayExtraDay,
-    AwayDayOff,
 )
 
 
@@ -27,12 +21,12 @@ class ScheduleCalculator:
         self.master = master
 
     # ============================================================
-    # ДОМАШНИЙ РЕЖИМ
+    # РАБОЧИЕ ЧАСЫ И ПЕРЕРЫВЫ
     # ============================================================
 
-    def get_home_working_hours_for_date(self, target_date: date):
+    def get_working_hours_and_mode_for_date(self, target_date: date):
         """
-        Рабочие часы мастера в домашнем режиме.
+        Возвращает (start_time, end_time, is_away_day) или None, если день нерабочий.
         Приоритет: DayOff > ExtraWorkingDay > Schedule.
         """
         if DayOff.objects.filter(master=self.master, date=target_date).exists():
@@ -42,23 +36,22 @@ class ScheduleCalculator:
             master=self.master, date=target_date
         ).first()
         if extra_day:
-            return (extra_day.start_time, extra_day.end_time)
+            return (extra_day.start_time, extra_day.end_time, extra_day.is_away_day)
 
         day_of_week = target_date.weekday()
         schedule = Schedule.objects.filter(
             master=self.master, day_of_week=day_of_week
         ).first()
         if schedule:
-            return (schedule.start_time, schedule.end_time)
+            return (schedule.start_time, schedule.end_time, schedule.is_away_day)
 
         return None
 
-    def get_home_breaks_for_date(self, target_date: date):
-        """Перерывы в домашнем режиме (минуты от начала дня)."""
+    def get_breaks_for_date(self, target_date: date):
+        """Перерывы в минутах от начала дня."""
         def to_min(t: time) -> int:
             return t.hour * 60 + t.minute
 
-        # 1. Дополнительный рабочий день
         extra_day = ExtraWorkingDay.objects.filter(
             master=self.master, date=target_date
         ).first()
@@ -68,7 +61,6 @@ class ScheduleCalculator:
                 for s, e in extra_day.breaks.all().values_list('start_time', 'end_time')
             ]
 
-        # 2. Регулярное расписание
         day_of_week = target_date.weekday()
         schedule = Schedule.objects.filter(
             master=self.master, day_of_week=day_of_week
@@ -81,97 +73,13 @@ class ScheduleCalculator:
 
         return []
 
-
-    def get_away_breaks_for_date(self, target_date: date):
-        """Перерывы в выездном режиме (минуты от начала дня)."""
-        def to_min(t):
-            return t.hour * 60 + t.minute
-
-        # 1. Дополнительный выездной день
-        extra_day = AwayExtraDay.objects.filter(
-            master=self.master, date=target_date
-        ).first()
-        if extra_day:
-            return [
-                (to_min(s), to_min(e))
-                for s, e in extra_day.breaks.all().values_list('start_time', 'end_time')
-            ]
-
-        # 2. Регулярное расписание выездов
-        day_of_week = target_date.weekday()
-        schedule = AwaySchedule.objects.filter(
-            master=self.master, day_of_week=day_of_week, is_working=True
-        ).first()
-        if schedule:
-            return [
-                (to_min(s), to_min(e))
-                for s, e in schedule.breaks.all().values_list('start_time', 'end_time')
-            ]
-
-        return []
-
-    # ============================================================
-    # ВЫЕЗДНОЙ РЕЖИМ
-    # ============================================================
-
-    def get_away_working_hours_for_date(self, target_date: date):
-        """
-        Рабочие часы мастера в выездном режиме.
-        Приоритет: AwayDayOff > AwayExtraDay > AwaySchedule.
-        """
-        if AwayDayOff.objects.filter(master=self.master, date=target_date).exists():
-            return None
-        
-        extra_day = AwayExtraDay.objects.filter(
-            master=self.master, date=target_date
-        ).first()
-        if extra_day:
-            return (extra_day.start_time, extra_day.end_time)
-
-        day_of_week = target_date.weekday()
-        schedule = AwaySchedule.objects.filter(
-            master=self.master, day_of_week=day_of_week, is_working=True
-        ).first()
-        if schedule:
-            return (schedule.start_time, schedule.end_time)
-
-        return None
-
-    # ============================================================
-    # ОБЩЕЕ
-    # ============================================================
-
-    def is_away_mode(self) -> bool:
-        """Выездной ли мастер."""
-        return self.master.uses_away_mode
-
-    def get_working_hours_for_date(self, target_date: date):
-        """Рабочие часы с учётом режима мастера."""
-        if self.is_away_mode():
-            return self.get_away_working_hours_for_date(target_date)
-        return self.get_home_working_hours_for_date(target_date)
-
-    def get_breaks_for_date(self, target_date: date):
-        """Перерывы (в обоих режимах)."""
-        if self.is_away_mode():
-            return self.get_away_breaks_for_date(target_date)
-        return self.get_home_breaks_for_date(target_date)
-
     # ============================================================
     # ЗАНЯТЫЕ СЛОТЫ
     # ============================================================
 
-    def get_booked_slots_for_date(self, target_date: date):
+    def get_booked_slots_for_date(self, target_date: date, is_away_day: bool):
         """
         Занятые интервалы на дату.
-
-        home: [time, time + service + extra]
-        away: [time - travel_before, time + arrival_window + service + extra + travel_after]
-            (дорога после ВХОДИТ в busy — резервирует время до следующего клиента)
-
-        Возвращает [(start_minutes, end_minutes, booking_id, travel_after)], где
-        минуты считаются от 00:00 target_date и могут превышать 1440 (переход через
-        полночь). Потребитель (generate_time_slots) обрезает range до 1440.
         """
         bookings = Booking.objects.filter(
             master=self.master,
@@ -180,7 +88,6 @@ class ScheduleCalculator:
         ).select_related('service')
 
         def to_minutes(dt):
-            """Минуты от полуночи target_date. Может быть < 0 или > 1440."""
             return (dt.date() - target_date).days * 1440 + dt.hour * 60 + dt.minute
 
         booked_slots = []
@@ -196,19 +103,16 @@ class ScheduleCalculator:
             end_dt += timedelta(minutes=booking.buffer_after_minutes or 0)
 
             travel_after = 0
-                        
-            if self.is_away_mode():
+            if is_away_day:
                 before = booking.travel_time_before or 0
                 travel_after = booking.travel_time_after or 0
                 arrival_window = self.master.arrival_window_minutes or 0
 
                 start_dt = start_dt - timedelta(minutes=before)
                 end_dt = end_dt + timedelta(minutes=arrival_window + travel_after)
-            
-            # Общая пауза между записями (работает ВСЕГДА)
-            end_dt += timedelta(minutes=self.master.home_buffer_between_bookings or 0)
+            else:
+                end_dt += timedelta(minutes=self.master.home_buffer_between_bookings or 0)
 
-            # Обрезаем «вчерашний» хвост — он не должен блокировать сегодня
             start_minutes = to_minutes(start_dt)
             if start_minutes < 0:
                 start_minutes = 0
@@ -235,22 +139,13 @@ class ScheduleCalculator:
         travel_after_override: int = None,
     ):
         """
-        Генерирует свободные слоты (интервалы приезда).
-
-        home: слот = [A, A + service_duration].
-
-        away: слот = [A, A + W] (интервал приезда).
-              Проверка занятости:
-                1) [A, A + W + service + extra + travel_after_new] не пересекается с чужим busy.
-                2) Для каждой записи i: A >= service_end_i + travel_before_new.
-                   (Мастер едет от адреса предыдущего клиента).
-              Шаг слотов = arrival_window (W). Если W = 0 → шаг 15.
+        Генерирует свободные слоты.
         """
-        working_hours = self.get_working_hours_for_date(target_date)
-        if not working_hours:
+        working_info = self.get_working_hours_and_mode_for_date(target_date)
+        if not working_info:
             return []
 
-        start_work, end_work = working_hours
+        start_work, end_work, is_away_day = working_info
 
         def time_to_minutes(t: time) -> int:
             return t.hour * 60 + t.minute
@@ -258,18 +153,14 @@ class ScheduleCalculator:
         start_minutes = time_to_minutes(start_work)
         end_minutes = time_to_minutes(end_work)
 
-        is_away = self.is_away_mode()
-
         # ---- Параметры away ----
         arrival_window = 0
         travel_before_new = 0
         travel_after_new = 0
-        if is_away:
+        if is_away_day:
             arrival_window = self.master.arrival_window_minutes or 0
-            if arrival_window < 0:
-                arrival_window = 0
-            if arrival_window > 120:
-                arrival_window = 120
+            if arrival_window < 0: arrival_window = 0
+            if arrival_window > 120: arrival_window = 120
 
             if travel_before_override is not None:
                 travel_before_new = travel_before_override
@@ -287,24 +178,18 @@ class ScheduleCalculator:
                 slot_step = 15
 
         # ---- Длительность проверки и отображения ----
-        if is_away:
+        if is_away_day:
             check_duration = arrival_window + service_duration + travel_after_new
         else:
             check_duration = service_duration
 
-        slot_display_duration = arrival_window if is_away else service_duration
+        slot_display_duration = arrival_window if is_away_day else service_duration
 
         # ---- current_time ----
-        #
-        # ВАЖНО: для сегодняшнего дня ВСЕГДА учитываем реальное «сейчас»,
-        # даже если вызывающий не передал current_time. Иначе создание записи
-        # (create_booking, api_update_booking и т.д.) может принять слот
-        # на прошедший час сегодня.
         lead_time_hours = self.master.min_booking_lead_time or 0
         now = datetime.now()
 
         if target_date == now.date():
-            # Сегодня: берём max(current_time, реальное now) — и сверху накладываем лид-тайм
             effective_now = current_time if current_time is not None else now.time()
             effective_dt = datetime.combine(target_date, effective_now)
 
@@ -312,58 +197,43 @@ class ScheduleCalculator:
                 lead_dt = now + timedelta(hours=lead_time_hours)
                 effective_dt = max(effective_dt, lead_dt)
 
-            # Округляем вверх по шагу слотов
             current_minutes = effective_dt.hour * 60 + effective_dt.minute
-            current_minutes = (
-                (current_minutes + slot_step - 1) // slot_step
-            ) * slot_step
+            current_minutes = ((current_minutes + slot_step - 1) // slot_step) * slot_step
             start_minutes = max(start_minutes, current_minutes)
 
         elif target_date > now.date():
-            # Будущая дата: только лид-тайм (если задан)
             if lead_time_hours > 0:
                 lead_dt = now + timedelta(hours=lead_time_hours)
                 if lead_dt.date() > target_date:
-                    # Лид-тайм настолько велик, что захватывает будущую дату
                     return []
                 if lead_dt.date() == target_date:
-                    # Лид-тайм попадает на target_date — обрезаем start по нему
                     current_minutes = lead_dt.hour * 60 + lead_dt.minute
-                    current_minutes = (
-                        (current_minutes + slot_step - 1) // slot_step
-                    ) * slot_step
+                    current_minutes = ((current_minutes + slot_step - 1) // slot_step) * slot_step
                     start_minutes = max(start_minutes, current_minutes)
-
         else:
-            # Целевая дата в прошлом
             return []
 
         # ---- Перерывы ----
         breaks = self.get_breaks_for_date(target_date)
 
-        # ---- Занятые интервалы: (busy_start, busy_end, F_i, booking_id) ----
+        # ---- Занятые интервалы ----
         booked_slots = []
-        for start_min, end_min, booking_id, travel_after_i in self.get_booked_slots_for_date(target_date):
+        for start_min, end_min, booking_id, travel_after_i in self.get_booked_slots_for_date(target_date, is_away_day):
             if exclude_booking_id and booking_id == exclude_booking_id:
                 continue
             booked_slots.append((start_min, end_min, travel_after_i, booking_id))
 
-        # ---- Разблокируем исходную запись (при редактировании) ----
+        # ---- Разблокируем исходную запись ----
         if original_booking_id:
             try:
-                original_booking = Booking.objects.get(
-                    id=original_booking_id, master=self.master
-                )
+                original_booking = Booking.objects.get(id=original_booking_id, master=self.master)
                 original_start = time_to_minutes(original_booking.time)
                 base = original_booking.service.duration if original_booking.service else 0
                 extra = original_booking.duration_extra_minutes or 0
                 original_end = original_start + base + extra
-                if is_away:
+                if is_away_day:
                     original_start -= (original_booking.travel_time_before or 0)
-                    original_end += (
-                        arrival_window
-                        + (original_booking.travel_time_after or 0)
-                    )
+                    original_end += (arrival_window + (original_booking.travel_time_after or 0))
 
                 booked_slots = [
                     (s, e, ta, bid) for (s, e, ta, bid) in booked_slots
@@ -372,7 +242,7 @@ class ScheduleCalculator:
             except Booking.DoesNotExist:
                 pass
 
-        # ---- busy_minutes (стандартная проверка 1) ----
+        # ---- busy_minutes ----
         busy_minutes = [False] * (24 * 60)
         for b_start, b_end in breaks:
             for m in range(b_start, min(b_end, 1440)):
@@ -392,7 +262,6 @@ class ScheduleCalculator:
             is_free = True
             conflict_end = None
 
-            # --- Проверка 1: busy_minutes ---
             check_end = min(slot_start + check_duration, 1440)
             for m in range(slot_start, check_end):
                 if busy_minutes[m]:
@@ -403,14 +272,10 @@ class ScheduleCalculator:
                     conflict_end = m_end
                     break
 
-            # --- Проверка 2 (только away): дорога от конца услуги предыдущего ---
-            if is_free and is_away and travel_before_new > 0 and booked_slots:
+            if is_free and is_away_day and travel_before_new > 0 and booked_slots:
                 for (b_start, b_end, f_i, _) in booked_slots:
-                    # Восстанавливаем конец услуги: busy_end - travel_after
                     service_end_i = b_end - f_i
-                    # Минимальное время приезда нового клиента
                     min_a = service_end_i + travel_before_new
-
                     if slot_start < min_a:
                         is_free = False
                         if conflict_end is None or min_a > conflict_end:
@@ -419,8 +284,7 @@ class ScheduleCalculator:
 
             if is_free:
                 start_time_str = f"{slot_start // 60:02d}:{slot_start % 60:02d}"
-                # Для дома end не нужен (клиент приходит к точке), для away - интервал приезда
-                end_time_str = f"{slot_display_end // 60:02d}:{slot_display_end % 60:02d}" if is_away else ''
+                end_time_str = f"{slot_display_end // 60:02d}:{slot_display_end % 60:02d}" if is_away_day else ''
 
                 all_slots.append({
                     'start': start_time_str,
@@ -431,7 +295,6 @@ class ScheduleCalculator:
                     'id': len(all_slots),
                 })
                 current += slot_step
-
             else:
                 if conflict_end is None:
                     conflict_end = slot_start + slot_step
@@ -440,54 +303,20 @@ class ScheduleCalculator:
 
         return all_slots
 
-    # ============================================================
-    # ДОСТУПНЫЕ ДАТЫ
-    # ============================================================
-
-    def get_available_dates(
-        self, days_ahead: int = 60, min_service_duration: int = 30
-    ) -> List[date]:
-        """Даты, где есть хотя бы один свободный слот."""
+    def get_available_dates(self, days_ahead: int = 60, min_service_duration: int = 30) -> List[date]:
         available_dates = []
         today = date.today()
         now = datetime.now().time()
 
         for i in range(days_ahead):
             check_date = today + timedelta(days=i)
-
-            working_hours = self.get_working_hours_for_date(check_date)
-            if not working_hours:
+            working_info = self.get_working_hours_and_mode_for_date(check_date)
+            if not working_info:
                 continue
 
             current_time = now if check_date == today else None
-
-            slots = self.generate_time_slots(
-                check_date,
-                min_service_duration,
-                current_time=current_time,
-            )
+            slots = self.generate_time_slots(check_date, min_service_duration, current_time=current_time)
             if slots:
                 available_dates.append(check_date)
 
         return available_dates
-
-    # ============================================================
-    # НЕСКОЛЬКО УСЛУГ
-    # ============================================================
-
-    def generate_time_slots_for_multiple_services(
-        self,
-        target_date: date,
-        services_durations: List[int],
-        slot_step: int = 15,
-        exclude_booking_ids: List[int] = None,
-        current_time: time = None,
-    ):
-        total_duration = sum(services_durations)
-        return self.generate_time_slots(
-            target_date,
-            total_duration,
-            slot_step,
-            exclude_booking_id=exclude_booking_ids[0] if exclude_booking_ids else None,
-            current_time=current_time,
-        )

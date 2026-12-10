@@ -296,6 +296,7 @@ class Schedule(models.Model):
     start_time = models.TimeField(verbose_name="Начало работы")
     end_time = models.TimeField(verbose_name="Конец работы")
     is_working = models.BooleanField(default=True, verbose_name="Рабочий день")
+    is_away_day = models.BooleanField(default=False, verbose_name="Выездной день")
 
     class Meta:
         verbose_name = "Расписание"
@@ -325,6 +326,7 @@ class DayOff(models.Model):
     master = models.ForeignKey(Master, on_delete=models.CASCADE, related_name='days_off')
     date = models.DateField(verbose_name="Дата")
     reason = models.CharField(max_length=200, verbose_name="Причина", blank=True)
+    is_away_day = models.BooleanField(default=False, verbose_name="Выездной день")
 
     class Meta:
         verbose_name = "Выходной день"
@@ -341,6 +343,7 @@ class ExtraWorkingDay(models.Model):
     date = models.DateField(verbose_name="Дата")
     start_time = models.TimeField(verbose_name="Начало работы")
     end_time = models.TimeField(verbose_name="Конец работы")
+    is_away_day = models.BooleanField(default=False, verbose_name="Выездной день")
 
     class Meta:
         verbose_name = "Дополнительный рабочий день"
@@ -397,107 +400,6 @@ class Vacation(models.Model):
     @property
     def days_count(self):
         return (self.end_date - self.start_date).days + 1
-
-# ============================================================
-# РАСПИСАНИЕ (ВЫЕЗД)
-# ============================================================
-
-class AwaySchedule(models.Model):
-    """
-    Регулярное расписание выездного мастера.
-    По дням недели: в какие часы мастер выезжает.
-    """
-    DAYS_OF_WEEK = [
-        (0, 'Понедельник'),
-        (1, 'Вторник'),
-        (2, 'Среда'),
-        (3, 'Четверг'),
-        (4, 'Пятница'),
-        (5, 'Суббота'),
-        (6, 'Воскресенье'),
-    ]
-
-    master = models.ForeignKey(
-        Master, on_delete=models.CASCADE, related_name='away_schedules'
-    )
-    day_of_week = models.IntegerField(choices=DAYS_OF_WEEK, verbose_name="День недели")
-    start_time = models.TimeField(verbose_name="Начало работы")
-    end_time = models.TimeField(verbose_name="Конец работы")
-    is_working = models.BooleanField(default=True, verbose_name="Рабочий день")
-
-    class Meta:
-        verbose_name = "Расписание выездов"
-        verbose_name_plural = "Расписание выездов"
-        unique_together = ['master', 'day_of_week']
-
-    def __str__(self):
-        return f"{self.get_day_of_week_display()}: {self.start_time} - {self.end_time}"
-
-
-class AwayExtraDay(models.Model):
-    """Дополнительный выездной день (вне регулярного расписания)."""
-    master = models.ForeignKey(
-        Master, on_delete=models.CASCADE, related_name='away_extra_days'
-    )
-    date = models.DateField(verbose_name="Дата")
-    start_time = models.TimeField(verbose_name="Начало работы")
-    end_time = models.TimeField(verbose_name="Конец работы")
-
-    class Meta:
-        verbose_name = "Доп. выездной день"
-        verbose_name_plural = "Доп. выездные дни"
-        unique_together = ['master', 'date']
-
-    def __str__(self):
-        return f"{self.date}: {self.start_time} - {self.end_time}"
-
-
-class AwayDayOff(models.Model):
-    """Выходной день для выездного режима."""
-    master = models.ForeignKey(
-        Master, on_delete=models.CASCADE, related_name='away_days_off'
-    )
-    date = models.DateField(verbose_name="Дата")
-    reason = models.CharField(max_length=200, verbose_name="Причина", blank=True)
-
-    class Meta:
-        verbose_name = "Выходной день (выезд)"
-        verbose_name_plural = "Выходные дни (выезд)"
-        unique_together = ['master', 'date']
-
-    def __str__(self):
-        return f"{self.date}: {self.reason or 'Выходной'}"
-
-class AwayBreak(models.Model):
-    """Перерыв в регулярном выездном расписании."""
-    schedule = models.ForeignKey(
-        AwaySchedule, on_delete=models.CASCADE, related_name='breaks'
-    )
-    start_time = models.TimeField(verbose_name="Начало перерыва")
-    end_time = models.TimeField(verbose_name="Конец перерыва")
-
-    class Meta:
-        verbose_name = "Перерыв (выезд)"
-        verbose_name_plural = "Перерывы (выезд)"
-
-    def __str__(self):
-        return f"{self.start_time} - {self.end_time}"
-
-
-class AwayExtraDayBreak(models.Model):
-    """Перерыв в дополнительном выездном дне."""
-    extra_day = models.ForeignKey(
-        AwayExtraDay, on_delete=models.CASCADE, related_name='breaks'
-    )
-    start_time = models.TimeField(verbose_name="Начало перерыва")
-    end_time = models.TimeField(verbose_name="Конец перерыва")
-
-    class Meta:
-        verbose_name = "Перерыв (доп. выездной день)"
-        verbose_name_plural = "Перерывы (доп. выездные дни)"
-
-    def __str__(self):
-        return f"{self.start_time} - {self.end_time}"
 
 # ============================================================
 # ЗАПИСИ

@@ -81,18 +81,14 @@ export default function SchedulesList({
                                 </div>
                             </td>
                             <td data-label="mode">
-                                {isAwayEnabled ? (
-                                    schedule.is_away_day ? (
-                                        <span style={{ color: '#f59e0b', fontSize: '0.8rem', fontWeight: 600 }}>
-                                            <i className="fas fa-car me-1"></i>Выезд
-                                        </span>
-                                    ) : (
-                                        <span style={{ color: '#10b981', fontSize: '0.8rem', fontWeight: 600 }}>
-                                            <i className="fas fa-home me-1"></i>Дом
-                                        </span>
-                                    )
+                                {schedule.is_away_day ? (
+                                    <span style={{ color: '#f59e0b', fontSize: '0.8rem', fontWeight: 600 }}>
+                                        <i className="fas fa-car me-1"></i>Выезд
+                                    </span>
                                 ) : (
-                                    <span style={{ color: '#6b7280', fontSize: '0.8rem' }}>—</span>
+                                    <span style={{ color: '#10b981', fontSize: '0.8rem', fontWeight: 600 }}>
+                                        <i className="fas fa-home me-1"></i>Дом
+                                    </span>
                                 )}
                             </td>
                             <td data-label="start">

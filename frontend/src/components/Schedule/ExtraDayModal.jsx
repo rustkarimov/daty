@@ -1,3 +1,4 @@
+// frontend/src/components/Schedule/ExtraDayModal.jsx
 import React, { useState, useEffect } from 'react';
 import BreaksEditor from '../Dashboard/Calendar/BreaksEditor';
 import useModal from '../../hooks/useModal';
@@ -8,8 +9,6 @@ import useBodyLock from '../../hooks/useBodyLock';
 export default function ExtraDayModal({ 
     mode = 'add', 
     extraDayId = null, 
-    isAwayDay = false, 
-    schedules = [], 
     isAwayEnabled = false,
     onClose, 
     onSaved 
@@ -22,22 +21,21 @@ export default function ExtraDayModal({
     const [breakDraft, setBreakDraft] = useState(null);
     const [saving, setSaving] = useState(false);
     const [loading, setLoading] = useState(mode === 'edit');
-    const [isAway, setIsAway] = useState(isAwayDay);
+    const [isAway, setIsAway] = useState(isAwayEnabled);
     
     const { showAlert, showConfirm } = useModal();
     const today = new Date().toISOString().split('T')[0];
 
     useEffect(() => {
         if (mode === 'edit' && extraDayId) {
-            const modeStr = isAwayDay ? 'away' : 'home';
-            getExtraDay(extraDayId, modeStr)
+            getExtraDay(extraDayId)
                 .then(res => {
                     if (res.success) {
                         setDate(res.data.date);
                         setStartTime(res.data.start_time);
                         setEndTime(res.data.end_time);
                         setBreaks(res.data.breaks || []);
-                        setIsAway(isAwayDay);
+                        setIsAway(res.data.is_away_day || false);
                     } else {
                         showAlert(res.error || 'Ошибка загрузки', 'error');
                         onClose();
@@ -49,40 +47,10 @@ export default function ExtraDayModal({
                 })
                 .finally(() => setLoading(false));
         }
-    }, [mode, extraDayId, isAwayDay, showAlert, onClose]);
+    }, [mode, extraDayId, showAlert, onClose]);
 
     function handleBackdropClick(e) {
         if (e.target === e.currentTarget) onClose();
-    }
-
-    async function checkDayConflict(dateStr) {
-        if (!dateStr) return true;
-        const selectedDate = new Date(dateStr);
-        const jsDay = selectedDate.getDay();
-        const djangoDay = jsDay === 0 ? 6 : jsDay - 1;
-
-        const matched = schedules.find(s => s.day_of_week === djangoDay && s.is_away_day === isAway);
-        if (!matched) return true;
-        if (mode === 'edit') return true;
-
-        return await showConfirm(
-            `Выбранный день (${matched.day_name}) уже есть в расписании.\n\n` +
-            `Дополнительный рабочий день будет иметь приоритет.\n\n` +
-            `Продолжить?`,
-            { type: 'warning' }
-        );
-    }
-
-    async function handleDateChange(e) {
-        const newDate = e.target.value;
-        if (!newDate) {
-            setDate('');
-            return;
-        }
-        const ok = await checkDayConflict(newDate);
-        if (ok) {
-            setDate(newDate);
-        }
     }
 
     async function handleSave(e) {
@@ -121,7 +89,7 @@ export default function ExtraDayModal({
                 start_time: startTime,
                 end_time: endTime,
                 breaks: validBreaks,
-                mode: isAway ? 'away' : 'home',
+                is_away_day: isAway,
             };
             if (mode === 'edit') payload.id = extraDayId;
 
@@ -171,7 +139,7 @@ export default function ExtraDayModal({
                                 className={styles.formInput}
                                 value={date}
                                 min={today}
-                                onChange={handleDateChange}
+                                onChange={e => setDate(e.target.value)}
                                 required
                             />
                         </div>
