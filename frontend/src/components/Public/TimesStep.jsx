@@ -8,6 +8,7 @@ export default function TimesStep({
     selectedDate,
     selectedTime,
     onChange,
+    onModeChange,
 }) {
     const [slots, setSlots] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -24,12 +25,17 @@ export default function TimesStep({
                 setSlots(data.slots || []);
                 setFullDuration(data.full_duration || totalDuration);
                 setLoading(false);
+                
+                // Передаем режим дня (дома/выезд) наверх в MasterPage
+                if (onModeChange) {
+                    onModeChange(data.mode === 'away');
+                }
             })
             .catch(error => {
                 console.error('Ошибка загрузки слотов:', error);
                 setLoading(false);
             });
-    }, [identifier, totalDuration, selectedDate]);
+    }, [identifier, totalDuration, selectedDate, onModeChange]);
 
     function handleSelect(slot) {
         if (onChange) onChange({ start: slot.start, end: slot.end || '' });

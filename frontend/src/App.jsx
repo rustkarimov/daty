@@ -74,6 +74,7 @@ function PagePortals() {
             {scheduleEl && createPortal(
                 <SchedulePage
                     masterMode={scheduleEl.dataset.masterMode || 'home'}
+                    usesAwayMode={scheduleEl.dataset.usesAwayMode === 'true'}
                     initialAwayTravelBefore={parseInt(scheduleEl.dataset.awayTravelBefore || '30', 10)}
                     initialAwayTravelAfter={parseInt(scheduleEl.dataset.awayTravelAfter || '0', 10)}
                     initialArrivalWindow={parseInt(scheduleEl.dataset.arrivalWindow || '30', 10)}

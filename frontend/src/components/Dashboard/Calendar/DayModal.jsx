@@ -259,7 +259,10 @@ export default function DayModal({ dateStr, masterSlug, masterMode = 'home', onC
         }
     }
 
-    const isDayOff = dayData?.is_day_off || !(dayData?.has_schedule || dayData?.is_extra);
+    const isVacation = dayData?.is_vacation || false;
+    const isDayOff = dayData?.is_day_off
+        || isVacation
+        || !(dayData?.has_schedule || dayData?.is_extra);
 
     return (
         <>
@@ -341,7 +344,7 @@ export default function DayModal({ dateStr, masterSlug, masterMode = 'home', onC
                                     )}
                                 </div>
 
-                                {!isDayOff && (
+                                {!isDayOff && !isVacation && (
                                     <div className={styles.breaksBlock}>
                                         <BreaksEditor
                                             breaks={breaks}
@@ -353,7 +356,12 @@ export default function DayModal({ dateStr, masterSlug, masterMode = 'home', onC
                                 )}
 
                                 <div className={styles.actions}>
-                                    {isDayOff ? (
+                                    {isVacation ? (
+                                        <div className={styles.dayInfoOff} style={{ color: '#1e40af' }}>
+                                            <i className="fas fa-plane" />
+                                            В отпуске — действия недоступны
+                                        </div>
+                                    ) : isDayOff ? (
                                         <button type="button" className={styles.btnSuccess} onClick={handleMakeDayWorking}>
                                             <i className="fas fa-calendar-check" />
                                             Сделать рабочим днём
@@ -380,7 +388,14 @@ export default function DayModal({ dateStr, masterSlug, masterMode = 'home', onC
                                 </h6>
 
                                 {/* Timeline */}
-                                {!isDayOff && (
+
+                                {isVacation && (
+                                    <p className={styles.emptyState}>
+                                        Отпуск. Записи на этот день недоступны.
+                                    </p>
+                                )}
+
+                                {!isDayOff && !isVacation && (
                                     <Timeline
                                         dateStr={dateStr}
                                         dayData={dayData}
@@ -392,7 +407,7 @@ export default function DayModal({ dateStr, masterSlug, masterMode = 'home', onC
                                     />
                                 )}
 
-                                {isDayOff && bookings.length > 0 && (
+                                {!isDayOff && !isVacation && bookings.length === 0 && (
                                     <p className={styles.emptyState}>
                                         Есть {bookings.length} записей на этот день. Сделайте день рабочим, чтобы увидеть график.
                                     </p>

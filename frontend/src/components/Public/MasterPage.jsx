@@ -20,6 +20,8 @@ export default function MasterPage({
     const [confirmedBooking, setConfirmedBooking] = useState(null);
     const [authModalOpen, setAuthModalOpen] = useState(false);
 
+    const [isAwayDay, setIsAwayDay] = useState(false);
+
     // Рефы для автоскролла
     const timesRef = useRef(null);
     const summaryRef = useRef(null);
@@ -31,6 +33,7 @@ export default function MasterPage({
         setSelectedDate(null);
         setSelectedTime(null);
         setConfirmedBooking(null);
+        setIsAwayDay(false);
     }
 
     function handleServicesChange(services) {
@@ -110,6 +113,7 @@ export default function MasterPage({
                                 selectedDate={selectedDate}
                                 selectedTime={selectedTime}
                                 onChange={handleTimeChange}
+                                onModeChange={setIsAwayDay}
                             />
                         </div>
                     )}
@@ -137,7 +141,7 @@ export default function MasterPage({
                             selectedServices={selectedServices}
                             selectedDate={selectedDate}
                             selectedTime={selectedTime}
-                            isAway={isAway}
+                            isAway={isAwayDay}
                             onSuccess={handleBookingSuccess}
                         />
                     )}
@@ -147,7 +151,7 @@ export default function MasterPage({
             {confirmedBooking && (
                 <ConfirmationStep
                     result={confirmedBooking}
-                    isAway={isAway}
+                    isAway={confirmedBooking.is_away}
                     selectedServices={selectedServices}
                     selectedDate={selectedDate}
                     selectedTime={selectedTime}

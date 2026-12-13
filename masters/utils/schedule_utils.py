@@ -11,6 +11,7 @@ from ..models import (
     DayOff,
     Booking,
     ExtraWorkingDay,
+    Vacation,
 )
 
 
@@ -27,8 +28,16 @@ class ScheduleCalculator:
     def get_working_hours_and_mode_for_date(self, target_date: date):
         """
         Возвращает (start_time, end_time, is_away_day) или None, если день нерабочий.
-        Приоритет: DayOff > ExtraWorkingDay > Schedule.
+        Приоритет: Vacation > DayOff > ExtraWorkingDay > Schedule.
         """
+        # Отпуск — день нерабочий, независимо от расписания
+        if Vacation.objects.filter(
+            master=self.master,
+            start_date__lte=target_date,
+            end_date__gte=target_date,
+        ).exists():
+            return None
+
         if DayOff.objects.filter(master=self.master, date=target_date).exists():
             return None
 
@@ -72,6 +81,18 @@ class ScheduleCalculator:
             ]
 
         return []
+
+
+    def is_away_for_date(self, target_date):
+        """
+        Единый источник правды: день выездной, только если
+        мастер вообще умеет выезжать (uses_away_mode = True)
+        И конкретный день помечен как выездной (is_away_day = True).
+        """
+        if not self.master.uses_away_mode:
+            return False
+        info = self.get_working_hours_and_mode_for_date(target_date)
+        return info[2] if info else False
 
     # ============================================================
     # ЗАНЯТЫЕ СЛОТЫ

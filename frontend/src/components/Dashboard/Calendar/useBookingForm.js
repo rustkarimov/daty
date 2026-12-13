@@ -419,6 +419,7 @@ export default function useBookingForm({
         loadingDates,
         loadingSlots,
         saving,
+        setIsAway,
 
         // Услуги
         selectedServices,

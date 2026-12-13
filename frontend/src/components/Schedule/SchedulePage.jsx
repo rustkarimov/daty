@@ -92,8 +92,10 @@ function CollapsibleSection({ title, children, defaultOpen = false, onAdd, isDim
 // ============================================================
 // ОСНОВНОЙ КОМПОНЕНТ
 // ============================================================
+
 export default function SchedulePage({
     masterMode = 'home',
+    usesAwayMode = false,
     initialAwayTravelBefore = 30,
     initialAwayTravelAfter = 0,
     initialArrivalWindow = 30,
@@ -119,7 +121,7 @@ export default function SchedulePage({
     const [extraDayModal, setExtraDayModal] = useState(null);
     const [dayOffModal, setDayOffModal] = useState(false);
 
-    const [isAwayEnabled, setIsAwayEnabled] = useState(masterMode === 'away');
+    const [isAwayEnabled, setIsAwayEnabled] = useState(usesAwayMode);
 
     const { showAlert } = useModal();
     const isAway = masterMode === 'away';

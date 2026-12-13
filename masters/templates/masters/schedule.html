@@ -9,8 +9,9 @@
 
 {% block content %}
 
-<div id="react-schedule" 
+<div id="react-schedule"
      data-master-mode="{{ master.uses_away_mode|yesno:'away,home' }}"
+     data-uses-away-mode="{{ master.uses_away_mode|yesno:'true,false' }}"
      data-away-travel-before="{{ master.away_travel_time_before_default }}"
      data-away-travel-after="{{ master.away_travel_time_after_default }}"
      data-arrival-window="{{ master.arrival_window_minutes }}"

@@ -2,8 +2,7 @@
 //
 // Шаг 4 публичной страницы: ввод данных клиента + сохранение.
 // Использует useBookingForm (mode='client') и ClientForm.
-
-import React from 'react';
+import React, { useEffect } from 'react';
 import useBookingForm from '../Dashboard/Calendar/useBookingForm';
 import ClientForm from '../Dashboard/Calendar/ClientForm';
 import { formatDate } from '../../utils/date';
@@ -39,8 +38,8 @@ export default function ClientFormStep({
         setComment,
         saving,
         save,
-        isAway: isAwayDay,
     } = form;
+
 
     async function handleSubmit(e) {
         e.preventDefault();
@@ -51,7 +50,7 @@ export default function ClientFormStep({
                 status: data.data?.status,
                 is_away: data.data?.is_away,
                 bookings: data.data?.bookings || [],
-                clientAddress: isAwayDay ? clientAddress.trim() : '',
+                clientAddress: isAway ? clientAddress.trim() : '', // ← используем isAway из пропсов
             });
         }
     }
@@ -82,7 +81,7 @@ export default function ClientFormStep({
                         onNameChange={setClientName}
                         onPhoneChange={setClientPhone}
                         onCommentChange={setComment}
-                        isAway={isAwayDay}
+                        isAway={isAway} 
                         address={clientAddress}
                         onAddressChange={setClientAddress}
                         showAwayFields={false}
