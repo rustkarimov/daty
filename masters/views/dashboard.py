@@ -15,6 +15,8 @@ from ..models import Booking, Schedule, DayOff, ExtraWorkingDay, Master, Service
 from ..utils.response_utils import api_success, api_error
 from ..utils.crypto_utils import decrypt_phone, format_phone
 
+from ..utils.schedule_utils import ScheduleCalculator
+
 
 # ============================================================
 # ГЛАВНАЯ СТРАНИЦА ДАШБОРДА
@@ -522,7 +524,6 @@ def get_day_status(request):
             'start': b.start_time.strftime('%H:%M'),
             'end': b.end_time.strftime('%H:%M')
         } for b in extra_day.breaks.all()]
-        is_away_day = extra_day.is_away_day
     elif schedule:
         start_time = schedule.start_time.strftime('%H:%M')
         end_time = schedule.end_time.strftime('%H:%M')
@@ -530,7 +531,12 @@ def get_day_status(request):
             'start': b.start_time.strftime('%H:%M'),
             'end': b.end_time.strftime('%H:%M')
         } for b in schedule.breaks.all()]
-        is_away_day = schedule.is_away_day
+
+    # Единый источник правды: день выездной только если мастер умеет выезжать
+    # и день помечен как выездной
+    
+    calculator = ScheduleCalculator(master)
+    is_away_day = calculator.is_away_for_date(target_date)
 
     is_vacation = Vacation.objects.filter(
         master=master,

@@ -24,7 +24,6 @@ from ..utils.crypto_utils import (
 from django.utils import timezone
 
 from django.db.models import Count, Min, Max
-from django.db.models.functions import Coalesce
 from django.db import models
 
 
@@ -36,7 +35,7 @@ from django.db import models
 def _collect_clients(master, only_confirmed=False):
     """
     Собирает список клиентов мастера.
-    Оптимизировано: агрегация происходит на стороне БД (SQL GROUP BY).
+    Оптимизировано: минимум запросов к БД (без N+1).
     """
 
     key = master.get_encryption_key()
@@ -46,64 +45,78 @@ def _collect_clients(master, only_confirmed=False):
     if only_confirmed:
         qs = qs.filter(status='confirmed')
 
-    # Группируем по phone_hash. 
-    # Но есть нюанс: старые записи могут быть без phone_hash. Их мы вынесем в отдельный список.
-    clients_with_hash = qs.filter(phone_hash__isnull=False).values('phone_hash').annotate(
+    # 1. Агрегация по phone_hash (один запрос)
+    clients_with_hash = list(qs.filter(phone_hash__isnull=False).values('phone_hash').annotate(
         total_visits=Count('id', filter=models.Q(status='confirmed')),
         first_visit=Min('date', filter=models.Q(status='confirmed')),
         last_visit=Max('date', filter=models.Q(status='confirmed')),
+    ))
+
+    hashes = [row['phone_hash'] for row in clients_with_hash]
+
+    # 2. Образцы записей (по одной на phone_hash) — один запрос
+    #    Берем все записи с нужными полями, сортируем по дате (свежие в начале),
+    #    и в Python оставляем первую на каждый хеш.
+    samples_qs = qs.filter(phone_hash__in=hashes).order_by('phone_hash', '-date').values(
+        'phone_hash', 'encrypted_phone', 'client_name'
     )
+    samples = {}
+    for row in samples_qs:
+        h = row['phone_hash']
+        if h not in samples:
+            samples[h] = row
 
+    # 3. Уникальные имена по phone_hash — один запрос
+    names_qs = qs.filter(phone_hash__in=hashes).values_list('phone_hash', 'client_name').distinct()
+    names_by_hash = defaultdict(set)
+    for h, name in names_qs:
+        names_by_hash[h].add(name)
+
+    # 4. Услуги по phone_hash — один запрос
+    services_qs = qs.filter(status='confirmed', phone_hash__isnull=False).values(
+        'phone_hash', 'service__name', 'service__category__name'
+    ).annotate(count=Count('id'))
+
+    services_by_hash = defaultdict(dict)
+    for s in services_qs:
+        ph = s['phone_hash']
+        cat = s['service__category__name']
+        service_name = f"{cat}: {s['service__name']}" if cat else s['service__name']
+        services_by_hash[ph][service_name] = s['count']
+
+    # 5. Черный список (один запрос)
+    blacklisted_clients = list(BlacklistedClient.objects.filter(master=master))
+    blacklisted_phones = {bl.phone for bl in blacklisted_clients}
+
+    # 6. Собираем clients_data для клиентов с хешем
     clients_data = {}
-    blacklisted_phones = set(BlacklistedClient.objects.filter(master=master).values_list('phone', flat=True))
-
-    # 1. Обрабатываем клиентов с хешем (основная масса)
     for row in clients_with_hash:
-        phone_hash = row['phone_hash']
-        
-        # Достаем одну запись, чтобы расшифровать телефон и получить имя
-        # (берем последнюю запись этого клиента)
-        sample_booking = qs.filter(phone_hash=phone_hash).order_by('-date').first()
-        if not sample_booking:
+        h = row['phone_hash']
+        sample = samples.get(h)
+        if not sample:
             continue
-
-        phone_cleaned = decrypt_phone_normalized(sample_booking.encrypted_phone, key)
+        phone_cleaned = decrypt_phone_normalized(sample['encrypted_phone'], key)
         if not phone_cleaned:
             continue
 
-        # Получаем имена (уникальные)
-        names = list(qs.filter(phone_hash=phone_hash).values_list('client_name', flat=True).distinct())
-        
-        clients_data[phone_hash] = {
-            'names': set(names),
+        clients_data[h] = {
+            'names': names_by_hash.get(h, set()),
             'phone': format_phone(phone_cleaned),
             'phone_raw': phone_cleaned,
             'total_visits': row['total_visits'],
             'first_visit': row['first_visit'],
             'last_visit': row['last_visit'],
-            'services': {}, # Заполним ниже
-            'is_blacklisted': phone_cleaned in blacklisted_phones or phone_hash in [compute_phone_hash(p, key) for p in blacklisted_phones]
+            'services': services_by_hash.get(h, {}),
+            'is_blacklisted': phone_cleaned in blacklisted_phones,
         }
 
-    # 2. Считаем услуги для этих клиентов (отдельным запросом, чтобы не дублировать JOIN)
-    services_qs = qs.filter(status='confirmed', phone_hash__isnull=False).values(
-        'phone_hash', 'service__name', 'service__category__name'
-    ).annotate(count=Count('id'))
-
-    for s in services_qs:
-        ph = s['phone_hash']
-        if ph in clients_data:
-            cat = s['service__category__name']
-            service_name = f"{cat}: {s['service__name']}" if cat else s['service__name']
-            clients_data[ph]['services'][service_name] = s['count']
-
-    # 3. Обрабатываем записи без phone_hash (старые данные)
-    no_hash_bookings = qs.filter(phone_hash__isnull=True)
+    # 7. Записи без phone_hash (старые данные) — один запрос с select_related
+    no_hash_bookings = qs.filter(phone_hash__isnull=True).select_related('service', 'service__category')
     for booking in no_hash_bookings:
         phone_cleaned = decrypt_phone_normalized(booking.encrypted_phone, key)
         if not phone_cleaned:
             continue
-        
+
         if phone_cleaned not in clients_data:
             clients_data[phone_cleaned] = {
                 'names': set(),
@@ -115,7 +128,7 @@ def _collect_clients(master, only_confirmed=False):
                 'services': {},
                 'is_blacklisted': phone_cleaned in blacklisted_phones,
             }
-        
+
         data = clients_data[phone_cleaned]
         data['names'].add(booking.client_name)
         if booking.status == 'confirmed':
@@ -129,15 +142,10 @@ def _collect_clients(master, only_confirmed=False):
             if data['last_visit'] is None or booking.date > data['last_visit']:
                 data['last_visit'] = booking.date
 
-    # 4. Добавляем клиентов из ЧС (даже если они удалены из записей)
-    for bl in BlacklistedClient.objects.filter(master=master):
-
+    # 8. Клиенты из ЧС (даже если нет записей)
+    for bl in blacklisted_clients:
         phone_cleaned = bl.phone
-        
-        # Проверяем, есть ли уже этот клиент в нашем словаре (по номеру телефона)
-        # Мы используем номер как ключ, чтобы точно сопоставить с теми, кто есть в Booking
         if phone_cleaned not in clients_data:
-            # Если нет — создаем для него карточку с нуля
             clients_data[phone_cleaned] = {
                 'names': {bl.name} if bl.name else set(),
                 'phone': format_phone(phone_cleaned),
@@ -149,22 +157,19 @@ def _collect_clients(master, only_confirmed=False):
                 'is_blacklisted': True,
             }
         else:
-            # Если он уже есть (были записи), просто помечаем его как ЧС и добавляем имя
             clients_data[phone_cleaned]['is_blacklisted'] = True
             if bl.name:
                 clients_data[phone_cleaned]['names'].add(bl.name)
 
-    # ДОБАВЛЯЕМ: Собираем клиентов из отмененных записей (в т.ч. из ЧС)
+    # 9. Отменённые записи (история) — один запрос
     cancelled_bookings = CancelledBooking.objects.filter(master=master)
     for cb in cancelled_bookings:
         phone_cleaned = decrypt_phone_normalized(cb.encrypted_phone, key)
         if not phone_cleaned:
             continue
-            
-        client_key = phone_cleaned # или cb.phone_hash, если он там есть
-        
-        if client_key not in clients_data:
-            clients_data[client_key] = {
+
+        if phone_cleaned not in clients_data:
+            clients_data[phone_cleaned] = {
                 'names': {cb.client_name},
                 'phone': format_phone(phone_cleaned),
                 'phone_raw': phone_cleaned,
@@ -178,15 +183,15 @@ def _collect_clients(master, only_confirmed=False):
     return clients_data, blacklisted_phones
 
 
-
-
 def _serialize_client(client_key, data, blacklisted_phones):
     """Преобразует данные клиента в формат для JSON."""
     names_list = sorted(data['names'])
     if len(names_list) == 1:
         client_name = names_list[0]
-    else:
+    elif len(names_list) > 1:
         client_name = f"{names_list[0]} (+{len(names_list)-1})"
+    else:
+        client_name = 'Без имени'
 
     return {
         'key': client_key,
@@ -433,7 +438,7 @@ def api_blacklist_add(request):
                     service=booking.service,
                     client_name=booking.client_name,
                     encrypted_phone=bytes(booking.encrypted_phone),
-                    phone_hash=phone_hash, 
+                    phone_hash=phone_hash,
                     client_comment=booking.client_comment,
                     date=booking.date,
                     time=booking.time,
@@ -448,7 +453,7 @@ def api_blacklist_add(request):
         if cancelled_count == 0:
             # Проверяем, есть ли уже хоть какая-то история (вдруг он был в ЧС раньше)
             has_history = CancelledBooking.objects.filter(master=master, phone_hash=phone_hash).exists() if phone_hash else False
-            
+
             if not has_history:
                 CancelledBooking.objects.create(
                     master=master,

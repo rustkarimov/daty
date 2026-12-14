@@ -5,7 +5,7 @@ import {
     loadAvailableDates,
     createMultipleBookings,
 } from '../../../api/booking';
-import { createBookings } from '../../../api/publicBooking';
+import { createBookings, createSingleBooking } from '../../../api/publicBooking';
 import { loadBookingForEdit, updateBooking, loadDayStatus } from '../../../api/day';
 import { phoneMask } from '../../../utils/phoneMask';
 import useModal from '../../../hooks/useModal';
@@ -358,16 +358,34 @@ export default function useBookingForm({
             }
 
             if (isClient) {
-                const data = await createBookings(masterSlug, {
-                    services: selectedServices.map(s => s.id),
-                    client_name: clientName.trim(),
-                    client_phone: phoneCleaned,
-                    date: selectedDate,
-                    start_time: selectedTime,
-                    client_address: isAway ? clientAddress.trim() : '',
-                    comment: comment.trim(),
-                    created_by: 'client',
-                });
+                let data;
+
+                if (selectedServices.length === 1) {
+                    // Одна услуга → create_booking (service_id + time)
+                    data = await createSingleBooking(masterSlug, {
+                        service_id: selectedServices[0].id,
+                        client_name: clientName.trim(),
+                        client_phone: phoneCleaned,
+                        date: selectedDate,
+                        time: selectedTime,
+                        client_address: isAway ? clientAddress.trim() : '',
+                        comment: comment.trim(),
+                        created_by: 'client',
+                    });
+                } else {
+                    // Несколько услуг → create_multiple_bookings (services + start_time)
+                    data = await createBookings(masterSlug, {
+                        services: selectedServices.map(s => s.id),
+                        client_name: clientName.trim(),
+                        client_phone: phoneCleaned,
+                        date: selectedDate,
+                        start_time: selectedTime,
+                        client_address: isAway ? clientAddress.trim() : '',
+                        comment: comment.trim(),
+                        created_by: 'client',
+                    });
+                }
+
                 if (data.success) {
                     if (onSaved) onSaved();
                     return data;

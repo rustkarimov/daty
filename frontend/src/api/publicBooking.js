@@ -39,3 +39,10 @@ export async function createBookings(identifier, data) {
         body: JSON.stringify(data),
     });
 }
+
+export async function createSingleBooking(identifier, data) {
+    return request(`/api/${identifier}/book/`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+    });
+}

@@ -44,15 +44,18 @@ class ScheduleCalculator:
         extra_day = ExtraWorkingDay.objects.filter(
             master=self.master, date=target_date
         ).first()
+        
+        is_away_enabled = self.master.uses_away_mode
+
         if extra_day:
-            return (extra_day.start_time, extra_day.end_time, extra_day.is_away_day)
+            return (extra_day.start_time, extra_day.end_time, extra_day.is_away_day and is_away_enabled)
 
         day_of_week = target_date.weekday()
         schedule = Schedule.objects.filter(
             master=self.master, day_of_week=day_of_week
         ).first()
         if schedule:
-            return (schedule.start_time, schedule.end_time, schedule.is_away_day)
+            return (schedule.start_time, schedule.end_time, schedule.is_away_day and is_away_enabled)
 
         return None
 

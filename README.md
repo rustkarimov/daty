@@ -1,244 +1,248 @@
-# ДАТЫ
+ДАТЫ
 
-Сервис для самозанятых мастеров: запись клиентов, расписание, статистика.
+Сервис для самозанятых мастеров: онлайн-запись клиентов, управление расписанием, статистика.
 
-## Что умеет
+СТЕК
 
-- Умное расписание — настройка рабочих дней, перерывов, выходных
-- Услуги с категориями — гибкое управление прайсом
-- Запись клиентов — личная страница мастера с онлайн-записью
-- Статистика — визиты клиентов, лояльность, чёрный список
-- Шифрование телефонов — данные клиентов защищены (Fernet)
-- Чат поддержки — прямая связь с администрацией
-- PWA — работает как мобильное приложение (в разработке)
-- Два режима: home (дома) и away (выезд)
+Backend: Django 4.2, Python 3.11+
+Frontend: Django Templates + React (Vite), Bootstrap 5
+БД: SQLite (dev) / PostgreSQL (prod)
+Шифрование: Fernet (cryptography)
+SMS: SMS.ru
+Push: pywebpush (VAPID)
 
-## Стек
+УСТАНОВКА (ЛОКАЛЬНО)
 
-- Backend: Django 4.2, Python 3.11
-- Frontend: Django Templates + React (Vite), Bootstrap 5
-- БД: SQLite (dev) / PostgreSQL (prod)
-- Шифрование: Fernet (cryptography)
-- SMS: SMS.ru
-- Push: pywebpush (VAPID)
+Требования:
+Python 3.11+
+Node.js 18+
+Git
 
-## Установка (локально)
-
-### Требования
-
-- Python 3.11+
-- pip
-- Node.js 18+
-- Git
-
-### Шаги
-
+Шаги:
 1. Клонировать репозиторий:
+   git clone <url-репозитория>
+   cd mymaster
 
-git clone <url-репозитория>
-cd mymaster
-text
+2. Создать и активировать виртуальное окружение:
+   python -m venv venv
+   venv\Scripts\activate   # Windows
+   source venv/bin/activate # Linux/Mac
 
+3. Установить зависимости:
+   pip install -r requirements.txt
 
-2. Создать виртуальное окружение:
+4. Создать .env на основе .env.example и заполнить значения.
 
-python -m venv venv
-text
+5. Применить миграции:
+   python manage.py migrate
 
+6. Создать суперпользователя:
+   python manage.py createsuperuser
 
-3. Активировать:
-- Windows: `venv\Scripts\activate`
-- Linux/Mac: `source venv/bin/activate`
+7. Собрать фронтенд:
+   cd frontend
+   npm install
+   npm run build
+   cd ..
 
-4. Установить зависимости:
+8. Запустить сервер:
+   python manage.py runserver
 
-pip install -r requirements.txt
-text
-
-
-5. Создать `.env`:
-
-copy .env.example .env # Windows
-cp .env.example .env # Linux/Mac
-text
-
-
-6. Отредактировать `.env` — вставить свои значения.
-
-7. Применить миграции:
-
-python manage.py migrate
-text
-
-
-8. Создать суперпользователя:
-
-python manage.py createsuperuser
-text
-
-
-9. Собрать фронтенд:
-
-cd frontend
-npm install
-npm run build
-cd ..
-text
-
-
-10. Запустить сервер:
-
-python manage.py runserver
-text
-
-
-### Запуск тестов
+ЗАПУСК ТЕСТОВ
 
 python manage.py test
-text
 
+АРХИТЕКТУРА
 
-19 тестов покрывают:
-- Создание записи (10 тестов)
-- Регистрация мастера (3 теста)
-- Отмена записи (3 теста)
-- Расчёт слотов (3 теста)
+РЕЖИМЫ РАБОТЫ: HOME / AWAY
 
-## Структура проекта
+У мастера есть глобальный флаг Master.uses_away_mode — «умеет ли мастер выезжать».
+У каждого дня (в Schedule, ExtraWorkingDay, DayOff) есть флаг is_away_day — «выездной ли это день».
+
+Правило: день считается выездным, только если Master.uses_away_mode = True И is_away_day = True у этого дня.
+Единый источник правды — ScheduleCalculator.is_away_for_date(target_date). Все места (генерация слотов, создание записи, day-status) должны использовать его.
+
+РАСПИСАНИЕ
+
+Единое расписание без разделения на home/away:
+Schedule — регулярное расписание по дням недели (day_of_week, start_time, end_time, is_away_day).
+Break — перерывы в регулярном расписании.
+ExtraWorkingDay — дополнительный рабочий день на конкретную дату (date, start_time, end_time, is_away_day).
+ExtraWorkingDayBreak — перерывы в доп. дне.
+DayOff — выходной день на конкретную дату (date, is_away_day).
+Vacation — отпуск (диапазон дат start_date–end_date).
+
+Приоритет при определении режима дня:
+1. Vacation — день нерабочий (возвращает None).
+2. DayOff — день нерабочий.
+3. ExtraWorkingDay — рабочий день с указанными часами.
+4. Schedule — рабочий день по дню недели.
+5. Иначе — нерабочий.
+
+ЗАПИСИ (BOOKING)
+
+Модель Booking — единая для home и away.
+Поля, связанные с выездом:
+service_mode — 'home' или 'away'.
+status — 'pending' (ожидает подтверждения мастером), 'confirmed', 'cancelled', 'completed'.
+client_address — адрес клиента (для away).
+travel_time_before, travel_time_after — время на дорогу до/после клиента (мин).
+duration_extra_minutes — дополнительные минуты к услуге.
+buffer_before_minutes, buffer_after_minutes — буферы (для home).
+
+Правила:
+Запись от клиента в away-день создаётся со статусом pending (мастер должен подтвердить).
+Запись от клиента в home-день создаётся со статусом confirmed.
+Запись от мастера (created_by='master') всегда confirmed.
+
+РАСЧЁТ СЛОТОВ
+
+ScheduleCalculator (masters/utils/schedule_utils.py) — ядро логики.
+Основные методы:
+get_working_hours_and_mode_for_date(date) — возвращает (start, end, is_away_day) или None.
+is_away_for_date(date) — единый источник правды (см. выше).
+generate_time_slots(date, duration, ...) — генерирует свободные слоты с учётом перерывов, занятых записей, буферов, дороги, лид-тайма.
+get_available_dates(days_ahead, min_duration) — список дат, где есть хотя бы один слот.
+
+ШИФРОВАНИЕ ТЕЛЕФОНОВ
+
+Телефоны клиентов хранятся в Booking.encrypted_phone (Fernet).
+Для быстрого поиска записей клиента используется Booking.phone_hash — HMAC-SHA256 от нормализованного телефона с ключом мастера (Master.encryption_key). Одинаковый телефон у одного мастера → одинаковый хеш. У разных мастеров — разные хеши.
+Утилиты: masters/utils/crypto_utils.py (encrypt_phone, decrypt_phone, compute_phone_hash).
+
+ЧЁРНЫЙ СПИСОК
+
+BlacklistedClient — телефон + мастер. Клиент из ЧС не может записаться. При добавлении в ЧС будущие записи клиента отменяются и переносятся в CancelledBooking (история).
+
+УВЕДОМЛЕНИЯ
+
+Notification — уведомления мастера (новая запись, отмена, изменение, заявка, системные).
+При создании записи клиентом создаётся уведомление и отправляется push (если мастер подписан).
+
+PUSH-УВЕДОМЛЕНИЯ
+
+PushSubscription — подписки мастера. Отправка через masters/utils/push_utils.py (send_push_to_master). VAPID-ключ хранится в secrets/vapid_private.pem.
+
+АУТЕНТИФИКАЦИЯ
+
+Мастер: телефон + пароль (CustomUser, USERNAME_FIELD = 'phone').
+Клиент: авторизация по звонку (SMS.ru callcheck) — ClientSession, request_call_verification, check_call_status.
+
+СТРУКТУРА ПРОЕКТА
 
 mymaster/
-├── mymaster/ # Настройки Django
-│ ├── settings.py
-│ ├── urls.py
-│ └── ...
-├── masters/ # Основное приложение
-│ ├── models.py # Модели: Master, Service, Booking, ...
-│ ├── views/ # Views (разбиты по модулям)
-│ │ ├── dashboard.py
-│ │ ├── bookings.py
-│ │ ├── public.py
-│ │ ├── schedule.py
-│ │ ├── services.py
-│ │ ├── profile.py
-│ │ ├── auth.py
-│ │ ├── client_api.py
-│ │ ├── clients.py
-│ │ ├── notifications.py
-│ │ ├── support.py
-│ │ └── ...
-│ ├── utils/ # Утилиты
-│ │ ├── schedule_utils.py # Расчёт слотов
-│ │ ├── sms_utils.py # Отправка SMS
-│ │ ├── call_utils.py # Звонки (SMS.ru)
-│ │ ├── master_utils.py # Поиск мастера
-│ │ ├── push_utils.py # Push-уведомления
-│ │ └── response_utils.py # API-ответы
-│ ├── templates/ # HTML-шаблоны
-│ │ ├── masters/ # Шаблоны кабинета
-│ │ └── admin/ # Кастомная админка
-│ ├── tests/ # Тесты
-│ └── ...
-├── frontend/ # React-приложение (Vite)
-│ ├── src/
-│ │ ├── components/
-│ │ │ ├── Dashboard/
-│ │ │ ├── Services/
-│ │ │ ├── Schedule/
-│ │ │ ├── Clients/
-│ │ │ ├── Profile/
-│ │ │ ├── Public/
-│ │ │ └── modals/
-│ │ ├── api/
-│ │ ├── hooks/
-│ │ ├── utils/
-│ │ └── entries/
-│ ├── package.json
-│ └── vite.config.js
-├── static/ # Статика
-│ ├── css/
-│ ├── js/
-│ └── images/
-├── media/ # Загруженные файлы (аватары)
-├── requirements.txt # Зависимости
-├── .env.example # Шаблон окружения
-├── .gitignore
-└── manage.py
-text
+  mymaster/                  # Настройки Django
+    settings.py
+    urls.py
+    ...
+  masters/                   # Основное приложение
+    models.py                # Master, Service, Schedule, Booking, ...
+    views/                   # Views (разбиты по модулям)
+      dashboard.py           # Календарь, ближайшие записи, детали
+      bookings.py            # Ручное добавление/редактирование
+      public.py              # Публичные API (даты, слоты, создание записи)
+      schedule.py            # Расписание, доп. дни, выходные, отпуска
+      services.py            # Услуги и категории
+      profile.py             # Профиль, аватар
+      auth.py                # Вход, регистрация, восстановление пароля
+      client_api.py          # API для клиентов (по токену)
+      clients.py             # Статистика клиентов, ЧС
+      notifications.py       # Уведомления
+      support.py             # Чат поддержки
+      ...
+    utils/                   # Утилиты
+      schedule_utils.py      # ScheduleCalculator
+      crypto_utils.py        # Шифрование, хеш
+      sms_utils.py           # SMS.ru
+      call_utils.py          # Звонки (SMS.ru)
+      push_utils.py          # Push
+      rate_limit.py          # Rate limit
+      response_utils.py      # api_success / api_error
+    templates/               # HTML-шаблоны
+    tests/                   # Тесты
+    ...
+  frontend/                  # React-приложение (Vite)
+    src/
+      components/            # Dashboard, Services, Schedule, Clients, Profile, Public
+      api/                   # API-клиенты
+      hooks/                 # useModal, useBodyLock
+      utils/                 # api.js, csrf.js, date.js, phoneMask.js
+      entries/               # app.jsx, public_app.jsx
+    package.json
+    vite.config.js
+  static/                    # Статика
+  media/                     # Загруженные файлы
+  requirements.txt
+  .env.example
+  manage.py
 
+ОСНОВНЫЕ API ENDPOINTS
 
-## Основные API endpoints
+Публичные (для клиентов):
+GET /api/master/<slug>/categories/ — услуги мастера.
+GET /api/<slug>/dates/?total_duration=60 — доступные даты.
+GET /api/<slug>/slots/?total_duration=60&date=YYYY-MM-DD — доступные слоты.
+POST /api/<slug>/book/ — создать запись (одна услуга).
+POST /api/<slug>/book-multiple/ — создать запись (несколько услуг).
 
-### Публичные (для клиентов)
+Приватные (для мастера, требуется авторизация):
+GET /api/bookings/ — список ближайших записей (пагинация).
+POST /api/booking/<id>/delete/ — удалить запись.
+POST /api/booking/<id>/confirm/ — подтвердить запись.
+POST /api/booking/<id>/unconfirm/ — снять подтверждение.
+GET /api/booking/<id>/details/ — детали записи.
+GET /api/clients-statistics/ — статистика клиентов.
+POST /api/services/add/ — добавить услугу.
+GET /api/schedule/calendar/ — расписание для календаря.
+GET /api/day-status/?date=YYYY-MM-DD — статус дня.
+POST /api/away-travel/update/ — время на дорогу (away).
+POST /api/settings/general/ — общие настройки (uses_away_mode, лид-тайм, буфер).
 
-- `GET /api/master/<slug>/categories/` — услуги мастера
-- `GET /api/<slug>/dates/?total_duration=60` — доступные даты
-- `GET /api/<slug>/slots/?total_duration=60&date=2026-10-01` — доступные слоты
-- `POST /api/<slug>/book/` — создать запись (одна услуга)
-- `POST /api/<slug>/book-multiple/` — создать запись (несколько услуг)
+Аутентификация:
+POST /api/mobile/login/ — вход.
+POST /api/mobile/register/ — регистрация.
+POST /api/mobile/verify/ — подтверждение кода.
 
-### Приватные (для мастера, требуется авторизация)
+Push-уведомления:
+GET /api/push/vapid-key/ — публичный VAPID-ключ.
+POST /api/push/subscribe/ — подписка.
+POST /api/push/unsubscribe/ — отписка.
+POST /api/push/check/ — проверка подписки.
 
-- `GET /api/bookings/` — список записей (пагинация)
-- `POST /api/booking/<id>/delete/` — удалить запись
-- `POST /api/booking/<id>/confirm/` — подтвердить запись
-- `POST /api/booking/<id>/unconfirm/` — снять подтверждение
-- `GET /api/clients-statistics/` — статистика клиентов
-- `POST /api/services/add/` — добавить услугу
-- `GET /api/schedule/calendar/` — расписание для календаря
-- `GET /api/day-status/?date=2026-10-01` — статус дня
-- `POST /api/away-travel/update/` — время на дорогу (away)
+Клиент (по токену):
+GET /<identifier>/api/booking/<token>/get/ — данные записи.
+POST /<identifier>/api/booking/<token>/update/ — перенести запись.
+POST /<identifier>/api/booking/<token>/cancel/ — отменить запись.
 
-### Аутентификация
+БЕЗОПАСНОСТЬ
 
-- `POST /api/mobile/login/` — вход
-- `POST /api/mobile/register/` — регистрация
-- `POST /api/mobile/verify/` — подтверждение кода
+Шифрование телефонов — Fernet (AES-128).
+phone_hash — HMAC-SHA256 для поиска.
+CSRF-защита — Django встроенная.
+XSS-защита — экранирование в шаблонах и JS.
+SQL-инъекции — Django ORM.
+Пароли — bcrypt (Django default).
+Rate limit — SMS, звонки (django.core.cache).
 
-### Push-уведомления
+ТЕСТЫ
 
-- `GET /api/push/vapid-key/` — публичный VAPID-ключ
-- `POST /api/push/subscribe/` — подписка
-- `POST /api/push/unsubscribe/` — отписка
-- `POST /api/push/check/` — проверка подписки
+python manage.py test
 
-## Режимы работы
+Покрытие:
+test_schedule.py — ScheduleCalculator (home, away, отпуск, лид-тайм).
+test_booking.py — создание записи, шифрование, ЧС, мультизапись.
+test_booking_details.py — детали записи, статистика клиента.
+test_cancellation.py — удаление записи.
+test_logic.py — уведомления, ЧС, мультизапись, рабочие часы.
+test_registration.py — регистрация мастера.
+test_reminders.py — команда send_pending_reminders.
 
-### Home (дома)
+КАК ВНЕСТИ ВКЛАД
 
-- `Schedule`, `ExtraWorkingDay`, `DayOff` — расписание, доп. дни, выходные.
-- `Break`, `ExtraWorkingDayBreak` — перерывы.
-- Услуги — общие (не фильтруются по режиму).
-
-### Away (выезд)
-
-- `AwaySchedule`, `AwayExtraDay`, `AwayDayOff` — расписание, доп. дни, выходные.
-- `AwayBreak`, `AwayExtraDayBreak` — перерывы.
-- `Master.away_travel_time_before_default`, `Master.away_travel_time_after_default` — время на дорогу (default).
-- `Master.arrival_window_minutes` — интервал приезда (0–120).
-- `Booking.travel_time_before`, `Booking.travel_time_after`, `Booking.duration_extra_minutes` — для конкретной записи.
-- `Booking.service_mode = 'away'`, `Booking.status = 'pending'` (до подтверждения), `Booking.client_address` — адрес.
-
-### Переключение
-
-- `WorkModeToggle` в `DashboardPage` (перед `PushSettings`).
-- `Master.work_mode` = `home` / `away`.
-- При переключении — страницы (расписание, календарь, услуги) показывают данные соответствующего режима.
-
-## Безопасность
-
-- Шифрование телефонов — Fernet (AES-128)
-- CSRF-защита — Django встроенная
-- XSS-защита — экранирование в шаблонах и JS
-- SQL-инъекции — Django ORM защищает
-- Пароли — bcrypt (Django default)
-- Rate limit — SMS, звонки (django.core.cache)
-
-## Как внести вклад
-
-1. Создайте ветку: `git checkout -b feature/название`
-2. Внесите изменения
-3. Запустите тесты: `python manage.py test`
-4. Соберите фронт: `cd frontend && npm run build`
-5. Если всё ок — коммит: `git commit -m "Описание"`
-6. Push: `git push origin feature/название`
-7. Создайте Pull Request
+1. Создайте ветку: git checkout -b feature/название.
+2. Внесите изменения.
+3. Запустите тесты: python manage.py test.
+4. Соберите фронт: cd frontend && npm run build.
+5. Коммит: git commit -m "Описание".
+6. Push: git push origin feature/название.
+7. Создайте Pull Request.
