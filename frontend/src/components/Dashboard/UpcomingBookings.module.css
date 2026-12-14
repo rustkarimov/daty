@@ -326,8 +326,9 @@
 }
 
 /* ---- Бейджи статуса ---- */
-.statusPending {
-    display: inline-block;
+.badgeRequest {
+    display: inline-flex;
+    align-items: center;
     padding: 2px 10px;
     border-radius: 30px;
     font-size: 0.7rem;
@@ -335,17 +336,25 @@
     background: #fef3c7;
     color: #b45309;
     white-space: nowrap;
+    margin-left: 6px;
 }
 
-.statusConfirmed {
-    display: inline-block;
-    padding: 2px 10px;
-    border-radius: 30px;
-    font-size: 0.7rem;
-    font-weight: 600;
-    background: #dcfce7;
-    color: #15803d;
-    white-space: nowrap;
+/* Утилиты отображения */
+.desktopOnly {
+    display: block;
+}
+.mobileOnly {
+    display: none;
+}
+
+.mobileConfirmInline {
+    display: none;
+}
+
+.desktopConfirmBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
 }
 
 /* Разрешаем выпадающему меню выходить за пределы таблицы */
@@ -448,18 +457,6 @@
     .loadMoreBtn {
         width: 40%;
     }
-
-        /* Статус на мобильных — отдельной строкой */
-    .table tbody td.statusCell {
-        padding-top: 2px;
-        padding-bottom: 2px;
-    }
-
-    .statusPending,
-    .statusConfirmed {
-        font-size: 0.65rem;
-        padding: 1px 8px;
-    }
 }
 
 /* ---- <768 (смартфоны) ---- */
@@ -517,24 +514,44 @@
         border: none;
         font-size: 0.8rem;
     }
-    
-    /* Дата + время — в одну строку */
-    .table tbody td:first-child,
-    .table tbody td:nth-child(2) {
-        display: inline-block;
-        width: auto;
-        font-size: 13px;
+
+    /* Скрываем лишние колонки на мобильных (время и пустую) */
+    .desktopOnly {
+        display: none !important;
     }
-    
-    .table tbody td:first-child {
+
+    /* Показываем мобильную версию даты и времени */
+    .table tbody td.datetimeCell {
+        display: flex;
+        align-items: center;
+        font-size: 13px;
+        margin-bottom: 4px;
+    }
+
+    .mobileOnly {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
         font-weight: 600;
         color: var(--primary);
-        margin-right: 8px;
     }
     
-    .table tbody td:nth-child(2) {
-        color: black;
-        font-weight: 600;
+    .mobileOnly .mobileConfirmInline {
+        display: inline-flex;
+        align-items: center;
+        margin-left: 4px;
+    }
+
+    .mobileOnly .confirmBtn {
+        width: 24px;
+        height: 24px;
+        font-size: 0.8rem;
+    }
+
+    .mobileOnly .badgeRequest {
+        margin-left: 2px;
+        padding: 1px 8px;
+        font-size: 0.65rem;
     }
     
     /* Имя клиента */
@@ -633,6 +650,11 @@
         padding: 0 4px 0 6px;
         font-weight: 900;
     }
+
+    /* Скрываем кружок на мобильных из нижней панели */
+    .desktopConfirmBtn {
+        display: none;
+    }
 }
 
 /* ---- <480 (маленькие смартфоны) ---- */
@@ -645,8 +667,7 @@
         padding: 6px 8px;
     }
     
-    .table tbody td:first-child,
-    .table tbody td:nth-child(2) {
+    .table tbody td.datetimeCell {
         font-size: 12px;
     }
     

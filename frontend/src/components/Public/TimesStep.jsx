@@ -58,12 +58,7 @@ export default function TimesStep({
                     <p className="text-muted text-center">Нет свободного времени в этот день</p>
                 ) : (
                     <>
-                        {fullDuration > totalDuration && (
-                            <p className="text-muted small mb-2">
-                                <i className="fas fa-info-circle me-1" />
-                                С учётом времени на дорогу запись займёт {fullDuration} мин
-                            </p>
-                        )}
+                
                         <div className="row">
                             {slots.map(slot => (
                                 <div key={slot.start} className="col-6 col-md-3 mb-3">

@@ -13,7 +13,6 @@ export default function UpcomingBookings({
     onEdit,
     onDataChanged,
 }) {
-    const isAway = masterMode === 'away';
     const [bookings, setBookings] = useState([]);
     const [total, setTotal] = useState(0);
     const [page, setPage] = useState(1);
@@ -187,7 +186,6 @@ export default function UpcomingBookings({
                                         <th>Время</th>
                                         <th>Клиент</th>
                                         <th>Услуги</th>
-                                        {isAway && <th>Статус</th>}
                                         <th></th>
                                     </tr>
                                 </thead>
@@ -197,19 +195,27 @@ export default function UpcomingBookings({
                                             key={b.id}
                                             style={contactMenuId === b.id ? { position: 'relative', zIndex: 100 } : undefined}
                                         >
-                                            <td>{b.date}</td>
-                                            <td>{b.time}</td>
+                                            <td className={styles.datetimeCell}>
+                                                <span className={styles.desktopOnly}>{b.date}</span>
+                                                <span className={styles.mobileOnly}>
+                                                    {b.date} {b.time}
+                                                    <span className={styles.mobileConfirmInline}>
+                                                        <button
+                                                            className={`${styles.confirmBtn} ${b.confirmed_by_master ? styles.confirmed : ''}`}
+                                                            onClick={() => handleToggleConfirm(b)}
+                                                            title={b.confirmed_by_master ? 'Подтверждено' : 'Подтвердить'}
+                                                        >
+                                                            <i className={`fas ${b.confirmed_by_master ? 'fa-check-circle' : 'fa-circle'}`} />
+                                                        </button>
+                                                        {b.service_mode === 'away' && b.status === 'pending' && (
+                                                            <span className={styles.badgeRequest}>Заявка</span>
+                                                        )}
+                                                    </span>
+                                                </span>
+                                            </td>
+                                            <td className={styles.desktopOnly}>{b.time}</td>
                                             <td>{b.client_name}</td>
                                             <td>{b.service_name}</td>
-                                            {isAway && (
-                                                <td className={styles.statusCell}>
-                                                    {b.status === 'pending' ? (
-                                                        <span className={styles.statusPending}>Ожидает</span>
-                                                    ) : (
-                                                        <span className={styles.statusConfirmed}>Подтверждена</span>
-                                                    )}
-                                                </td>
-                                            )}
                                             <td className={styles.actionsCell}>
                                                 <div className={styles.allButtonsRow}>
                                                     <button
@@ -267,13 +273,18 @@ export default function UpcomingBookings({
                                                             </PortalMenu>
                                                         )}
                                                     </div>
-                                                    <button
-                                                        className={`${styles.confirmBtn} ${b.confirmed_by_master ? styles.confirmed : ''}`}
-                                                        onClick={() => handleToggleConfirm(b)}
-                                                        title={b.confirmed_by_master ? 'Подтверждено' : 'Подтвердить'}
-                                                    >
-                                                        <i className={`fas ${b.confirmed_by_master ? 'fa-check-circle' : 'fa-circle'}`} />
-                                                    </button>
+                                                    <span className={styles.desktopConfirmBtn}>
+                                                        <button
+                                                            className={`${styles.confirmBtn} ${b.confirmed_by_master ? styles.confirmed : ''}`}
+                                                            onClick={() => handleToggleConfirm(b)}
+                                                            title={b.confirmed_by_master ? 'Подтверждено' : 'Подтвердить'}
+                                                        >
+                                                            <i className={`fas ${b.confirmed_by_master ? 'fa-check-circle' : 'fa-circle'}`} />
+                                                        </button>
+                                                        {b.service_mode === 'away' && b.status === 'pending' && (
+                                                            <span className={styles.badgeRequest}>Заявка</span>
+                                                        )}
+                                                    </span>
                                                 </div>
                                             </td>
                                         </tr>
