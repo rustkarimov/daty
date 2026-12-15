@@ -198,3 +198,45 @@ class AwayModeSettingsTest(TestCase):
         self.assertEqual(response.status_code, 200)
         self.master.refresh_from_db()
         self.assertTrue(self.master.uses_away_mode)
+
+
+class MidnightScheduleTest(TestCase):
+    """
+    Тесты расчёта слотов на границе суток.
+    Проверяем, что вчерашняя запись не блокирует сегодня.
+    """
+
+    def setUp(self):
+        self.master = create_master()
+        self.master.uses_away_mode = True
+        self.master.away_travel_time_before_default = 0
+        self.master.away_travel_time_after_default = 0
+        self.master.arrival_window_minutes = 0
+        self.master.save()
+
+        self.service = create_service(self.master, duration=240)  # 4 часа
+
+        # Расписание на все дни: 00:00–23:59, выездной режим
+        create_schedule(self.master, days=range(7), start=time(0, 0), end=time(23, 59))
+        Schedule.objects.filter(master=self.master).update(is_away_day=True)
+
+        self.test_date = get_next_monday()
+        self.calc = ScheduleCalculator(self.master)
+
+    def test_yesterday_booking_does_not_block_today(self):
+        """Бронь вчера 23:00 на 4 часа не должна блокировать сегодня."""
+        from datetime import timedelta
+        yesterday = self.test_date - timedelta(days=1)
+
+        Booking.objects.create(
+            master=self.master, service=self.service,
+            client_name='Вчерашний', encrypted_phone=b'fake',
+            date=yesterday, time=time(23, 0),
+            status='confirmed', service_mode='away',
+            travel_time_before=0, travel_time_after=0
+        )
+
+        slots = self.calc.generate_time_slots(self.test_date, 60)
+
+        self.assertGreater(len(slots), 0, "Сегодня не должно быть блокировок от вчера")
+        self.assertEqual(slots[0]['start'], '00:00')

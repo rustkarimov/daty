@@ -394,9 +394,9 @@ document.addEventListener('DOMContentLoaded', function() {
 <!-- React: корень приложения (шапка, модалки, страницы через порталы) -->
 
 <div id="react-app"
-     data-master-slug="{{ request.user.master.public_slug }}"
-     data-master-mode="{{ request.user.master.work_mode }}"
-     data-push-status="{{ request.user.master.push_status }}">
+    data-master-slug="{{ request.user.master.public_slug }}"
+    data-master-mode="{{ request.user.master.uses_away_mode|yesno:'away,home' }}"
+    data-push-status="{{ request.user.master.push_status }}">
 </div>
 <!-- <script src="{% static 'js/react/app.js' %}" type="module"></script> -->
  <script src="{% vite_asset 'src/entries/app.jsx' %}" type="module"></script>

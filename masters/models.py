@@ -191,7 +191,7 @@ class Master(models.Model):
 
     @property
     def is_away(self):
-        return self.work_mode == 'away'
+        return self.uses_away_mode
 
     def save(self, *args, **kwargs):
         if not self.encryption_key:

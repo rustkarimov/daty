@@ -30,7 +30,7 @@
                         </a>
                     {% endif %}
 
-                    {% if master.address and master.work_mode == 'home' %}
+                    {% if master.address and not master.uses_away_mode %}
                         <div class="contact-address mt-1">
                             <i class="fas fa-map-marker-alt"></i> {{ master.address }}
                         </div>
@@ -46,7 +46,7 @@
         <!-- React-контейнер для интерактивной части -->
         <div id="react-master-page"
              data-identifier="{{ master.public_slug }}"
-             data-master-mode="{{ master.work_mode }}"
+             data-master-mode="{{ master.uses_away_mode|yesno:'away,home' }}"
              data-master-address="{{ master.away_base_address|default:'' }}"
              data-travel-time="{{ master.away_travel_time_default|default:0 }}"></div>
     </div>
