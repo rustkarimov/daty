@@ -2,9 +2,9 @@
 /* ========== CALENDAR (CSS Module) =========================== */
 /* ============================================================ */
 
-/* ---- Контейнер календаря (обёртка) ---- */
 .calendar {
     width: 100%;
+    position: relative;
 }
 
 /* ============================================================ */
@@ -17,6 +17,7 @@
     align-items: center;
     margin-bottom: 16px;
     gap: 12px;
+    position: relative;
 }
 
 .navBtn {
@@ -54,6 +55,29 @@
     text-align: center;
 }
 
+.legendBtnTop {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    color: var(--gray-500);
+    font-size: 1rem;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+
+.legendBtnTop:hover {
+    background: var(--gray-100);
+    color: var(--gray-700);
+}
+
 /* ============================================================ */
 /* ========== СЕТКА КАЛЕНДАРЯ ================================= */
 /* ============================================================ */
@@ -84,7 +108,6 @@
 /* ========== ЯЧЕЙКА ДНЯ ====================================== */
 /* ============================================================ */
 
-/* ---- Базовая ячейка (обычно нерабочий день) ---- */
 .dateCell {
     background-color: transparent;
     border-radius: 10px;
@@ -93,7 +116,7 @@
     min-height: 65px;
     cursor: pointer;
     transition: all 0.2s;
-    border: 1px dashed var(--gray-300); /* Пунктир для нерабочих */
+    border: 1px dashed var(--gray-300);
     position: relative;
 }
 
@@ -101,14 +124,12 @@
     border-color: var(--gray-400);
 }
 
-/* ---- Пустая ячейка (для сдвига начала месяца) ---- */
 .dateCell.empty {
     background-color: transparent;
     border: 0;
     cursor: default;
 }
 
-/* ---- Рабочий домашний */
 .dateCell.working {
     background-color: rgb(209, 247, 209);
     border: rgb(163, 247, 163);
@@ -118,52 +139,44 @@
     border-color: var(--gray-400);
 }
 
-/* Рабочий выездной*/
 .dateCell.awayDay {
-    background-color: #ffedd5; /* Светло-оранжевый */
+    background-color: #ffedd5;
     border-color: #fed7aa;
 }
 
-/* ---- Нерабочий день (прозрачный, пунктир) ---- */
 .dateCell.nonWorking {
     background-color: transparent;
     border: 1px dashed var(--gray-300);
     opacity: 1;
 }
 
-/* ---- Прошедший день (полупрозрачный) ---- */
 .dateCell.past {
     opacity: 0.5;
 }
 
-/* ---- Сегодня (графитовая рамка, без траура) ---- */
 .dateCell.today {
-    border: 1.5px solid var(--gray-800); /* Темно-серый, почти черный */
+    border: 1.5px solid var(--gray-800);
     box-shadow: none;
 }
 
-/* ---- Цифра дня (1, 2, 3, ...) ---- */
 .dateNumber {
     font-weight: 600;
     color: var(--gray-800);
     font-size: 0.95rem;
 }
 
-/* Рабочий день — цифра жирнее и больше */
 .dateCell.working .dateNumber {
     font-weight: 800;
     font-size: 1.1rem;
     color: var(--gray-900);
 }
 
-/* ---- Часы работы под цифрой (09:00 - 18:00) ---- */
 .dateTime {
     font-size: 0.65rem;
     margin-top: 5px;
     color: var(--gray-500);
 }
 
-/* ---- Отпуск (пыльно-голубой) ---- */
 .dateCell.vacation {
     background-color: #e0f2fe;
     border: 1px solid #bae6fd;
@@ -192,7 +205,6 @@
     align-items: center;
 }
 
-/* ---- Бейдж с количеством записей ---- */
 .bookingBadge {
     font-size: 0.7rem;
     font-weight: 700;
@@ -207,7 +219,6 @@
     color: rgb(19, 19, 19);
 }
 
-/* ---- Бейдж перерыва (зелёная иконка) ---- */
 .breakBadge {
     font-size: 0.8rem;
     line-height: 1;
@@ -237,51 +248,58 @@
     padding: 24px 0;
 }
 
+/* ============================================================ */
+/* ========== ЛЕГЕНДА (перекрывает календарь) ================= */
+/* ============================================================ */
 
-/* ---- Легенда ---- */
-.legendWrapper {
-    margin-top: 12px;
-    margin-bottom: 0; /* Убираем лишний отступ снизу */
+.legendOverlay {
+    position: absolute;
+    top: 36px;          /* под nav (высота nav ~36px) */
+    right: 0;           /* прижато к правому краю */
+    z-index: 20;
+    pointer-events: none;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.legendContentTop {
+    position: relative;
     display: flex;
     flex-direction: column;
-    align-items: flex-start; /* Прижимаем влево */
-    padding-left: 0; /* Убираем левый отступ */
-}
-
-.legendToggle {
-    background: transparent;
-    border: none;
-    color: var(--gray-500);
-    font-size: 0.8rem;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    cursor: pointer;
-    padding: 4px 8px;
-    border-radius: 20px;
-    transition: all 0.2s;
-}
-
-.legendToggle:hover {
-    background: var(--gray-100);
-    color: var(--gray-700);
-}
-
-.legendContent {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-start; /* Элементы влево */
-    gap: 12px 20px;
-    margin-top: 8px;
-    padding: 12px 16px;
-    background: var(--gray-50);
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 12px 40px 12px 16px;
+    background: rgba(255, 255, 255, 0.98);
     border-radius: 12px;
     border: 1px solid var(--gray-200);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
     font-size: 0.75rem;
     color: var(--gray-600);
     animation: fadeIn 0.3s ease;
-    width: 100%; /* Растягиваем на всю ширину контейнера */
+    width: auto;              /* ← по содержимому */
+    max-width: 260px;         /* ← чтобы не разрасталось */
     box-sizing: border-box;
+    pointer-events: auto;
+}
+
+.legendCloseBtn {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    background: transparent;
+    border: none;
+    color: var(--gray-500);
+    font-size: 0.9rem;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 6px;
+    line-height: 1;
+    transition: all 0.2s ease;
+}
+
+.legendCloseBtn:hover {
+    background: var(--gray-100);
+    color: var(--gray-800);
 }
 
 .legendItem {
@@ -297,26 +315,14 @@
     border: 1px solid var(--gray-300);
 }
 
-/* Легенда: Дома */
 .legendWorkingHome {
     background-color: rgb(209, 247, 209);
     border: 1px solid rgb(163, 247, 163);
 }
 
-/* Легенда: Выезд */
 .legendWorkingAway {
     background-color: #ffedd5;
     border: 1px solid #fed7aa;
-}
-
-.legendWorking {
-    background-color: var(--gray-200);
-    border-color: var(--gray-300);
-}
-
-.legendDayOff {
-    background-color: transparent;
-    border: 1px dashed var(--gray-300);
 }
 
 .legendVacation {
@@ -338,12 +344,10 @@
     font-weight: 700;
 }
 
-
 @keyframes fadeIn {
     from { opacity: 0; transform: translateY(-5px); }
     to { opacity: 1; transform: translateY(0); }
 }
-
 
 /* ============================================================ */
 /* ==================== АДАПТИВ =============================== */
@@ -363,15 +367,15 @@
         min-height: 60px;
         padding: 6px 3px;
     }
-    
+
     .dateNumber {
         font-size: 0.9rem;
     }
-    
+
     .dateTime {
         font-size: 0.6rem;
     }
-    
+
     .weekday {
         font-size: 13px;
     }
@@ -405,7 +409,7 @@
         width: 32px;
         height: 32px;
     }
-    
+
     .navBtn svg {
         width: 16px;
         height: 16px;
@@ -425,7 +429,6 @@
 
 @media (max-width: 768px) {
 
-    /* Рабочий день — цифра жирнее и больше */
     .dateCell.working .dateNumber {
         font-weight: 800;
         font-size: 0.8rem;
@@ -434,14 +437,14 @@
     .dates {
         gap: 6px;
         row-gap: 14px;
-        grid-auto-rows: 45px; 
+        grid-auto-rows: 45px;
     }
 
     .weekdays {
         gap: 3px;
         margin-bottom: 6px;
     }
-    
+
     .weekday {
         font-weight: 700;
         font-size: 0.6rem;
@@ -449,8 +452,7 @@
         text-transform: uppercase;
         letter-spacing: 0.3px;
     }
-    
-    /* Ячейка дня — прозрачная (фон переносим на кружок) */
+
     .dateCell {
         position: relative !important;
         background: transparent !important;
@@ -467,49 +469,41 @@
         min-width: 0;
         overflow: visible;
     }
-    
-    /* Цифра дня (круг) */
+
     .dateNumber {
-        font-size: 0.7rem; /* Чуть меньше, как просил */
+        font-size: 0.7rem;
         font-weight: 600;
         line-height: 1;
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 100%;
-        max-width: 28px;
-        height: auto;
-        aspect-ratio: 1 / 1;
+        width: 28px;
+        height: 28px;
         border-radius: 50%;
         color: var(--gray-800);
         margin: 0 auto;
     }
-    
-    /* Рабочий день Домашний */
+
     .dateCell.working .dateNumber {
- 
         background-color: rgb(209, 247, 209);
-        font-weight: 800; /* Оставляем жирным */
+        font-weight: 800;
+        font-size: 0.8rem;
     }
 
-    /* Рабочий день Выездной */
     .dateCell.awayDay .dateNumber {
         background-color: #ffedd5 !important;
         font-weight: 800;
+        font-size: 0.8rem;
     }
 
-    /* Нерабочий — без кружка */
     .dateCell.nonWorking .dateNumber {
         background-color: transparent !important;
     }
-    
-    /* --- ФИКС ПРОШЕДШИХ ДНЕЙ --- */
-    /* Применяем прозрачность к самому кружку, а не к ячейке */
+
     .dateCell.past .dateNumber {
         opacity: 0.4;
     }
-    
-    /* Сегодня — темная аккуратная обводка */
+
     .dateCell.today .dateNumber {
         border: 1.5px solid var(--gray-800);
         color: var(--gray-900);
@@ -517,14 +511,12 @@
         box-sizing: border-box;
     }
 
-    /* Отпуск — голубой кружок */
     .dateCell.vacation .dateNumber {
         background-color: #e0f2fe !important;
         color: #0369a1 !important;
         font-weight: 700;
     }
 
-    /* Иконки под цифрой */
     .icons {
         position: relative;
         top: 1px;
@@ -537,7 +529,7 @@
         min-height: 12px;
         flex-direction: row;
     }
-    
+
     .bookingBadge {
         font-size: 0.55rem;
         min-width: 13px;
@@ -545,68 +537,66 @@
         border-radius: 50%;
         padding: 0 3px;
     }
-    
+
     .breakBadge svg {
         width: 14px;
         height: 14px;
     }
-    
+
     .dateTime {
         display: none;
     }
-    
+
     .navBtn {
         width: 25px;
         height: 25px;
     }
-    
+
     .navBtn svg {
         width: 16px;
         height: 16px;
     }
-    
+
     .navTitle {
         font-size: 0.9rem;
         min-width: 120px;
     }
 
-    .legendWrapper {
-        align-items: flex-start; 
-        padding-left: 16px;  
+    .legendBtnTop {
+        top: 0;
+        right: 0;
+        font-size: 0.95rem;
+        padding: 4px 6px;
     }
 
-    .legendContent {
-        flex-direction: column;
-        gap: 8px;
-        padding: 10px 12px;
+    .legendContentTop {
+        padding: 10px 36px 10px 12px;
     }
-
-
 }
 
 /* ============================================================ */
 /* ========== <480 (МАЛЕНЬКИЕ СМАРТФОНЫ) ====================== */
 /* ============================================================ */
 
-@media (max-width: 480px) {
+/* @media (max-width: 480px) {
 
     .weekday {
         font-size: 0.5rem;
         padding: 0;
     }
-    
+
     .dates {
         gap: 6px;
         row-gap: 10px;
     }
-    
     .dateNumber {
+        width: 24px;
+        height: 24px;
         font-size: 0.65rem;
     }
-    
+
     .icons {
         min-height: 10px;
         gap: 1px;
-        margin-top: -1px;
     }
-}
+} */

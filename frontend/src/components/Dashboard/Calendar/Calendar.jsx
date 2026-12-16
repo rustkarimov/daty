@@ -40,6 +40,20 @@ export default function Calendar({ masterSlug, masterMode = 'home', onExternalCh
         reloadData();
     }, [reloadData]);
 
+    // Закрытие легенды по клику вне неё
+    useEffect(() => {
+        if (!legendOpen) return;
+
+        function handleClickOutside(e) {
+            if (!e.target.closest(`.${styles.legendContentTop}`) && !e.target.closest(`.${styles.legendBtnTop}`)) {
+                setLegendOpen(false);
+            }
+        }
+
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, [legendOpen]);
+
     function changeMonth(delta) {
         setCurrentDate(prev => new Date(prev.getFullYear(), prev.getMonth() + delta, 1));
     }
@@ -77,34 +91,27 @@ export default function Calendar({ masterSlug, masterMode = 'home', onExternalCh
                         <polyline points="9 6 15 12 9 18" />
                     </svg>
                 </button>
+
+                <button
+                    className={styles.legendBtnTop}
+                    onClick={() => setLegendOpen(!legendOpen)}
+                    title="Показать легенду"
+                >
+                    <i className="fas fa-info-circle" />
+                </button>
             </div>
 
-            {loading ? (
-                <div className={styles.loading}>
-                    <div className="spinner-border" style={{ color: '#4053d3' }} />
-                </div>
-            ) : (
-                <MonthGrid
-                    year={year}
-                    month={month}
-                    calendarData={calendarData}
-                    countsData={countsData}
-                    onDayClick={handleDayClick}
-                />
-            )}
-
-            <div className={styles.legendWrapper}>
-                    <button 
-                        className={styles.legendToggle} 
-                        onClick={() => setLegendOpen(!legendOpen)}
-                        title="Показать легенду"
-                    >
-                        <i className="fas fa-info-circle" />
-                        <i className={`fas fa-chevron-${legendOpen ? 'up' : 'down'}`} style={{ marginLeft: '4px', fontSize: '10px' }} />
-                    </button>
-                
-                {legendOpen && (
-                    <div className={styles.legendContent}>
+            {legendOpen && (
+                <div className={styles.legendOverlay}>
+                    <div className={styles.legendContentTop}>
+                        <button
+                            type="button"
+                            className={styles.legendCloseBtn}
+                            onClick={() => setLegendOpen(false)}
+                            aria-label="Закрыть легенду"
+                        >
+                            ✕
+                        </button>
                         <div className={styles.legendItem}>
                             <div className={`${styles.legendIcon} ${styles.legendWorkingHome}`}></div>
                             <span>Работаю дома</span>
@@ -113,10 +120,6 @@ export default function Calendar({ masterSlug, masterMode = 'home', onExternalCh
                             <div className={`${styles.legendIcon} ${styles.legendWorkingAway}`}></div>
                             <span>Выезд</span>
                         </div>
-                        {/* <div className={styles.legendItem}>
-                            <div className={`${styles.legendIcon} ${styles.legendDayOff}`}></div>
-                            <span>Выходной</span>
-                        </div> */}
                         <div className={styles.legendItem}>
                             <div className={`${styles.legendIcon} ${styles.legendVacation}`}></div>
                             <span>Отпуск</span>
@@ -133,8 +136,22 @@ export default function Calendar({ masterSlug, masterMode = 'home', onExternalCh
                             <span>Есть перерыв</span>
                         </div>
                     </div>
-                )}
-            </div>
+                </div>
+            )}
+
+            {loading ? (
+                <div className={styles.loading}>
+                    <div className="spinner-border" style={{ color: '#4053d3' }} />
+                </div>
+            ) : (
+                <MonthGrid
+                    year={year}
+                    month={month}
+                    calendarData={calendarData}
+                    countsData={countsData}
+                    onDayClick={handleDayClick}
+                />
+            )}
 
             {selectedDate && (
                 <DayModal
