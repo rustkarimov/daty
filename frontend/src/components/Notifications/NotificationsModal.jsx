@@ -27,6 +27,7 @@ const TYPE_BADGE_CLASSES = {
     'system': 'badgeSecondary',
     'promo': 'badgeInfo',
     'warning': 'badgeWarning',
+    'pending_booking': 'badgePending',
 };
 
 const OFFSET_STEP = 10;
@@ -232,6 +233,17 @@ export default function NotificationsModal() {
                 result.push(
                     <div key={`info-${i}`} className={styles.messageInfo}>
                         {line.slice(1).trim()}
+                    </div>
+                );
+                return;
+            }
+
+            // ---- Комментарий клиента (💬) ----
+            if (line.startsWith('💬')) {
+                result.push(
+                    <div key={`comment-${i}`} className={styles.messageComment}>
+                        <i className="fas fa-comment-dots" />
+                        <span>{line.slice(1).trim()}</span>
                     </div>
                 );
                 return;

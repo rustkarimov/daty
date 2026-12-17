@@ -299,6 +299,8 @@ def create_booking(request, identifier):
             notif_msg = f"{date_human} в {booking_time.strftime('%H:%M')}\n{service.name}"
             if is_away and client_address:
                 notif_msg = f"{date_human} в {booking_time.strftime('%H:%M')}\n📍 {client_address}\n{service.name}"
+            if comment.strip():
+                notif_msg += f"\n💬 {comment.strip()}"
 
             Notification.objects.create(
                 master=master,
@@ -520,6 +522,9 @@ def create_multiple_bookings(request, identifier):
                     service_name = f"{service.category.name}: {service_name}"
                 notification_lines.append(f"{booking_time} — {service_name}")
                 time_offset += service.duration
+
+            if comment.strip():
+                notification_lines.append(f"💬 {comment.strip()}")
 
             notification_message = "\n".join(notification_lines)
 

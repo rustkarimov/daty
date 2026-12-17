@@ -59,6 +59,13 @@ export default function UpcomingBookings({
     }
 
     async function handleToggleConfirm(booking) {
+        if (booking.confirmed_by_master) {
+            const ok = await showConfirm(
+                `Снять подтверждение с записи ${booking.client_name} на ${booking.date} в ${booking.time}?`,
+                { type: 'warning' }
+            );
+            if (!ok) return;
+        }
         try {
             const fn = booking.confirmed_by_master ? unconfirmBooking : confirmBooking;
             const data = await fn(booking.id);

@@ -243,6 +243,27 @@
     margin-bottom: 4px;
 }
 
+.messageComment {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    font-size: 0.8rem;
+    color: var(--gray-600);
+    background: var(--gray-50);
+    border-left: 3px solid var(--primary);
+    border-radius: 6px;
+    padding: 6px 10px;
+    margin-top: 6px;
+    line-height: 1.4;
+}
+
+.messageComment i {
+    color: var(--primary);
+    font-size: 0.75rem;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
 .itemDate {
     font-size: 0.7rem;
     color: var(--gray-400);
@@ -288,22 +309,23 @@
 .badge_badgeDanger,
 .badge_badgeWarning,
 .badge_badgeSecondary,
-.badge_badgeInfo {
+.badge_badgeInfo,
+.badge_badgePending {
     font-size: 0.6rem;
-    padding: 1px 8px;
+    padding: 2px 8px;
     border-radius: 30px;
-    color: white;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.3px;
     white-space: nowrap;
 }
 
-.badge_badgeSuccess { background: #10b981; }
-.badge_badgeDanger { background: #ef4444; }
-.badge_badgeWarning { background: #f59e0b; }
-.badge_badgeSecondary { background: var(--gray-500); }
-.badge_badgeInfo { background: #3b82f6; }
+.badge_badgeSuccess { background: #dcfce7; color: #15803d; }
+.badge_badgeDanger { background: #fee2e2; color: #b91c1c; }
+.badge_badgeWarning { background: #fef3c7; color: #b45309; }
+.badge_badgeSecondary { background: var(--gray-100); color: var(--gray-600); }
+.badge_badgeInfo { background: #dbeafe; color: #1d4ed8; }
+.badge_badgePending { background: #ffedd5; color: #c2410c; }
 
 /* ---- Кнопка «Загрузить ещё» ---- */
 .loadMoreWrapper {
