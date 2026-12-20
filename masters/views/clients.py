@@ -529,3 +529,97 @@ def api_get_blacklist(request):
     } for c in clients]
 
     return JsonResponse({'blacklist': data})
+
+
+@login_required
+def get_past_bookings(request):
+    """
+    API: список прошедших записей мастера (пагинация, свежие сверху).
+    GET /api/bookings/past/?page=1&limit=10
+    """
+    master = request.user.master
+    page = int(request.GET.get('page', 1))
+    limit = int(request.GET.get('limit', 10))
+    offset = (page - 1) * limit
+
+    today = date.today()
+
+    qs = Booking.objects.filter(
+        master=master,
+        date__lt=today,
+        status__in=['confirmed', 'completed'],
+    ).select_related('service', 'service__category').order_by('-date', '-time')
+
+    total = qs.count()
+    has_more = offset + limit < total
+    page_items = qs[offset:offset + limit]
+
+    key = master.get_encryption_key()
+
+    data = []
+    for booking in page_items:
+        phone = decrypt_phone(booking.encrypted_phone, key)
+        phone_cleaned = re.sub(r'\D', '', phone)
+
+        service_name = booking.service.name
+        if booking.service.category:
+            service_name = f"{booking.service.category.name}: {service_name}"
+
+        data.append({
+            'id': booking.id,
+            'date': booking.date.strftime('%d.%m.%Y'),
+            'date_iso': booking.date.strftime('%Y-%m-%d'),
+            'time': booking.time.strftime('%H:%M'),
+            'client_name': booking.client_name,
+            'phone': format_phone(phone_cleaned),
+            'phone_raw': phone_cleaned,
+            'service_name': service_name,
+            'client_comment': booking.client_comment or '',
+            'master_comment': booking.master_comment or '',
+            'status': booking.status,
+        })
+
+    return JsonResponse({
+        'bookings': data,
+        'total': total,
+        'page': page,
+        'has_more': has_more,
+    })
+
+@login_required
+@require_http_methods(["POST"])
+def api_update_past_booking(request, booking_id):
+    """
+    API: обновляет имя клиента и комментарий мастера для прошедшей записи.
+    POST /api/booking/<id>/update-past/
+    Body: JSON { client_name, master_comment }
+    """
+    try:
+        booking = Booking.objects.get(id=booking_id, master=request.user.master)
+    except Booking.DoesNotExist:
+        return api_error('Запись не найдена', status=404)
+
+    try:
+        data = json.loads(request.body)
+    except json.JSONDecodeError:
+        return api_error('Неверный формат данных', status=400)
+
+    client_name = data.get('client_name')
+    master_comment = data.get('master_comment')
+
+    if client_name is not None:
+        client_name = client_name.strip()
+        if not client_name:
+            return api_error('Имя не может быть пустым', status=400)
+        booking.client_name = client_name
+
+    if master_comment is not None:
+        booking.master_comment = master_comment.strip()
+
+    booking.save(update_fields=['client_name', 'master_comment'])
+
+    return api_success({
+        'id': booking.id,
+        'client_name': booking.client_name,
+        'master_comment': booking.master_comment,
+    })

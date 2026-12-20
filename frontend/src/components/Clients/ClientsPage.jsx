@@ -7,6 +7,7 @@ import ClientDetailsModal from './ClientDetailsModal';
 import useModal from '../../hooks/useModal';
 import { loadClients, searchClients, loadBlacklist } from '../../api/clients';
 import styles from './ClientsPage.module.css';
+import PastBookingsSection from './PastBookingsSection';
 
 export default function ClientsPage() {
     // Данные
@@ -174,6 +175,8 @@ export default function ClientsPage() {
                 onLoadMore={loadMoreClients}
                 onShowDetails={(key) => setDetailsClientKey(key)}
             />
+
+            <PastBookingsSection />
 
             <BlacklistSection
                 blacklist={blacklist}

@@ -451,6 +451,12 @@ class Booking(models.Model):
     )
     client_comment = models.TextField(verbose_name="Комментарий", blank=True)
 
+    master_comment = models.TextField(
+        verbose_name="Комментарий мастера",
+        blank=True,
+        help_text="Заметка мастера о записи (не видна клиенту)",
+    )
+
     # Дата и время записи
     date = models.DateField(verbose_name="Дата записи")
     time = models.TimeField(verbose_name="Время записи")

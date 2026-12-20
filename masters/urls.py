@@ -98,6 +98,9 @@ urlpatterns = [
     path('api/get-decrypted-phone/<int:booking_id>/', views.get_decrypted_phone, name='api_decrypted_phone'),
     path('api/clients/search/', views.search_clients_api, name='api_search_clients'),
 
+    path('api/bookings/past/', views.get_past_bookings, name='api_past_bookings'),
+    path('api/booking/<int:booking_id>/update-past/', views.api_update_past_booking, name='api_update_past_booking'),
+
     # КЛИЕНТ: АВТОРИЗАЦИЯ ПО ЗВОНКУ
     path('<str:identifier>/api/client/check-phone/', views.api_client_check_phone, name='api_client_check_phone'),
     path('<str:identifier>/api/client/request-call/', views.api_client_request_call, name='api_client_request_call'),
@@ -119,8 +122,6 @@ urlpatterns = [
     path('api/push/check/', views.api_push_check, name='api_push_check'),
 
 
-    
-    
     path('api/master/<str:identifier>/categories/', views.get_master_categories, name='api_master_categories'),
     path('api/<str:identifier>/dates/', views.get_available_dates, name='api_dates'),
     path('api/<str:identifier>/slots/', views.get_available_slots, name='api_slots'),

@@ -30,3 +30,14 @@ export function addToBlacklist(data) {
 export function removeFromBlacklist(clientId) {
     return request(`/api/blacklist/${clientId}/delete/`, { method: 'POST' });
 }
+
+export function loadPastBookings(page = 1, limit = 10) {
+    return request(`/api/bookings/past/?page=${page}&limit=${limit}`, { method: 'GET' });
+}
+
+export function updatePastBooking(bookingId, data) {
+    return request(`/api/booking/${bookingId}/update-past/`, {
+        method: 'POST',
+        body: JSON.stringify(data),
+    });
+}

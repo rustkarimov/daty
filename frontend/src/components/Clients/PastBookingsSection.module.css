@@ -1,0 +1,271 @@
+.card {
+    background: white;
+    border-radius: 16px;
+    border: 1px solid var(--gray-200);
+    margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    overflow: hidden;
+}
+
+.cardHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: var(--gray-50);
+    border-bottom: 1px solid var(--gray-200);
+    cursor: pointer;
+    user-select: none;
+}
+
+.cardTitle {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--gray-700);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.cardTitle i {
+    color: var(--primary);
+}
+
+.chevron {
+    color: var(--gray-500);
+    font-size: 0.85rem;
+    transition: transform 0.2s ease;
+}
+
+.cardBody {
+    padding: 0;
+}
+
+.loading {
+    text-align: center;
+    padding: 40px 0;
+}
+
+.emptyState {
+    text-align: center;
+    padding: 30px 20px;
+    color: var(--gray-500);
+    font-size: 0.9rem;
+}
+
+/* ---- Таблица (десктоп) ---- */
+.tableWrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.table {
+    width: 100%;
+    font-size: 0.9rem;
+    border-collapse: collapse;
+}
+
+.table thead th {
+    font-weight: 600;
+    color: var(--gray-600);
+    border-bottom: 2px solid var(--gray-200);
+    padding: 10px 16px;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    text-align: left;
+    background: var(--gray-50);
+}
+
+.table tbody td {
+    padding: 10px 16px;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--gray-100);
+}
+
+.table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* ---- Мобильные карточки ---- */
+.mobileList {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px 12px;
+}
+
+.mobileCard {
+    background: white;
+    border: 1px solid var(--gray-400);
+    border-radius: 10px;
+    padding: 8px 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    cursor: pointer;
+}
+
+.mobileRowTop {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--gray-800);
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+}
+
+.mobileDate {
+    color: var(--primary);
+}
+
+.mobileTime {
+    font-weight: 600;
+}
+
+.mobilePhone {
+    color: var(--gray-600);
+    font-weight: 500;
+    margin-left: auto;
+    font-size: 0.8rem;
+}
+
+.mobileName {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--gray-800);
+    margin-bottom: 4px;
+}
+
+.mobileActions {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 4px;
+    border-top: 1px solid var(--gray-100);
+    margin-top: 4px;
+}
+
+/* ---- Иконочные кнопки ---- */
+.iconBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--gray-500);
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+
+.iconBtn:hover {
+    background: var(--gray-100);
+    color: var(--gray-700);
+}
+
+/* ---- Кнопка «Загрузить ещё» ---- */
+.loadMoreWrapper {
+    padding: 12px 16px;
+    text-align: center;
+}
+
+.btnOutline {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 16px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    border-radius: 30px;
+    border: 1px solid var(--primary);
+    color: var(--primary);
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btnOutline:hover:not(:disabled) {
+    background: var(--primary);
+    color: white;
+}
+
+.btnOutline:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* ---- Адаптив ---- */
+@media (max-width: 768px) {
+    .card {
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        border-radius: 0;
+    }
+
+    .cardHeader {
+        padding: 8px 12px;
+        background: transparent;
+        border: none;
+    }
+
+    .tableWrapper {
+        display: none;
+    }
+
+    .mobileList {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .mobileCard {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--gray-200);
+        background: white;
+        font-size: 0.85rem;
+        cursor: pointer;
+    }
+
+    .mobileDate {
+        color: var(--primary);
+        font-weight: 600;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    .mobileName {
+        font-weight: 500;
+        color: var(--gray-800);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        min-width: 0;
+        flex: 1;
+    }
+
+    .mobilePhone {
+        color: var(--gray-500);
+        font-size: 0.75rem;
+        white-space: nowrap;
+        flex-shrink: 0;
+        margin-left: 0;
+    }
+
+    .mobileCard .iconBtn {
+        width: 28px;
+        height: 28px;
+        font-size: 0.75rem;
+        flex-shrink: 0;
+    }
+}
