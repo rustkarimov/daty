@@ -72,7 +72,7 @@ export default function Timeline({
 
     const totalMinutes = Math.max(endMin - startMin, 60);
     const isMobile = useIsMobile();
-    const hourHeight = isMobile ? 64 : 80;
+    const hourHeight = isMobile ? 80 : 80; // ← было 64 на мобильном, теперь 80
     const pxPerMinute = hourHeight / 60;
     const totalHeight = totalMinutes * pxPerMinute;
 
@@ -96,6 +96,29 @@ export default function Timeline({
         return d.getFullYear() === t.getFullYear() && d.getMonth() === t.getMonth() && d.getDate() === t.getDate();
     })();
     const showNowLine = isToday && nowMin >= startMin && nowMin <= endMin;
+
+    // ---- Группировка по group_id: для скруглений first/middle/last ----
+    const groupInfo = useMemo(() => {
+        const map = {};
+        const byGroup = {};
+        localBookings.forEach(b => {
+            if (b.group_id) {
+                if (!byGroup[b.group_id]) byGroup[b.group_id] = [];
+                byGroup[b.group_id].push(b);
+            }
+        });
+        Object.entries(byGroup).forEach(([gid, items]) => {
+            items.sort((a, b) => timeToMinutes(a.arrival_start || a.time) - timeToMinutes(b.arrival_start || b.time));
+            items.forEach((item, idx) => {
+                map[item.id] = {
+                    isFirst: idx === 0,
+                    isLast: idx === items.length - 1,
+                    isSingle: items.length === 1,
+                };
+            });
+        });
+        return map;
+    }, [localBookings]);
 
     function handleSaveTravel(e) {
         e.stopPropagation();
@@ -158,7 +181,7 @@ export default function Timeline({
 
     function handleSaveBuffer(e, bookingId, forceValue = null) {
         e.stopPropagation();
-        
+
         let numValue = 0;
         if (forceValue !== null) {
             numValue = forceValue;
@@ -168,16 +191,15 @@ export default function Timeline({
             if (isNaN(numValue) || numValue < 0) { setEditingBuffer(null); return; }
         }
 
-        // Проверка на наложение на следующую запись
         const booking = localBookings.find(b => b.id === bookingId);
         if (booking && numValue > 0) {
             const serviceEnd = timeToMinutes(booking.service_end);
             const arrivalStart = timeToMinutes(booking.arrival_start || booking.time);
-            
+
             const nextBooking = localBookings
                 .filter(b => timeToMinutes(b.arrival_start || b.time) > arrivalStart)
                 .sort((a, b) => timeToMinutes(a.arrival_start || a.time) - timeToMinutes(b.arrival_start || b.time))[0];
-                
+
             if (nextBooking) {
                 const nextArrival = timeToMinutes(nextBooking.arrival_start || nextBooking.time);
                 const maxBuffer = nextArrival - serviceEnd;
@@ -188,17 +210,15 @@ export default function Timeline({
             }
         }
 
-        // Обновляем локально
         setLocalBookings(prev => prev.map(b => {
             if (b.id !== bookingId) return b;
             return { ...b, buffer_after_minutes: numValue, home_buffer_after: numValue };
         }));
 
-        // Отправляем на сервер
         if (onUpdateBooking) {
             onUpdateBooking(bookingId, { buffer_after_minutes: numValue });
         }
-        
+
         setEditingBuffer(null);
     }
 
@@ -275,7 +295,7 @@ export default function Timeline({
         <div className={styles.wrapper}>
             <div className={styles.canvas} onClick={handleEmptyClick}>
                 <div className={styles.grid} style={{ height: `${totalHeight}px` }}>
-                    
+
                     {hourMarks.map(m => (
                         <React.Fragment key={m}>
                             <div className={styles.hourLine} style={{ top: `${(m - startMin) * pxPerMinute}px` }} />
@@ -302,13 +322,13 @@ export default function Timeline({
                         const top = (tb.startMin - startMin) * pxPerMinute;
                         const height = (tb.endMin - tb.startMin) * pxPerMinute;
                         if (height <= 0) return null;
-                        
+
                         const isEditing = editingTravel?.bookingId === tb.bookingId && editingTravel?.type === tb.type;
 
                         return (
-                            <div 
-                                key={`travel-${i}`} 
-                                className={`${styles.travelBg} ${isEditing ? styles.travelBgEditing : ''}`} 
+                            <div
+                                key={`travel-${i}`}
+                                className={`${styles.travelBg} ${isEditing ? styles.travelBgEditing : ''}`}
                                 style={{ top: `${top}px`, height: `${height}px` }}
                             >
                                 {isEditing ? (
@@ -316,7 +336,7 @@ export default function Timeline({
                                         <span className={styles.travelAddress}>
                                             {tb.address ? `${tb.address} —` : 'Дорога —'}
                                         </span>
-                                        <input 
+                                        <input
                                             type="number"
                                             className={styles.editInput}
                                             value={editingTravel.value}
@@ -338,14 +358,14 @@ export default function Timeline({
                                 ) : (
                                     <div className={styles.viewRow}>
                                         <span className={styles.travelAddress}>
-                                            <i className="fas fa-map-marker-alt" /> 
+                                            <i className="fas fa-map-marker-alt" />
                                             {tb.address ? `${tb.address} (${tb.travelTime || 0} мин)` : `${tb.travelTime} мин`}
                                         </span>
-                                        <button 
+                                        <button
                                             className={styles.inlineEditBtn}
-                                            onClick={(e) => { 
-                                                e.stopPropagation(); 
-                                                setEditingTravel({ bookingId: tb.bookingId, type: tb.type, value: tb.travelTime || 0 }); 
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                setEditingTravel({ bookingId: tb.bookingId, type: tb.type, value: tb.travelTime || 0 });
                                             }}
                                         >
                                             <i className="fas fa-pen" />
@@ -359,32 +379,45 @@ export default function Timeline({
                     {localBookings.map(b => {
                         const arrivalStart = timeToMinutes(b.arrival_start || b.time);
                         const serviceEnd = timeToMinutes(b.service_end);
-                        
+
                         const realHeight = (serviceEnd - arrivalStart) * pxPerMinute;
-                        const renderHeight = Math.max(realHeight, 40); 
-                        
+                        const renderHeight = realHeight;
+
                         const top = (arrivalStart - startMin) * pxPerMinute;
-                        
+
                         const isPending = b.status === 'pending';
                         const colorClass = isPending ? styles.pending : styles.confirmed;
-                        
+
                         const arrivalEnd = timeToMinutes(b.arrival_end || b.arrival_start);
                         const arrivalTimeStr = arrivalStart < arrivalEnd
                             ? `${minutesToTime(arrivalStart)}—${minutesToTime(arrivalEnd)}`
                             : minutesToTime(arrivalStart);
 
                         const bufferAfter = isAway ? 0 : (b.home_buffer_after || 0);
-                        const bufferTop = top + renderHeight; 
+                        const bufferTop = top + renderHeight;
                         const bufferHeight = bufferAfter * pxPerMinute;
                         const isEditingBuffer = editingBuffer?.bookingId === b.id;
+
+                        // --- Скругления для составной группы ---
+                        const g = groupInfo[b.id];
+                        let groupRadiusClass = '';
+                        if (g && !g.isSingle) {
+                            if (g.isFirst && g.isLast) groupRadiusClass = styles.groupSingle;
+                            else if (g.isFirst) groupRadiusClass = styles.groupFirst;
+                            else if (g.isLast) groupRadiusClass = styles.groupLast;
+                            else groupRadiusClass = styles.groupMiddle;
+                        }
+
+                        // --- Короткие блоки: скрываем вторую строку, если не влезает ---
+                        const isShort = realHeight < 34;
 
                         return (
                             <React.Fragment key={b.id}>
                                 <div
-                                    className={`${styles.serviceBlock} ${colorClass}`}
-                                    style={{ 
-                                        top: `${top}px`, 
-                                        height: `${renderHeight}px` 
+                                    className={`${styles.serviceBlock} ${colorClass} ${groupRadiusClass} ${isShort ? styles.shortBlock : ''}`}
+                                    style={{
+                                        top: `${top}px`,
+                                        height: `${renderHeight}px`
                                     }}
                                     onClick={(e) => { e.stopPropagation(); onEditBooking(b.id); }}
                                 >
@@ -399,18 +432,18 @@ export default function Timeline({
                                 </div>
 
                                 {!isAway && (
-                                    <div 
+                                    <div
                                         className={`${styles.homeBuffer} ${bufferAfter === 0 && !isEditingBuffer ? styles.homeBufferEmpty : ''}`}
-                                        style={{ 
+                                        style={{
                                             top: `${bufferTop}px`,
-                                            height: bufferAfter > 0 ? `${Math.max(bufferHeight, 24)}px` : '24px' 
+                                            height: bufferAfter > 0 ? `${Math.max(bufferHeight, 24)}px` : '24px'
                                         }}
                                         onClick={(e) => e.stopPropagation()}
                                     >
                                         {isEditingBuffer ? (
                                             <div className={styles.bufferEditRow} onClick={e => e.stopPropagation()}>
                                                 <span>Пауза:</span>
-                                                <input 
+                                                <input
                                                     type="number"
                                                     className={styles.bufferInput}
                                                     value={editingBuffer.value}
@@ -430,7 +463,7 @@ export default function Timeline({
                                         ) : bufferAfter > 0 ? (
                                             <div className={styles.bufferDisplay} onClick={(e) => { e.stopPropagation(); setEditingBuffer({ bookingId: b.id, value: bufferAfter }); }}>
                                                 <span>Пауза {bufferAfter} мин</span>
-                                                <button 
+                                                <button
                                                     className={styles.removeBufferBtn}
                                                     onClick={(e) => {
                                                         e.stopPropagation();
@@ -442,7 +475,7 @@ export default function Timeline({
                                                 </button>
                                             </div>
                                         ) : (
-                                            <button 
+                                            <button
                                                 className={styles.addBufferBtn}
                                                 onClick={(e) => {
                                                     e.stopPropagation();

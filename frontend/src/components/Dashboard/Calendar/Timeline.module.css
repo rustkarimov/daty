@@ -171,6 +171,27 @@
     z-index: 6;
 }
 
+/* ---- Короткие блоки (маленький шрифт, обе строки видны) ---- */
+.shortBlock {
+    padding-top: 1px;
+    padding-bottom: 1px;
+}
+
+.shortBlock .serviceInner {
+    gap: 0;
+}
+
+.shortBlock .line1 {
+    font-size: 0.65rem;
+    line-height: 1.05;
+}
+
+.shortBlock .line2 {
+    font-size: 0.6rem;
+    line-height: 1.05;
+}
+
+
 .pending {
     background: #fef3c7;
     border-left-color: #d97706;
@@ -179,6 +200,34 @@
 .confirmed {
     background: #dcfce7;
     border-left-color: #16a34a;
+}
+
+/* ---- Скругления для составной группы ---- */
+.groupFirst {
+    border-radius: 8px 8px 0 0;
+}
+
+.groupMiddle {
+    border-radius: 0;
+}
+
+.groupLast {
+    border-radius: 0 0 8px 8px;
+}
+
+.groupSingle {
+    border-radius: 8px;
+}
+
+/* Тонкая линия между блоками встык (только между, не под последним) */
+.groupFirst,
+.groupMiddle {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.groupLast,
+.groupSingle {
+    border-bottom: none;
 }
 
 .serviceInner {
@@ -216,7 +265,6 @@
     left: 0;
     right: 0;
     z-index: 10;
-    /* Серая штриховка (как у перерывов) */
     background: repeating-linear-gradient(
         45deg,
         var(--gray-100),
@@ -224,17 +272,14 @@
         var(--gray-200) 4px,
         var(--gray-200) 8px
     );
-    /* Линия снизу для красоты */
     border-bottom: 1px solid var(--gray-300);
-    /* Позволяем контенту центрироваться */
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
-/* Бейдж поверх серой полосы */
 .bufferDisplay {
-    background: white; /* Белый фон, чтобы текст читался */
+    background: white;
     border: 1px solid var(--gray-300);
     border-radius: 12px;
     padding: 2px 6px 2px 10px;
@@ -253,10 +298,14 @@
     color: var(--primary);
 }
 
-/* Убираем прозрачность у пустой зоны, чтобы штриховка не рисовалась */
 .homeBufferEmpty {
     background: transparent !important;
     border-bottom: none !important;
+    pointer-events: none;
+}
+
+.homeBufferEmpty .addBufferBtn {
+    pointer-events: auto;
 }
 
 .removeBufferBtn {
@@ -284,9 +333,9 @@
     top: 0;
     transform: translateY(-50%);
     left: 50%;
-    margin-left: -10px;
-    width: 20px;
-    height: 20px;
+    margin-left: -9px;
+    width: 18px;
+    height: 18px;
     border-radius: 50%;
     background: white;
     border: 1px solid var(--gray-300);
@@ -299,6 +348,7 @@
     transition: all 0.2s ease;
     pointer-events: auto;
     z-index: 15;
+    font-size: 0.65rem;
 }
 
 .addBufferBtn:hover {
@@ -318,6 +368,7 @@
     box-shadow: 0 4px 12px rgba(0,0,0,0.15);
     border: 1px solid var(--primary-light);
     z-index: 20;
+    pointer-events: auto;
 }
 
 .bufferEditRow span {
@@ -462,10 +513,16 @@
     .canvas { padding: 8px 8px 8px 0; }
     .grid { margin-left: 38px; }
     .hourLabel { left: -38px; width: 32px; font-size: 0.6rem; }
-    .serviceBlock { border-radius: 6px; padding: 2px 6px; }
+    .serviceBlock { padding: 2px 6px; }
     .line1 { font-size: 0.7rem; }
     .line2 { font-size: 0.65rem; }
     .travelAddress { font-size: 0.6rem; }
+    .shortBlock .line1 {
+        font-size: 0.6rem;
+    }
+    .shortBlock .line2 {
+        font-size: 0.55rem;
+    }
 }
 
 @media (max-width: 768px) {
@@ -476,7 +533,7 @@
     .canvas { padding: 16px 16px 16px 0; }
     .grid { margin-left: 56px; }
     .hourLabel { left: -56px; width: 48px; font-size: 0.75rem; }
-    .serviceBlock { border-radius: 10px; padding: 4px 12px; }
+    .serviceBlock { padding: 4px 12px; }
     .line1 { font-size: 0.9rem; }
     .line2 { font-size: 0.8rem; }
     .travelAddress { font-size: 0.7rem; }

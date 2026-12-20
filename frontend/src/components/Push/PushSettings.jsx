@@ -86,10 +86,10 @@ export default function PushSettings() {
                         <i className="fas fa-info-circle" />
                         Уведомления приходят, даже если приложение закрыто.
                     </div>
-                    <div className={styles.hint}>
+                    {/* <div className={styles.hint}>
                         <i className="fas fa-lock" />
                         Только о ваших записях. Без рекламы.
-                    </div>
+                    </div> */}
                     {iosHint && (
                         <div className={styles.hint}>
                             <i className="fas fa-mobile-alt" />
