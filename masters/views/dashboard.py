@@ -399,11 +399,20 @@ def get_bookings_by_date(request):
 
     target_date = datetime.strptime(date_str, '%Y-%m-%d').date()
 
-    bookings = Booking.objects.filter(
-        master=master,
-        date=target_date,
-        status__in=['confirmed', 'pending'],
-    ).order_by('time').select_related('service', 'service__category')
+    bookings = list(
+        Booking.objects.filter(
+            master=master,
+            date=target_date,
+            status__in=['confirmed', 'pending'],
+        ).order_by('time').select_related('service', 'service__category')
+    )
+
+    # Для составных записей: собираем времена по group_id,
+    # чтобы понять, последняя ли это услуга в группе.
+    group_times = {}
+    for b in bookings:
+        if b.group_id:
+            group_times.setdefault(b.group_id, []).append(b.time)
 
     key = master.get_encryption_key()
 
@@ -438,6 +447,7 @@ def get_bookings_by_date(request):
             'buffer_before_minutes': booking.buffer_before_minutes or 0,
             'buffer_after_minutes': booking.buffer_after_minutes or 0,
             'duration_extra_minutes': booking.duration_extra_minutes or 0,
+            'group_id': str(booking.group_id) if booking.group_id else None,
         }
 
         # Проверяем режим конкретной записи, а не мастера
@@ -475,7 +485,25 @@ def get_bookings_by_date(request):
             service_start = A_dt
             service_end = service_start + timedelta(minutes=S + extra)
 
-            actual_buffer = booking.buffer_after_minutes or master.home_buffer_between_bookings or 0
+            # Для составной записи (group_id): пауза не нужна между услугами,
+            # но после последней — нужна.
+            if booking.group_id:
+                times = group_times.get(booking.group_id, [])
+                has_next = any(t > booking.time for t in times)
+                if has_next:
+                    actual_buffer = 0
+                else:
+                    actual_buffer = (
+                        booking.buffer_after_minutes
+                        or master.home_buffer_between_bookings
+                        or 0
+                    )
+            else:
+                actual_buffer = (
+                    booking.buffer_after_minutes
+                    or master.home_buffer_between_bookings
+                    or 0
+                )
 
             item.update({
                 'arrival_start': service_start.strftime('%H:%M'),

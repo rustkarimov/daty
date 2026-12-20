@@ -433,6 +433,7 @@ def api_blacklist_add(request):
             )
 
             for booking in future_bookings:
+                booking_group_id = booking.group_id
                 CancelledBooking.objects.create(
                     master=master,
                     service=booking.service,
@@ -449,10 +450,20 @@ def api_blacklist_add(request):
                 booking.delete()
                 cancelled_count += 1
 
+                # Пересчитываем группу, если запись была частью составной
+                if booking_group_id:
+                    remaining = Booking.objects.filter(
+                        master=master, group_id=booking_group_id
+                    )
+                    if remaining.count() <= 1:
+                        remaining.update(group_id=None)
+
         # 2. Если будущих записей не было — создаем фантомную, чтобы клиент остался в истории
         if cancelled_count == 0:
-            # Проверяем, есть ли уже хоть какая-то история (вдруг он был в ЧС раньше)
-            has_history = CancelledBooking.objects.filter(master=master, phone_hash=phone_hash).exists() if phone_hash else False
+            has_history = (
+                CancelledBooking.objects.filter(master=master, phone_hash=phone_hash).exists()
+                if phone_hash else False
+            )
 
             if not has_history:
                 CancelledBooking.objects.create(

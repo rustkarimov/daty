@@ -19,6 +19,8 @@ from tinymce.models import HTMLField
 
 from django.utils import timezone
 
+import uuid
+
 def generate_booking_token():
     """Генерирует уникальный токен для записи."""
     return secrets.token_urlsafe(16)  # 22 символа, URL-safe
@@ -470,6 +472,14 @@ class Booking(models.Model):
         blank=True,
         verbose_name="Токен для клиента",
         help_text="Уникальный токен для управления записью клиентом",
+    )
+
+    group_id = models.UUIDField(
+        null=True,
+        blank=True,
+        db_index=True,
+        verbose_name="ID группы (составная запись)",
+        help_text="Одинаковый UUID у записей одной составной брони. NULL — одиночная запись.",
     )
 
     # ---- Выездной режим ----

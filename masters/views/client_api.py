@@ -4,7 +4,7 @@ API для клиентов: авторизация по звонку, прос�
 import json
 import re
 import secrets
-from datetime import datetime, date
+from datetime import datetime, date, timedelta
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import Http404
@@ -170,6 +170,7 @@ def api_client_cancel_booking(request, identifier, token):
     service_name = service.name
     if service.category:
         service_name = f"{service.category.name}: {service_name}"
+    group_id = booking.group_id
 
     logger.info(
         f"Клиент {client_name} отменил запись #{original_booking_id} "
@@ -211,6 +212,12 @@ def api_client_cancel_booking(request, identifier, token):
 
             # 3. Удаляем оригинальную запись — слот освобождается
             booking.delete()
+            # Если запись была частью составной — пересчитать группу
+            if group_id:
+                remaining = Booking.objects.filter(master=master, group_id=group_id)
+                if remaining.count() <= 1:
+                    remaining.update(group_id=None)
+
     except Exception as e:
         logger.exception(
             f"Ошибка при отмене записи #{original_booking_id} "
@@ -276,10 +283,6 @@ def api_client_update_booking(request, identifier, token):
     if new_date == date.today() and new_time < datetime.now().time():
         return api_error('Время уже прошло. Выберите другое.', status=409)
 
-    # Отдельная проверка: время уже прошло (сегодня)
-    if new_date == date.today() and new_time < datetime.now().time():
-        return api_error('Время уже прошло. Выберите другое.', status=409)
-
     # Проверяем доступность
     calculator = ScheduleCalculator(booking.master)
 
@@ -297,11 +300,20 @@ def api_client_update_booking(request, identifier, token):
     # Сохраняем старые значения
     old_date = booking.date
     old_time = booking.time
+    old_group_id = booking.group_id
+
+    # Перенос — запись выходит из группы (если была)
+    if old_group_id:
+        booking.group_id = None
 
     # Обновляем
     booking.date = new_date
     booking.time = new_time
     booking.save()
+
+    # Пересобираем оставшиеся записи группы (если группа была)
+    if old_group_id:
+        _reschedule_group(booking.master, old_group_id)
 
     import logging
     logger = logging.getLogger(__name__)
@@ -347,6 +359,53 @@ def api_client_update_booking(request, identifier, token):
         logger.error(f"Ошибка push при изменении записи #{booking.id}: {e}")
 
     return api_success({'message': 'Запись изменена'})
+
+
+def _reschedule_group(master, group_id):
+    """
+    Пересобирает оставшиеся записи группы встык, начиная с первой.
+    Если новое время занято другой записью (не из группы) — не сдвигает эту
+    и следующие (оставляет как есть).
+    """
+    group_bookings = list(
+        Booking.objects.filter(master=master, group_id=group_id).order_by('time')
+    )
+    if len(group_bookings) <= 1:
+        # Группа распалась — снимаем group_id с оставшихся
+        if len(group_bookings) == 1:
+            Booking.objects.filter(id=group_bookings[0].id).update(group_id=None)
+        return
+
+    # Первая остаётся на своём месте
+    current_time = datetime.combine(group_bookings[0].date, group_bookings[0].time)
+
+    for i, b in enumerate(group_bookings):
+        if i == 0:
+            # Первая — на месте, сдвигаем курсор на её конец
+            duration = b.service.duration if b.service else 0
+            current_time = current_time + timedelta(minutes=duration)
+            continue
+
+        new_time_dt = current_time
+        new_time = new_time_dt.time()
+
+        # Проверяем, не занято ли это время другой записью (не из группы)
+        conflict = Booking.objects.filter(
+            master=master,
+            date=b.date,
+            time=new_time,
+            status__in=['confirmed', 'pending'],
+        ).exclude(group_id=group_id).exists()
+
+        if conflict:
+            # Не сдвигаем — оставляем как есть, и следующие тоже не сдвигаем
+            break
+
+        b.time = new_time
+        b.save(update_fields=['time'])
+
+        duration = b.service.duration if b.service else 0
+        current_time = new_time_dt + timedelta(minutes=duration)
 
 
 # ============================================================

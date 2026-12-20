@@ -16,6 +16,8 @@ from ..utils.master_utils import get_master_by_identifier
 
 from django.db import IntegrityError, transaction
 
+import uuid
+
 
 # ============================================================
 # ДОСТУПНЫЕ ДАТЫ И СЛОТЫ (ПУБЛИЧНЫЕ)
@@ -443,6 +445,8 @@ def create_multiple_bookings(request, identifier):
         time_offset = 0
         total_services = len(services)
 
+        group_id = uuid.uuid4() if total_services > 1 else None
+
         try:
             with transaction.atomic():
                 for i, service in enumerate(services):
@@ -450,11 +454,8 @@ def create_multiple_bookings(request, identifier):
                         datetime.combine(date.today(), start_time) + timedelta(minutes=time_offset)
                     ).time()
 
-                    # Комментарий: для одной услуги — чистый, для нескольких — с пометкой
-                    if total_services > 1:
-                        service_comment = f"{comment} (услуга {i + 1} из {total_services}: {service.name})"
-                    else:
-                        service_comment = comment
+                    # Комментарий — только то, что написал клиент/мастер (без маркера)
+                    service_comment = comment
 
                     # travel_before: только для первой услуги
                     if travel_time_before is not None and is_away and i == 0:
@@ -491,6 +492,7 @@ def create_multiple_bookings(request, identifier):
                         travel_time_before=travel_before,
                         travel_time_after=travel_after,
                         duration_extra_minutes=extra_minutes,
+                        group_id=group_id,
                     )
                     created_bookings.append(booking)
                     time_offset += service.duration

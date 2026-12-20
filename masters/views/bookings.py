@@ -3,7 +3,7 @@
 """
 import json
 import re
-from datetime import datetime, date
+from datetime import datetime, date, timedelta
 
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import JsonResponse
@@ -131,6 +131,11 @@ def api_update_booking(request, booking_id):
         key = request.user.master.get_encryption_key()
         encrypted_phone = encrypt_phone(client_phone_cleaned, key)
 
+        # Запоминаем старые дату/время/группу
+        old_date = booking.date
+        old_time = booking.time
+        old_group_id = booking.group_id
+
         # Обновление записи
         booking.service = service
         booking.client_name = client_name
@@ -147,6 +152,10 @@ def api_update_booking(request, booking_id):
         # СОХРАНЯЕМ БУФЕРЫ
         booking.buffer_before_minutes = int(buffer_before_minutes or 0)
         booking.buffer_after_minutes = int(buffer_after_minutes or 0)
+
+        # Если меняется дата/время — запись выходит из группы
+        if old_group_id and (old_date != target_date or old_time != target_time):
+            booking.group_id = None
 
         # Проверка на конфликт (warning, не блок)
         warning = None
@@ -169,6 +178,10 @@ def api_update_booking(request, booking_id):
 
         booking.save()
 
+        # Пересобираем оставшиеся записи группы (если группа была и запись вышла)
+        if old_group_id and booking.group_id is None:
+            _reschedule_group(request.user.master, old_group_id)
+
         response_data = {'message': 'Запись обновлена'}
         if warning:
             response_data['warning'] = warning
@@ -181,6 +194,47 @@ def api_update_booking(request, booking_id):
     except Exception as e:
         return api_error('Ошибка при обновлении записи', status=500)
 
+def _reschedule_group(master, group_id):
+    """
+    Пересобирает оставшиеся записи группы встык, начиная с первой.
+    Если новое время занято другой записью (не из группы) — не сдвигает эту
+    и следующие (оставляет как есть).
+    """
+    group_bookings = list(
+        Booking.objects.filter(master=master, group_id=group_id).order_by('time')
+    )
+    if len(group_bookings) <= 1:
+        if len(group_bookings) == 1:
+            Booking.objects.filter(id=group_bookings[0].id).update(group_id=None)
+        return
+
+    current_time = datetime.combine(group_bookings[0].date, group_bookings[0].time)
+
+    for i, b in enumerate(group_bookings):
+        if i == 0:
+            duration = b.service.duration if b.service else 0
+            current_time = current_time + timedelta(minutes=duration)
+            continue
+
+        new_time_dt = current_time
+        new_time = new_time_dt.time()
+
+        conflict = Booking.objects.filter(
+            master=master,
+            date=b.date,
+            time=new_time,
+            status__in=['confirmed', 'pending'],
+        ).exclude(group_id=group_id).exists()
+
+        if conflict:
+            break
+
+        b.time = new_time
+        b.save(update_fields=['time'])
+
+        duration = b.service.duration if b.service else 0
+        current_time = new_time_dt + timedelta(minutes=duration)
+
 
 @login_required
 @require_http_methods(["POST"])
@@ -188,7 +242,15 @@ def api_delete_booking(request, booking_id):
     """API: удаляет запись по ID."""
     try:
         booking = Booking.objects.get(id=booking_id, master=request.user.master)
+        group_id = booking.group_id
+        master = request.user.master
         booking.delete()
+
+        if group_id:
+            remaining = Booking.objects.filter(master=master, group_id=group_id)
+            if remaining.count() <= 1:
+                remaining.update(group_id=None)
+
         return api_success({'message': 'Запись удалена'})
     except Booking.DoesNotExist:
         return api_error('Запись не найдена', status=404)
