@@ -510,6 +510,37 @@ def api_blacklist_delete(request, client_id):
     except Exception:
         return api_error('Ошибка при удалении из черного списка', status=500)
 
+@login_required
+@require_http_methods(["POST"])
+def api_blacklist_update(request, client_id):
+    """Обновляет причину (и имя) клиента в чёрном списке."""
+    try:
+        client = BlacklistedClient.objects.get(id=client_id, master=request.user.master)
+    except BlacklistedClient.DoesNotExist:
+        return api_error('Клиент не найден', status=404)
+
+    try:
+        data = json.loads(request.body)
+    except json.JSONDecodeError:
+        return api_error('Неверный формат данных', status=400)
+
+    reason = data.get('reason')
+    name = data.get('name')
+
+    if name is not None:
+        client.name = name.strip()
+    if reason is not None:
+        client.reason = reason.strip()
+
+    client.save(update_fields=['name', 'reason'])
+
+    return api_success({
+        'id': client.id,
+        'name': client.name,
+        'phone': client.phone,
+        'reason': client.reason,
+        'created_at': timezone.localtime(client.created_at).strftime('%d.%m.%Y %H:%M'),
+    })
 
 @login_required
 def api_get_blacklist(request):
@@ -567,7 +598,7 @@ def get_past_bookings(request):
 
         data.append({
             'id': booking.id,
-            'date': booking.date.strftime('%d.%m.%Y'),
+            'date': booking.date.strftime('%d.%m.%y'),
             'date_iso': booking.date.strftime('%Y-%m-%d'),
             'time': booking.time.strftime('%H:%M'),
             'client_name': booking.client_name,

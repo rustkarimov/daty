@@ -6,12 +6,11 @@ import { loadPastBookings } from '../../api/clients';
 import styles from './PastBookingsSection.module.css';
 
 export default function PastBookingsSection() {
-    const [open, setOpen] = useState(false);
     const [bookings, setBookings] = useState([]);
     const [total, setTotal] = useState(0);
     const [page, setPage] = useState(1);
     const [hasMore, setHasMore] = useState(false);
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(true);
     const [loadingMore, setLoadingMore] = useState(false);
     const [modalBooking, setModalBooking] = useState(null);
 
@@ -34,11 +33,8 @@ export default function PastBookingsSection() {
     }, []);
 
     useEffect(() => {
-        if (open && bookings.length === 0) {
-            reload();
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [open]);
+        reload();
+    }, [reload]);
 
     function loadMore() {
         const nextPage = page + 1;
@@ -67,109 +63,104 @@ export default function PastBookingsSection() {
 
     return (
         <div className={styles.card}>
-            <div className={styles.cardHeader} onClick={() => setOpen(!open)}>
+            <div className={styles.cardHeader}>
                 <h5 className={styles.cardTitle}>
-                    <i className="fas fa-history" />
                     Прошедшие записи
                 </h5>
-                <i className={`fas fa-chevron-${open ? 'up' : 'down'} ${styles.chevron}`} />
             </div>
 
-            {open && (
-                <div className={styles.cardBody}>
-                    {loading ? (
-                        <div className={styles.loading}>
-                            <div className="spinner-border" style={{ color: 'var(--primary)' }} />
-                        </div>
-                    ) : bookings.length === 0 ? (
-                        <div className={styles.emptyState}>Прошедших записей нет</div>
-                    ) : (
-                        <>
-                            {/* Десктоп: таблица */}
-                            <div className={styles.tableWrapper}>
-                                <table className={styles.table}>
-                                    <thead>
-                                        <tr>
-                                            <th>Дата</th>
-                                            <th>Время</th>
-                                            <th>Телефон</th>
-                                            <th>Имя</th>
-                                            <th>Действия</th>
+            <div className={styles.cardBody}>
+                {loading ? (
+                    <div className={styles.loading}>
+                        <div className="spinner-border" style={{ color: 'var(--primary)' }} />
+                    </div>
+                ) : bookings.length === 0 ? (
+                    <div className={styles.emptyState}>Прошедших записей нет</div>
+                ) : (
+                    <>
+                        {/* Десктоп: таблица */}
+                        <div className={styles.tableWrapper}>
+                            <table className={styles.table}>
+                                <thead>
+                                    <tr>
+                                        <th>Дата</th>
+                                        <th>Время</th>
+                                        <th>Телефон</th>
+                                        <th>Имя</th>
+                                        <th>Действия</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {bookings.map(b => (
+                                        <tr key={b.id}>
+                                            <td>{b.date}</td>
+                                            <td>{b.time}</td>
+                                            <td>{b.phone}</td>
+                                            <td>{b.client_name}</td>
+                                            <td>
+                                                <button
+                                                    type="button"
+                                                    className={styles.iconBtn}
+                                                    onClick={() => setModalBooking(b)}
+                                                    title="Подробности"
+                                                >
+                                                    <i className="fas fa-info-circle" />
+                                                </button>
+                                            </td>
                                         </tr>
-                                    </thead>
-                                    <tbody>
-                                        {bookings.map(b => (
-                                            <tr key={b.id}>
-                                                <td>{b.date}</td>
-                                                <td>{b.time}</td>
-                                                <td>{b.phone}</td>
-                                                <td>{b.client_name}</td>
-                                                <td>
-                                                    <button
-                                                        type="button"
-                                                        className={styles.iconBtn}
-                                                        onClick={() => setModalBooking(b)}
-                                                        title="Редактировать"
-                                                    >
-                                                        <i className="fas fa-pen" />
-                                                    </button>
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
 
-                            {/* Мобильный: строки */}
-                                                       
-                            <div className={styles.mobileList}>
-                                {bookings.map(b => (
-                                    <div
-                                        key={b.id}
-                                        className={styles.mobileCard}
-                                        onClick={() => setModalBooking(b)}
-                                    >
-                                        <span className={styles.mobileDate}>{b.date}</span>
-                                        <span className={styles.mobileName}>{b.client_name}</span>
-                                        <span className={styles.mobilePhone}>{b.phone}</span>
-                                        <button
-                                            type="button"
-                                            className={styles.iconBtn}
-                                            onClick={(e) => { e.stopPropagation(); setModalBooking(b); }}
-                                            title="Редактировать"
-                                        >
-                                            <i className="fas fa-pen" />
-                                        </button>
-                                    </div>
-                                ))}
-                            </div>
-
-                            {hasMore && (
-                                <div className={styles.loadMoreWrapper}>
+                        {/* Мобильный: строки */}
+                        <div className={styles.mobileList}>
+                            {bookings.map(b => (
+                                <div
+                                    key={b.id}
+                                    className={styles.mobileCard}
+                                    onClick={() => setModalBooking(b)}
+                                >
+                                    <span className={styles.mobileDate}>{b.date}</span>
+                                    <span className={styles.mobileName}>{b.client_name}</span>
+                                    <span className={styles.mobilePhone}>{b.phone}</span>
                                     <button
                                         type="button"
-                                        className={styles.btnOutline}
-                                        onClick={loadMore}
-                                        disabled={loadingMore}
+                                        className={styles.iconBtn}
+                                        onClick={(e) => { e.stopPropagation(); setModalBooking(b); }}
+                                        title="Подробности"
                                     >
-                                        {loadingMore ? (
-                                            <>
-                                                <i className="fas fa-spinner fa-spin" />
-                                                Загрузка...
-                                            </>
-                                        ) : (
-                                            <>
-                                                <i className="fas fa-chevron-down" />
-                                                Загрузить ещё
-                                            </>
-                                        )}
+                                        <i className="fas fa-info-circle" />
                                     </button>
                                 </div>
-                            )}
-                        </>
-                    )}
-                </div>
-            )}
+                            ))}
+                        </div>
+
+                        {hasMore && (
+                            <div className={styles.loadMoreWrapper}>
+                                <button
+                                    type="button"
+                                    className={styles.btnOutline}
+                                    onClick={loadMore}
+                                    disabled={loadingMore}
+                                >
+                                    {loadingMore ? (
+                                        <>
+                                            <i className="fas fa-spinner fa-spin" />
+                                            Загрузка...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <i className="fas fa-chevron-down" />
+                                            Загрузить ещё
+                                        </>
+                                    )}
+                                </button>
+                            </div>
+                        )}
+                    </>
+                )}
+            </div>
 
             {modalBooking && (
                 <PastBookingModal

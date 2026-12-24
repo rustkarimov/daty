@@ -1,3 +1,7 @@
+/* ============================================================ */
+/* ========== PAST BOOKINGS SECTION (CSS Module) ============== */
+/* ============================================================ */
+
 .card {
     background: white;
     border-radius: 16px;
@@ -9,33 +13,21 @@
 
 .cardHeader {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-start;
     align-items: center;
     padding: 12px 16px;
-    background: var(--gray-50);
+    background: transparent;
     border-bottom: 1px solid var(--gray-200);
-    cursor: pointer;
     user-select: none;
 }
 
 .cardTitle {
-    font-size: 0.95rem;
-    font-weight: 600;
-    color: var(--gray-700);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--gray-800);
     margin: 0;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.cardTitle i {
-    color: var(--primary);
-}
-
-.chevron {
-    color: var(--gray-500);
-    font-size: 0.85rem;
-    transition: transform 0.2s ease;
+    text-align: center;
+    letter-spacing: 0.2px;
 }
 
 .cardBody {
@@ -88,62 +80,42 @@
     border-bottom: none;
 }
 
-/* ---- Мобильные карточки ---- */
+/* ---- Мобильные строки ---- */
 .mobileList {
     display: none;
     flex-direction: column;
-    gap: 8px;
-    padding: 8px 12px;
 }
 
 .mobileCard {
-    background: white;
-    border: 1px solid var(--gray-400);
-    border-radius: 10px;
-    padding: 8px 12px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 4px 0 4px 8px;
+    box-shadow: none;
     cursor: pointer;
-}
-
-.mobileRowTop {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--gray-800);
-    margin-bottom: 4px;
-    flex-wrap: wrap;
 }
 
 .mobileDate {
     color: var(--primary);
-}
-
-.mobileTime {
     font-weight: 600;
-}
-
-.mobilePhone {
-    color: var(--gray-600);
-    font-weight: 500;
-    margin-left: auto;
-    font-size: 0.8rem;
+    font-size: 0.75rem;
+    white-space: nowrap;
 }
 
 .mobileName {
     font-size: 0.85rem;
     font-weight: 500;
     color: var(--gray-800);
-    margin-bottom: 4px;
+    margin: 0;
+    white-space: nowrap;
 }
 
-.mobileActions {
-    display: flex;
-    justify-content: flex-end;
-    padding-top: 4px;
-    border-top: 1px solid var(--gray-100);
-    margin-top: 4px;
+.mobilePhone {
+    color: var(--gray-500);
+    font-size: 0.75rem;
+    font-weight: 500;
+    white-space: nowrap;
+    margin-left: 0;
 }
 
 /* ---- Иконочные кнопки ---- */
@@ -200,19 +172,33 @@
     cursor: not-allowed;
 }
 
-/* ---- Адаптив ---- */
+/* ============================================================ */
+/* ==================== АДАПТИВ =============================== */
+/* ============================================================ */
+
 @media (max-width: 768px) {
+
     .card {
-        background: transparent;
-        border: none;
-        box-shadow: none;
-        border-radius: 0;
+        background: #eef2ff;
+        border: 1px solid var(--gray-200);
+        border-radius: 12px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        overflow: hidden;
     }
 
     .cardHeader {
-        padding: 8px 12px;
+        justify-content: center;
+        padding: 10px 0;
         background: transparent;
-        border: none;
+        /* border-bottom: 1px solid var(--gray-200); */
+    }
+
+    .cardTitle {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: var(--gray-800);
+        text-align: center;
+        letter-spacing: 0.2px;
     }
 
     .tableWrapper {
@@ -222,26 +208,34 @@
     .mobileList {
         display: flex;
         flex-direction: column;
-        gap: 6px;
     }
 
     .mobileCard {
-        display: flex;
+        display: grid;
+        grid-template-columns: 68px minmax(0, 1fr) 95px 28px;
         align-items: center;
-        gap: 8px;
-        padding: 10px 12px;
-        border-radius: 10px;
-        border: 1px solid var(--gray-200);
-        background: white;
+        gap: 6px;
+        padding: 1px 0 1px 8px;
+        /* border-bottom: 1px solid var(--gray-100); */
+        border-radius: 0;
+        border-left: none;
+        border-right: none;
+        border-top: none;
         font-size: 0.85rem;
         cursor: pointer;
+        background: transparent;
+    }
+
+    .mobileCard:last-child {
+        border-bottom: none;
     }
 
     .mobileDate {
         color: var(--primary);
         font-weight: 600;
         white-space: nowrap;
-        flex-shrink: 0;
+        font-size: 0.75rem;
+        line-height: 1.2;
     }
 
     .mobileName {
@@ -251,21 +245,23 @@
         text-overflow: ellipsis;
         white-space: nowrap;
         min-width: 0;
-        flex: 1;
+        line-height: 1.2;
     }
 
     .mobilePhone {
         color: var(--gray-500);
         font-size: 0.75rem;
         white-space: nowrap;
-        flex-shrink: 0;
-        margin-left: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0;
+        line-height: 1.2;
     }
 
     .mobileCard .iconBtn {
         width: 28px;
         height: 28px;
         font-size: 0.75rem;
-        flex-shrink: 0;
+        justify-self: center;
     }
 }

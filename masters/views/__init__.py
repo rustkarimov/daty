@@ -130,6 +130,7 @@ from .clients import (
     api_get_blacklist,
     api_blacklist_add,
     api_blacklist_delete,
+    api_blacklist_update,
     get_past_bookings,
     api_update_past_booking,
 )

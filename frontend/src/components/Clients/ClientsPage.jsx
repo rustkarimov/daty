@@ -156,7 +156,7 @@ export default function ClientsPage() {
     return (
         <div className={styles.page}>
             <div className={styles.pageHeader}>
-                <h2>Статистика</h2>
+                <h2>История</h2>
             </div>
 
             <StatsCards

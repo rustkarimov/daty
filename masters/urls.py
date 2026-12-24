@@ -143,6 +143,7 @@ urlpatterns = [
     path('api/blacklist/list/', views.api_get_blacklist, name='api_blacklist_list'),
     path('api/blacklist/add/', views.api_blacklist_add, name='api_blacklist_add'),
     path('api/blacklist/<int:client_id>/delete/', views.api_blacklist_delete, name='api_blacklist_delete'),
+    path('api/blacklist/<int:client_id>/update/', views.api_blacklist_update, name='api_blacklist_update'),
 
     path('api/notifications/', views.get_notifications, name='api_notifications'),
     path('api/notifications/<int:notification_id>/read/', views.mark_notification_read, name='api_mark_read'),

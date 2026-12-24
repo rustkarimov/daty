@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import useModal from '../../hooks/useModal';
 import { removeFromBlacklist } from '../../api/clients';
+import BlacklistEditModal from './BlacklistEditModal';
 import styles from './BlacklistSection.module.css';
 
 export default function BlacklistSection({
@@ -11,6 +12,7 @@ export default function BlacklistSection({
     onClientsChanged,
 }) {
     const { showAlert, showConfirm } = useModal();
+    const [editClient, setEditClient] = useState(null);
 
     async function handleRemove(client) {
         const ok = await showConfirm(
@@ -22,10 +24,8 @@ export default function BlacklistSection({
         try {
             const data = await removeFromBlacklist(client.id);
             if (data.success) {
-                onDataChanged();       // Обновляем сам блок ЧС
-                if (onClientsChanged) {
-                    onClientsChanged(); // ← Обновляем общий список клиентов (чтобы пропал бейдж)
-                }
+                onDataChanged();
+                if (onClientsChanged) onClientsChanged();
             } else {
                 showAlert(data.error || 'Ошибка удаления', 'error');
             }
@@ -35,21 +35,21 @@ export default function BlacklistSection({
         }
     }
 
+    function handleEditSaved(updated) {
+        setEditClient(null);
+        onDataChanged();
+    }
+
+    function handleEditRemoved() {
+        setEditClient(null);
+        onDataChanged();
+        if (onClientsChanged) onClientsChanged();
+    }
+
     return (
         <div className={styles.card}>
             <div className={styles.cardHeader}>
-                <h5 className={styles.cardTitle}>
-                    <i className="fas fa-ban" />
-                    Чёрный список
-                </h5>
-                <button
-                    type="button"
-                    className={styles.btnPrimary}
-                    onClick={onAddClick}
-                >
-                    <i className="fas fa-plus" />
-                    Добавить
-                </button>
+                <h5 className={styles.cardTitle}>Чёрный список</h5>
             </div>
 
             <div className={styles.cardBody}>
@@ -81,14 +81,24 @@ export default function BlacklistSection({
                                             <td>{client.reason || '—'}</td>
                                             <td>{client.created_at}</td>
                                             <td>
-                                                <button
-                                                    type="button"
-                                                    className={`${styles.iconBtn} ${styles.iconBtnDanger}`}
-                                                    onClick={() => handleRemove(client)}
-                                                    title="Удалить из чёрного списка"
-                                                >
-                                                    <i className="fas fa-trash" />
-                                                </button>
+                                                <div className={styles.actionIcons}>
+                                                    <button
+                                                        type="button"
+                                                        className={styles.iconBtn}
+                                                        onClick={() => setEditClient(client)}
+                                                        title="Редактировать"
+                                                    >
+                                                        <i className="fas fa-pen" />
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        className={`${styles.iconBtn} ${styles.iconBtnDanger}`}
+                                                        onClick={() => handleRemove(client)}
+                                                        title="Удалить из чёрного списка"
+                                                    >
+                                                        <i className="fas fa-trash" />
+                                                    </button>
+                                                </div>
                                             </td>
                                         </tr>
                                     ))}
@@ -96,14 +106,21 @@ export default function BlacklistSection({
                             </table>
                         </div>
 
-                        {/* МОБИЛЬНЫЙ: карточки */}
+                        {/* МОБИЛЬНЫЙ: строки */}
                         <div className={styles.mobileList}>
                             {blacklist.map(client => (
                                 <div key={client.id} className={styles.mobileCard}>
-                                    <div className={styles.mobileHeader}>
-                                        <div className={styles.mobileName}>
-                                            <strong>{client.name}</strong>
-                                        </div>
+                                    <span className={styles.mobileName}>{client.name}</span>
+                                    <span className={styles.mobilePhone}>{client.phone}</span>
+                                    <div className={styles.mobileActions}>
+                                        <button
+                                            type="button"
+                                            className={styles.iconBtn}
+                                            onClick={() => setEditClient(client)}
+                                            title="Редактировать"
+                                        >
+                                            <i className="fas fa-pen" />
+                                        </button>
                                         <button
                                             type="button"
                                             className={`${styles.iconBtn} ${styles.iconBtnDanger}`}
@@ -113,21 +130,32 @@ export default function BlacklistSection({
                                             <i className="fas fa-trash" />
                                         </button>
                                     </div>
-                                    <div className={styles.mobileBody}>
-                                        <div className={styles.mobileRow}>
-                                            <span className={styles.mobilePhone}>{client.phone}</span>
-                                            <span className={styles.mobileDate}>{client.created_at}</span>
-                                        </div>
-                                        <div className={styles.mobileReason}>
-                                            {client.reason || '—'}
-                                        </div>
-                                    </div>
                                 </div>
                             ))}
                         </div>
                     </>
                 )}
+
+                <div className={styles.addButtonWrapper}>
+                    <button
+                        type="button"
+                        className={styles.btnAddBottom}
+                        onClick={onAddClick}
+                    >
+                        <i className="fas fa-plus" />
+                        Добавить
+                    </button>
+                </div>
             </div>
+
+            {editClient && (
+                <BlacklistEditModal
+                    client={editClient}
+                    onClose={() => setEditClient(null)}
+                    onSaved={handleEditSaved}
+                    onRemoved={handleEditRemoved}
+                />
+            )}
         </div>
     );
 }

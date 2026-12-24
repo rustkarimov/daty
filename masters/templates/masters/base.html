@@ -86,7 +86,7 @@
                 </a>
                 <a href="{% url 'clients_statistics' %}" class="nav-item {% if request.resolver_match.url_name == 'clients_statistics' %}active{% endif %}">
                     <i class="fas fa-chart-line"></i>
-                    <span>Статистика</span>
+                    <span>История</span>
                 </a>
                 <a href="{% url 'profile' %}" class="nav-item {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
                     <i class="fas fa-user"></i>
@@ -223,7 +223,7 @@
         </a>
         <a href="{% url 'clients_statistics' %}" class="{% if request.resolver_match.url_name == 'clients_statistics' %}active{% endif %}">
             <i class="fas fa-chart-line"></i>
-            <span>Статистика</span>
+            <span>История</span>
         </a>
         <a href="{% url 'profile' %}" class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
             <i class="fas fa-user"></i>

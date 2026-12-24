@@ -95,35 +95,28 @@ export default function ClientsList({
                             </table>
                         </div>
 
-                        {/* МОБИЛЬНЫЙ: карточки */}
+                        {/* МОБИЛЬНЫЙ: строки */}
                         <div className={styles.mobileList}>
                             {clients.map(client => (
-                                <div key={client.key} className={styles.mobileCard}>
-                                    <div className={styles.mobileCardHeader}>
-                                        <div className={styles.mobileName}>
-                                            <strong>{client.name}</strong>
-                                            {client.is_blacklisted && (
-                                                <span className={styles.badgeDanger}>В чёрном списке</span>
-                                            )}
-                                        </div>
-                                        <button
-                                            type="button"
-                                            className={styles.iconBtn}
-                                            onClick={() => onShowDetails(client.key)}
-                                            title="Подробности"
-                                        >
-                                            <i className="fas fa-info-circle" />
-                                        </button>
-                                    </div>
-                                    <div className={styles.mobileCardBody}>
-                                        <div className={styles.mobileRow}>
-                                            <span className={styles.mobilePhone}>{client.phone || '—'}</span>
-                                            <span className={styles.mobileVisits}>
-                                                <span className={styles.mobileVisitsLabel}>Визитов</span>
-                                                <span className={styles.mobileVisitsCount}>{client.total_visits}</span>
+                                <div key={client.key} className={styles.mobileRow}>
+                                    <span className={styles.mobileName}>
+                                        <strong>{client.name}</strong>
+                                        {client.is_blacklisted && (
+                                            <span className={styles.badgeDanger} title="В чёрном списке">
+                                                <i className="fas fa-ban" />
                                             </span>
-                                        </div>
-                                    </div>
+                                        )}
+                                    </span>
+                                    <span className={styles.mobilePhone}>{client.phone || '—'}</span>
+                                    <span className={styles.mobileVisits}>{client.total_visits}</span>
+                                    <button
+                                        type="button"
+                                        className={styles.iconBtn}
+                                        onClick={() => onShowDetails(client.key)}
+                                        title="Подробности"
+                                    >
+                                        <i className="fas fa-info-circle" />
+                                    </button>
                                 </div>
                             ))}
                         </div>
