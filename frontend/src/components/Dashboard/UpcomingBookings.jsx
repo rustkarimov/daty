@@ -16,7 +16,11 @@ export default function UpcomingBookings({
     const [bookings, setBookings] = useState([]);
     const [total, setTotal] = useState(0);
     const [page, setPage] = useState(1);
-    const [limit, setLimit] = useState(3);
+    const [limit, setLimit] = useState(() => {
+        const saved = localStorage.getItem('upcoming_bookings_limit');
+        const parsed = parseInt(saved, 10);
+        return [3, 5, 10, 15].includes(parsed) ? parsed : 3;
+    });
     const [loading, setLoading] = useState(true);
     const [hasMore, setHasMore] = useState(false);
     const [detailsBookingId, setDetailsBookingId] = useState(null);
@@ -52,6 +56,7 @@ export default function UpcomingBookings({
 
     function handleLimitChange(newLimit) {
         setLimit(newLimit);
+        localStorage.setItem('upcoming_bookings_limit', String(newLimit));
     }
 
     function handleLoadMore() {
