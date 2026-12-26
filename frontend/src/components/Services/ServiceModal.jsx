@@ -24,7 +24,8 @@ export default function ServiceModal({
     );
     const [formName, setFormName] = useState('');
     const [formDescription, setFormDescription] = useState('');
-    const [formDuration, setFormDuration] = useState('');
+    const [formHours, setFormHours] = useState('');
+    const [formMinutes, setFormMinutes] = useState('');
     const [formPrice, setFormPrice] = useState('');
     const [formIsActive, setFormIsActive] = useState(true);
     const [formIsAwayAvailable, setFormIsAwayAvailable] = useState(true); // <--- Новый стейт
@@ -45,7 +46,9 @@ export default function ServiceModal({
                 setFormCategoryId(service.category_id || '');
                 setFormName(service.name || '');
                 setFormDescription(service.description || '');
-                setFormDuration(service.duration || '');
+                const dur = parseInt(service.duration, 10) || 0;
+                setFormHours(Math.floor(dur / 60));
+                setFormMinutes(dur % 60);
                 setFormPrice(service.price || '');
                 setFormIsActive(service.is_active !== false);
                 setFormIsAwayAvailable(service.is_away_available !== false); // <--- Загрузка
@@ -67,7 +70,9 @@ export default function ServiceModal({
         e.preventDefault();
 
         const name = formName.trim();
-        const duration = parseInt(formDuration);
+        const h = parseInt(formHours, 10) || 0;
+        const m = parseInt(formMinutes, 10) || 0;
+        const duration = h * 60 + m;
         const price = parseFloat(formPrice);
 
         if (!name) {
@@ -182,17 +187,36 @@ export default function ServiceModal({
                             <div className={styles.row}>
                                 <div className={styles.formField}>
                                     <label className={styles.formLabel}>
-                                        Длительность (мин) <span className={styles.required}>*</span>
+                                        Длительность <span className={styles.required}>*</span>
                                     </label>
-                                    <input
-                                        type="number"
-                                        className={styles.formInput}
-                                        value={formDuration}
-                                        onChange={e => setFormDuration(e.target.value)}
-                                        min="5"
-                                        step="5"
-                                        placeholder="60"
-                                    />
+                                    <div className={styles.durationRow}>
+                                        <div className={styles.durationField}>
+                                            <input
+                                                type="number"
+                                                className={styles.formInput}
+                                                value={formHours}
+                                                onChange={e => setFormHours(e.target.value)}
+                                                min="0"
+                                                max="23"
+                                                step="1"
+                                                placeholder="0"
+                                            />
+                                            <span className={styles.durationUnit}>ч</span>
+                                        </div>
+                                        <div className={styles.durationField}>
+                                            <input
+                                                type="number"
+                                                className={styles.formInput}
+                                                value={formMinutes}
+                                                onChange={e => setFormMinutes(e.target.value)}
+                                                min="0"
+                                                max="59"
+                                                step="5"
+                                                placeholder="0"
+                                            />
+                                            <span className={styles.durationUnit}>м</span>
+                                        </div>
+                                    </div>
                                 </div>
                                 <div className={styles.formField}>
                                     <label className={styles.formLabel}>

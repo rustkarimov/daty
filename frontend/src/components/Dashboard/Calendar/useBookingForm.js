@@ -168,7 +168,7 @@ export default function useBookingForm({
         setLoadingDates(true);
         setDatesPage(1);
 
-        const limit = window.innerWidth >= 768 ? 16 : 15;
+        const limit = 12;
 
         loadAvailableDates(masterSlug, totalDuration, 1, limit)
             .then(data => {
@@ -188,7 +188,7 @@ export default function useBookingForm({
 
         setLoadingMoreDates(true);
         const nextPage = datesPage + 1;
-        const limit = window.innerWidth >= 768 ? 16 : 15;
+        const limit = 12;
 
         try {
             const data = await loadAvailableDates(masterSlug, totalDuration, nextPage, limit);

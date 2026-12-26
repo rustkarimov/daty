@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { loadMasterCategories } from '../../api/publicBooking';
 import useModal from '../../hooks/useModal';
+import { formatDuration } from '../../utils/duration';
 import styles from './ServicesStep.module.css';
 
 export default function ServicesStep({ identifier, selectedServices, onChange }) {
@@ -94,7 +95,7 @@ export default function ServicesStep({ identifier, selectedServices, onChange })
                     </div>
                     <div className={styles.serviceMeta}>
                         <i className="far fa-clock me-1" />
-                        {service.duration} мин
+                        {formatDuration(service.duration)}
                     </div>
                 </div>
             </div>

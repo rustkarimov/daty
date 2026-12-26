@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { loadAvailableDates } from '../../api/publicBooking';
 import styles from './DatesStep.module.css';
 
-const DATES_LIMIT = 30;
+const DATES_LIMIT = 12;
 
 export default function DatesStep({ identifier, selectedServices, selectedDate, onChange }) {
     const [dates, setDates] = useState([]);

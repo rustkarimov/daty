@@ -195,6 +195,30 @@
     min-width: 200px;
 }
 
+.durationRow {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.durationField {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+}
+
+.durationField .formInput {
+    flex: 1;
+    min-width: 0;
+}
+
+.durationUnit {
+    font-size: 0.85rem;
+    color: var(--gray-500);
+    flex-shrink: 0;
+}
+
 /* На мобильных в столбик */
 @media (max-width: 768px) {
     .checkboxesRow {

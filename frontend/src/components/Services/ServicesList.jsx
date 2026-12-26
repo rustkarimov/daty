@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import useModal from '../../hooks/useModal';
 import { deleteCategory, deleteService } from '../../api/services';
+import { formatDuration } from '../../utils/duration';
 import styles from './ServicesList.module.css';
+
 
 export default function ServicesList({
     categories,
@@ -227,7 +229,7 @@ function ServiceCard({ service, onEdit, onDelete, isAwayEnabled }) { // <-- ДО
             <div className={styles.serviceMeta}>
                 <span className={styles.serviceDuration}>
                     <i className="far fa-clock" />
-                    {service.duration} мин
+                    {formatDuration(service.duration)}
                 </span>
                 <span className={styles.servicePrice}>{service.price} ₽</span>
             </div>

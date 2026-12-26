@@ -33,7 +33,7 @@ def get_available_dates(request, identifier):
     service_id = request.GET.get('service_id')
     total_duration = request.GET.get('total_duration')
     page = int(request.GET.get('page', 1))
-    limit = int(request.GET.get('limit', 30))
+    limit = int(request.GET.get('limit', 12))
 
     duration = None
 

@@ -1,4 +1,5 @@
 import React, { useMemo, useState, useEffect } from 'react';
+import { formatDuration } from '../../../utils/duration';
 import styles from './Timeline.module.css';
 
 const MONTH_NAMES = [
@@ -426,7 +427,7 @@ export default function Timeline({
                                             {arrivalTimeStr} · {b.client_name}
                                         </span>
                                         <span className={styles.line2}>
-                                            {b.category_name ? `${b.category_name}: ` : ''}{b.service_name} ({b.service_duration} мин)
+                                            {b.category_name ? `${b.category_name}: ` : ''}{b.service_name} ({formatDuration(b.service_duration)})
                                         </span>
                                     </div>
                                 </div>

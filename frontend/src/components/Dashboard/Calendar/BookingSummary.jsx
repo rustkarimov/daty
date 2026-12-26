@@ -5,6 +5,7 @@
 
 import React from 'react';
 import shared from './BookingModalShared.module.css';
+import { formatDuration } from '../../../utils/duration';
 import { formatDate } from '../../../utils/date';
 
 /**
@@ -43,7 +44,7 @@ export default function BookingSummary({
                 <div key={s.id} className={shared.summaryRow}>
                     <div className={shared.summaryRowName}>{s.name}</div>
                     <div className={shared.summaryRowMeta}>
-                        {s.duration} мин · {s.price} ₽
+                        {formatDuration(s.duration)} · {s.price} ₽
                     </div>
                 </div>
             ))}
@@ -52,7 +53,7 @@ export default function BookingSummary({
                 <div className={shared.summaryTotal}>
                     <span>Итого</span>
                     <span className={shared.summaryTotalValue}>
-                        {totalDuration} мин · {totalPrice} ₽
+                        {formatDuration(totalDuration)} · {totalPrice} ₽
                     </span>
                 </div>
             )}
