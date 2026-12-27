@@ -58,5 +58,11 @@ def blog_detail(request, slug):
     article = get_object_or_404(Article, slug=slug, is_published=True)
     return render(request, 'masters/public/blog_detail.html', {'article': article})
 
+import logging
+logger = logging.getLogger(__name__)
+
+
 def handler404(request, exception):
-    return render(request, '404.html', status=404)
+    response = render(request, '404.html', status=404)
+    response['Cache-Control'] = 'no-cache, no-store, must-revalidate'
+    return response
