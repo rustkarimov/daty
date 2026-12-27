@@ -4,6 +4,7 @@
 // Используется в AddBookingModal, EditBookingModal, ClientFormStep.
 
 import React from 'react';
+import { formatDuration } from '../../../utils/duration';
 import shared from './BookingModalShared.module.css';
 
 /**
@@ -50,7 +51,7 @@ export default function ServiceCards({
                 </div>
                 <div className={shared.serviceCardMeta}>
                     <i className="far fa-clock me-1" />
-                    {s.duration} мин
+                    {formatDuration(s.duration)}
                 </div>
             </div>
         );

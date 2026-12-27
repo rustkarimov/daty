@@ -214,7 +214,7 @@ export default function ServiceModal({
                                                 step="5"
                                                 placeholder="0"
                                             />
-                                            <span className={styles.durationUnit}>м</span>
+                                            <span className={styles.durationUnit}>мин</span>
                                         </div>
                                     </div>
                                 </div>

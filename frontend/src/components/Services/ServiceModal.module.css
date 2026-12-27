@@ -344,6 +344,33 @@
         gap: 0;
     }
 
+    .durationRow {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+    }
+
+    .durationField {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        flex: 0 0 auto;
+    }
+
+    .durationField .formInput {
+        width: 60px;
+        flex: 0 0 60px;
+        text-align: center;
+        padding: 8px 6px;
+    }
+
+    .durationUnit {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--primary);
+        flex-shrink: 0;
+    }
+
     .footer {
         padding: 12px 16px;
         flex-direction: column-reverse;
