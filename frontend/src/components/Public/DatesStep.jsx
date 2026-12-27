@@ -48,7 +48,6 @@ export default function DatesStep({ identifier, selectedServices, selectedDate, 
         <div className="card mb-4">
             <div className="card-header bg-white">
                 <h5 className="mb-0">
-                    <i className="far fa-calendar-alt me-2" style={{ color: 'var(--primary)' }} />
                     Шаг 2: Выберите дату
                 </h5>
             </div>

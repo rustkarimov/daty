@@ -67,7 +67,6 @@ export default function ClientFormStep({
         <div className="card mb-4">
             <div className="card-header bg-white">
                 <h5 className="mb-0">
-                    <i className="fas fa-pencil-alt me-2" style={{ color: 'var(--primary)' }} />
                     Шаг 4: Ваши данные
                 </h5>
             </div>

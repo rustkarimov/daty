@@ -45,7 +45,6 @@ export default function TimesStep({
         <div className="card mb-4">
             <div className="card-header bg-white">
                 <h5 className="mb-0">
-                    <i className="far fa-clock me-2" style={{ color: 'var(--primary)' }} />
                     Шаг 3: Выберите время
                 </h5>
             </div>

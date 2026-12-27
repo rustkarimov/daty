@@ -122,7 +122,6 @@ export default function ServicesStep({ identifier, selectedServices, onChange })
         return (
             <div className="card mb-4">
                 <div className="card-body text-center py-5">
-                    <i className="fas fa-cut" style={{ fontSize: '3rem', color: 'var(--gray-300)' }} />
                     <p className="text-muted mt-3 mb-0">
                         Мастер пока не опубликовал услуги
                     </p>
@@ -135,7 +134,6 @@ export default function ServicesStep({ identifier, selectedServices, onChange })
         <div className="card mb-4">
             <div className="card-header bg-white">
                 <h5 className="mb-0">
-                    <i className="fas fa-cut me-2" style={{ color: 'var(--primary)' }} />
                     Шаг 1: Выберите услуги (можно несколько, до 3)
                 </h5>
             </div>
