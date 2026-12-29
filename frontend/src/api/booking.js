@@ -6,12 +6,20 @@ export async function loadMasterCategories(masterSlug) {
     return getJson(`/api/master/${masterSlug}/categories/`);
 }
 
-export async function loadAvailableDates(masterSlug, totalDuration, page = 1, limit = 15) {
-    return getJson(`/api/${masterSlug}/dates/?total_duration=${totalDuration}&page=${page}&limit=${limit}`);
+export async function loadAvailableDates(masterSlug, totalDuration, page = 1, limit = 15, isAway = null) {
+    let url = `/api/${masterSlug}/dates/?total_duration=${totalDuration}&page=${page}&limit=${limit}`;
+    if (isAway !== null) {
+        url += `&is_away=${isAway ? 1 : 0}`;
+    }
+    return getJson(url);
 }
 
-export async function loadAvailableSlots(masterSlug, totalDuration, date) {
-    return getJson(`/api/${masterSlug}/slots/?total_duration=${totalDuration}&date=${date}`);
+export async function loadAvailableSlots(masterSlug, totalDuration, date, isAway = null) {
+    let url = `/api/${masterSlug}/slots/?total_duration=${totalDuration}&date=${date}`;
+    if (isAway !== null) {
+        url += `&is_away=${isAway ? 1 : 0}`;
+    }
+    return getJson(url);
 }
 
 export async function createMultipleBookings(masterSlug, data) {

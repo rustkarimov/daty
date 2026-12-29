@@ -279,7 +279,7 @@ class ScheduleCalculator:
         all_slots = []
         current = start_minutes
 
-        while current + slot_display_duration <= end_minutes:
+        while current + check_duration <= end_minutes:
             slot_start = current
             slot_display_end = current + slot_display_duration
 

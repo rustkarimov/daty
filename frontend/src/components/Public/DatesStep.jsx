@@ -12,11 +12,12 @@ export default function DatesStep({ identifier, selectedServices, selectedDate, 
     const [loadingMore, setLoadingMore] = useState(false);
 
     const totalDuration = selectedServices.reduce((sum, s) => sum + s.duration, 0);
+    const isAwayRequired = selectedServices.some(s => s.is_away_available);
 
     useEffect(() => {
         setLoading(true);
         setPage(1);
-        loadAvailableDates(identifier, totalDuration, 1, DATES_LIMIT)
+        loadAvailableDates(identifier, totalDuration, 1, DATES_LIMIT, isAwayRequired)
             .then(data => {
                 setDates(data.dates || []);
                 setHasMore(!!data.has_more);
@@ -26,12 +27,12 @@ export default function DatesStep({ identifier, selectedServices, selectedDate, 
                 console.error('Ошибка загрузки дат:', error);
                 setLoading(false);
             });
-    }, [identifier, totalDuration]);
+    }, [identifier, totalDuration, isAwayRequired]);
 
     function handleLoadMore() {
         const nextPage = page + 1;
         setLoadingMore(true);
-        loadAvailableDates(identifier, totalDuration, nextPage, DATES_LIMIT)
+        loadAvailableDates(identifier, totalDuration, nextPage, DATES_LIMIT, isAwayRequired)
             .then(data => {
                 setDates(prev => [...prev, ...(data.dates || [])]);
                 setHasMore(!!data.has_more);

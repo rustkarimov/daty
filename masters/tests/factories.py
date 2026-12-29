@@ -52,14 +52,14 @@ def create_master(phone='79991234567', first_name='Иван', last_name='Ива�
 # УСЛУГИ
 # ============================================================
 
-def create_service(master, name='Маникюр', duration=60, price=1500, **kwargs):
-    """Создаёт услугу для мастера"""
+def create_service(master, name='Маникюр', duration=60, price=1500, is_away_available=False, **kwargs):
     return Service.objects.create(
         master=master,
         name=name,
         duration=duration,
         price=price,
         is_active=True,
+        is_away_available=is_away_available,
         **kwargs
     )
 

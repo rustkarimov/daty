@@ -33,7 +33,8 @@ def get_available_dates(request, identifier):
     service_id = request.GET.get('service_id')
     total_duration = request.GET.get('total_duration')
     page = int(request.GET.get('page', 1))
-    limit = int(request.GET.get('limit', 12))
+    limit = int(request.GET.get('limit', 30))
+    is_away_param = request.GET.get('is_away')
 
     duration = None
 
@@ -54,6 +55,13 @@ def get_available_dates(request, identifier):
             days_ahead=180,
             min_service_duration=duration
         )
+
+        if is_away_param is not None:
+            is_away_required = is_away_param in ('1', 'true', 'True')
+            all_dates = [
+                d for d in all_dates
+                if calculator.is_away_for_date(d) == is_away_required
+            ]
 
         total = len(all_dates)
         start = (page - 1) * limit
@@ -95,6 +103,7 @@ def get_available_slots(request, identifier):
     date_str = request.GET.get('date')
     exclude_booking_id = request.GET.get('exclude_booking_id')
     original_booking_id = request.GET.get('original_booking_id')
+    is_away_param = request.GET.get('is_away')
 
     if not date_str:
         return JsonResponse({'error': 'Не указана дата'}, status=400)
@@ -119,6 +128,19 @@ def get_available_slots(request, identifier):
 
     try:
         calculator = ScheduleCalculator(master)
+
+        # Проверка соответствия режима дня и услуг
+        day_is_away = calculator.is_away_for_date(target_date)
+        if is_away_param is not None:
+            is_away_required = is_away_param in ('1', 'true', 'True')
+            if day_is_away != is_away_required:
+                return JsonResponse({
+                    'slots': [],
+                    'mode': 'away' if day_is_away else 'home',
+                    'full_duration': 0,
+                    'travel_time_before': 0,
+                })
+
         current_time = None
         if target_date == date.today():
             current_time = datetime.now().time()
@@ -131,15 +153,7 @@ def get_available_slots(request, identifier):
             original_booking_id=int(original_booking_id) if original_booking_id else None
         )
 
-        # Определяем режим дня для отображения длительности
-        is_away_day = False
-        if target_date == date.today():
-            current_time = datetime.now().time()
-        
-        # Проверяем, является ли день выездным через калькулятор
-        working_info = calculator.get_working_hours_and_mode_for_date(target_date)
-        if working_info:
-            is_away_day = working_info[2]
+        is_away_day = day_is_away
 
         if is_away_day:
             W = master.arrival_window_minutes or 0
@@ -163,9 +177,6 @@ def get_available_slots(request, identifier):
         logger.exception(f"Ошибка в get_available_slots: {e}")
         return JsonResponse({'error': str(e)}, status=500)
 
-# ============================================================
-# СОЗДАНИЕ ЗАПИСЕЙ (ПУБЛИЧНЫЕ)
-# ============================================================
 
 def create_booking(request, identifier):
     """API: создаёт одну запись клиентом."""
@@ -193,59 +204,54 @@ def create_booking(request, identifier):
         travel_time_after = data.get('travel_time_after')
         duration_extra_minutes = data.get('duration_extra_minutes')
 
-        # --- 1. Обязательные поля ---
         if not all([service_id, client_name, client_phone, date_str, time_str]):
             return api_error('Заполните все поля', status=400)
 
-        # --- 2. Парсинг даты/времени (ДО использования booking_date) ---
         try:
             booking_date = datetime.strptime(date_str, '%Y-%m-%d').date()
             booking_time = datetime.strptime(time_str, '%H:%M').time()
         except ValueError:
             return api_error('Неверный формат даты или времени', status=400)
 
-        # --- 3. Режим дня (единый источник правды) ---
         calculator = ScheduleCalculator(master)
         is_away = calculator.is_away_for_date(booking_date)
 
-        # --- 4. Адрес обязателен для выезда ---
+        # --- Проверка соответствия услуги и дня ---
+        try:
+            service = Service.objects.get(id=service_id, master=master)
+        except Service.DoesNotExist:
+            return api_error('Услуга не найдена', status=404)
+
+        if service.is_away_available and not is_away:
+            return api_error('Услуга доступна только в выездной день', status=400)
+        if not service.is_away_available and is_away:
+            return api_error('Домашняя услуга доступна только в домашний день', status=400)
+
         if is_away and not client_address:
             return api_error('Укажите адрес для выезда', status=400)
 
-        # --- 5. Телефон ---
         client_phone_cleaned = re.sub(r'\D', '', client_phone)
         if len(client_phone_cleaned) != 11:
             return api_error('Номер телефона должен содержать 11 цифр', status=400)
         if not client_phone_cleaned.startswith('7'):
             return api_error('Номер должен начинаться с 7', status=400)
 
-        # --- 6. Чёрный список ---
         if BlacklistedClient.objects.filter(master=master, phone=client_phone_cleaned).exists():
             return api_error('Не получается записаться. Попробуйте позже.', status=403)
 
-        # --- 7. Услуга ---
-        try:
-            service = Service.objects.get(id=service_id, master=master)
-        except Service.DoesNotExist:
-            return api_error('Услуга не найдена', status=404)
-
-        # --- 8. Прошедшая дата/время ---
         if booking_date < date.today():
             return api_error('Нельзя записаться на прошедшую дату', status=400)
         if booking_date == date.today() and booking_time < datetime.now().time():
             return api_error('Время уже прошло. Выберите другое время.', status=409)
 
-        # --- 9. Доступность слота ---
         slots = calculator.generate_time_slots(booking_date, service.duration)
         is_available = any(slot['start'] == time_str for slot in slots)
         if not is_available:
             return api_error('Это время уже занято. Выберите другое время.', status=409)
 
-        # --- 10. Шифрование телефона ---
         key = master.get_encryption_key()
         encrypted_phone = encrypt_phone(client_phone_cleaned, key)
 
-        # --- 11. Параметры away ---
         travel_before_default = (master.away_travel_time_before_default or 0) if is_away else 0
         travel_after_default = (master.away_travel_time_after_default or 0) if is_away else 0
 
@@ -261,7 +267,6 @@ def create_booking(request, identifier):
 
         final_extra_minutes = int(duration_extra_minutes) if duration_extra_minutes is not None else 0
 
-        # --- 12. Статус ---
         if created_by == 'master':
             booking_status = 'confirmed'
         elif is_away:
@@ -269,7 +274,6 @@ def create_booking(request, identifier):
         else:
             booking_status = 'confirmed'
 
-        # --- 13. Создание (защита от race condition) ---
         try:
             booking = Booking.objects.create(
                 master=master,
@@ -291,7 +295,6 @@ def create_booking(request, identifier):
         except IntegrityError:
             return api_error('К сожалению, это время только что заняли. Пожалуйста, выберите другое.', status=409)
 
-        # --- 14. Уведомление + push ---
         if created_by == 'client':
             from ..models import Notification
             months_ru = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
@@ -374,40 +377,30 @@ def create_multiple_bookings(request, identifier):
         travel_time_after = data.get('travel_time_after')
         duration_extra_minutes = data.get('duration_extra_minutes')
 
-        # --- 1. Обязательные поля ---
         if not service_ids or not client_name or not client_phone or not date_str or not start_time_str:
             return api_error('Заполните все поля', status=400)
 
-        # --- 2. Парсинг даты/времени (ДО использования booking_date) ---
         try:
             booking_date = datetime.strptime(date_str, '%Y-%m-%d').date()
             start_time = datetime.strptime(start_time_str, '%H:%M').time()
         except ValueError:
             return api_error('Неверный формат даты или времени', status=400)
 
-        # --- 3. Режим дня (единый источник правды) ---
         calculator = ScheduleCalculator(master)
         is_away = calculator.is_away_for_date(booking_date)
 
-        # --- 4. Адрес обязателен для выезда ---
-        if is_away and not client_address:
-            return api_error('Укажите адрес для выезда', status=400)
-
-        # --- 5. Телефон ---
         client_phone_cleaned = re.sub(r'\D', '', client_phone)
         if len(client_phone_cleaned) != 11:
             return api_error('Номер телефона должен содержать 11 цифр', status=400)
         if not client_phone_cleaned.startswith('7'):
             return api_error('Номер должен начинаться с 7', status=400)
 
-        # --- 6. Чёрный список ---
         if BlacklistedClient.objects.filter(master=master, phone=client_phone_cleaned).exists():
             if created_by == 'master':
                 return api_error('Этот клиент находится в чёрном списке', status=403)
             else:
                 return api_error('Не получается записаться. Попробуйте позже.', status=403)
 
-        # --- 7. Услуги ---
         services = []
         total_duration = 0
         for sid in service_ids:
@@ -418,29 +411,32 @@ def create_multiple_bookings(request, identifier):
             except Service.DoesNotExist:
                 return api_error(f'Услуга с ID {sid} не найдена', status=404)
 
-        # --- 8. Прошедшая дата/время ---
+        # --- Проверка соответствия услуг и дня ---
+        is_away_required = any(s.is_away_available for s in services)
+        if is_away != is_away_required:
+            return api_error('Услуги не соответствуют режиму дня', status=400)
+
+        if is_away and not client_address:
+            return api_error('Укажите адрес для выезда', status=400)
+
         if booking_date < date.today():
             return api_error('Нельзя записаться на прошедшую дату', status=400)
         if booking_date == date.today() and start_time < datetime.now().time():
             return api_error('Время уже прошло. Выберите другое время.', status=409)
 
-        # --- 9. Доступность слота (на общую длительность) ---
         slots = calculator.generate_time_slots(booking_date, total_duration)
         is_available = any(slot['start'] == start_time_str for slot in slots)
         if not is_available:
             return api_error('Это время уже занято. Выберите другое время.', status=409)
 
-        # --- 10. Шифрование ---
         key = master.get_encryption_key()
         encrypted_phone = encrypt_phone(client_phone_cleaned, key)
 
-        # --- 11. Параметры away ---
         travel_before_default = (master.away_travel_time_before_default or 0) if is_away else 0
         travel_after_default = (master.away_travel_time_after_default or 0) if is_away else 0
 
         extra_minutes = int(duration_extra_minutes) if duration_extra_minutes is not None else 0
 
-        # --- 12. Создание (в транзакции, защита от race) ---
         created_bookings = []
         time_offset = 0
         total_services = len(services)
@@ -454,16 +450,13 @@ def create_multiple_bookings(request, identifier):
                         datetime.combine(date.today(), start_time) + timedelta(minutes=time_offset)
                     ).time()
 
-                    # Комментарий — только то, что написал клиент/мастер (без маркера)
                     service_comment = comment
 
-                    # travel_before: только для первой услуги
                     if travel_time_before is not None and is_away and i == 0:
                         travel_before = int(travel_time_before)
                     else:
                         travel_before = travel_before_default if (is_away and i == 0) else 0
 
-                    # travel_after: только для последней услуги
                     if travel_time_after is not None and is_away and i == total_services - 1:
                         travel_after = int(travel_time_after)
                     else:
@@ -503,7 +496,6 @@ def create_multiple_bookings(request, identifier):
             datetime.combine(date.today(), start_time) + timedelta(minutes=total_duration)
         ).strftime('%H:%M')
 
-        # --- 13. Уведомление + push ---
         if created_by == 'client':
             from ..models import Notification
             months_ru = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
@@ -562,7 +554,6 @@ def create_multiple_bookings(request, identifier):
             except Exception as e:
                 logger.error(f"Ошибка отправки push после записи #{created_bookings[0].id}: {e}")
 
-        # --- 14. Ответ ---
         if is_away:
             message = 'Предварительная запись оформлена. Ждите подтверждения мастера.'
         else:

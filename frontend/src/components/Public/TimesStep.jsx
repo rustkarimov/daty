@@ -16,17 +16,16 @@ export default function TimesStep({
 
     const totalDuration = selectedServices.reduce((sum, s) => sum + s.duration, 0);
     const selectedStart = selectedTime?.start || selectedTime;
+    const isAwayRequired = selectedServices.some(s => s.is_away_available);
 
     useEffect(() => {
         if (!selectedDate) return;
         setLoading(true);
-        loadAvailableSlots(identifier, totalDuration, selectedDate)
+        loadAvailableSlots(identifier, totalDuration, selectedDate, isAwayRequired)
             .then(data => {
                 setSlots(data.slots || []);
                 setFullDuration(data.full_duration || totalDuration);
                 setLoading(false);
-                
-                // Передаем режим дня (дома/выезд) наверх в MasterPage
                 if (onModeChange) {
                     onModeChange(data.mode === 'away');
                 }
@@ -35,7 +34,7 @@ export default function TimesStep({
                 console.error('Ошибка загрузки слотов:', error);
                 setLoading(false);
             });
-    }, [identifier, totalDuration, selectedDate, onModeChange]);
+    }, [identifier, totalDuration, selectedDate, isAwayRequired, onModeChange]);
 
     function handleSelect(slot) {
         if (onChange) onChange({ start: slot.start, end: slot.end || '' });
@@ -57,7 +56,6 @@ export default function TimesStep({
                     <p className="text-muted text-center">Нет свободного времени в этот день</p>
                 ) : (
                     <>
-                
                         <div className="row">
                             {slots.map(slot => (
                                 <div key={slot.start} className="col-6 col-md-3 mb-3">

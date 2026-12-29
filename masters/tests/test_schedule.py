@@ -240,3 +240,44 @@ class MidnightScheduleTest(TestCase):
 
         self.assertGreater(len(slots), 0, "Сегодня не должно быть блокировок от вчера")
         self.assertEqual(slots[0]['start'], '00:00')
+
+
+class ServiceLongerThanDayTest(TestCase):
+    """Услуга не влезает в день с перерывом — слотов нет."""
+
+    def setUp(self):
+        self.master = create_master()
+        self.master.uses_away_mode = False
+        self.master.save()
+        self.test_date = get_next_monday()
+        self.calc = ScheduleCalculator(self.master)
+
+    def test_service_longer_than_day_with_break_no_slots(self):
+        """Услуга 10 ч (600 мин) в день 10–19 (9 ч) с перерывом 14–15 → нет слотов."""
+        from ..models import Schedule, Break
+
+        Schedule.objects.filter(master=self.master).delete()
+        create_schedule(self.master, days=range(7), start=time(10, 0), end=time(19, 0))
+
+        sched = Schedule.objects.filter(master=self.master).first()
+        Break.objects.create(schedule=sched, start_time=time(14, 0), end_time=time(15, 0))
+
+        slots = self.calc.generate_time_slots(self.test_date, 600)
+        self.assertEqual(len(slots), 0)
+
+    def test_service_after_break_not_fit(self):
+        """Услуга 4 ч (240 мин), день 10–19, перерыв 14–15 → слот 15:00 влезает (15:00+240=19:00), 15:30 — нет."""
+        from ..models import Schedule, Break
+
+        Schedule.objects.filter(master=self.master).delete()
+        create_schedule(self.master, days=range(7), start=time(10, 0), end=time(19, 0))
+
+        sched = Schedule.objects.filter(master=self.master).first()
+        Break.objects.create(schedule=sched, start_time=time(14, 0), end_time=time(15, 0))
+
+        slots = self.calc.generate_time_slots(self.test_date, 240)
+
+        # Слот 15:00 должен быть (15:00 + 240 = 19:00, влезает)
+        self.assertTrue(any(s['start'] == '15:00' for s in slots))
+        # Слот 15:30 не должен (15:30 + 240 = 19:30 > 19:00)
+        self.assertFalse(any(s['start'] == '15:30' for s in slots))
