@@ -4,12 +4,14 @@ import shared from './BookingModalShared.module.css';
 import useModal from '../../../hooks/useModal';
 import useBodyLock from '../../../hooks/useBodyLock';
 import { formatDate } from '../../../utils/date';
+import { formatDuration } from '../../../utils/duration';
 import useBookingForm from './useBookingForm';
 import ServiceCards from './ServiceCards';
 import DateGrid from './DateGrid';
 import SlotGrid from './SlotGrid';
 import BookingSummary from './BookingSummary';
 import ClientForm from './ClientForm';
+
 
 export default function AddBookingModal({
     masterSlug,
@@ -212,7 +214,7 @@ export default function AddBookingModal({
                                     </p>
                                 )}
                                 <p className={shared.successMeta}>
-                                    {createdBooking.totalDuration} мин · {createdBooking.totalPrice} ₽
+                                    {formatDuration(createdBooking.totalDuration)} · {createdBooking.totalPrice} ₽
                                 </p>
                             </div>
                         </div>

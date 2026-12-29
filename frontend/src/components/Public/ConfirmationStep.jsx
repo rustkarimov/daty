@@ -1,4 +1,5 @@
 import React from 'react';
+import { formatDuration } from '../../utils/duration';
 import styles from './ConfirmationStep.module.css';
 
 const MONTH_NAMES = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
@@ -66,7 +67,7 @@ export default function ConfirmationStep({
                     </div>
                     <div className={styles.detailRow}>
                         <span className={styles.detailLabel}>Длительность</span>
-                        <span>{totalDuration} мин</span>
+                        <span>{formatDuration(totalDuration)}</span>
                     </div>
                     <div className={styles.detailRow}>
                         <span className={styles.detailLabel}>Стоимость</span>
