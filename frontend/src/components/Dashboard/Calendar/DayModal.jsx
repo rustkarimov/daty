@@ -102,6 +102,7 @@ export default function DayModal({ dateStr, masterSlug, masterMode = 'home', onC
                     start_time: workStart,
                     end_time: workEnd,
                     breaks: newBreaks.filter(b => b.start && b.end),
+                    is_away_day: dayData?.is_away_day || false,
                 }),
             });
             if (!data.success) {
@@ -242,6 +243,7 @@ export default function DayModal({ dateStr, masterSlug, masterMode = 'home', onC
                     start_time: editHours.start,
                     end_time: editHours.end,
                     breaks: breaks.filter(b => b.start && b.end),
+                    is_away_day: dayData?.is_away_day || false,
                 }),
             });
             if (!data.success) {
