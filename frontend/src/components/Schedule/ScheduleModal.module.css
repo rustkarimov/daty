@@ -245,6 +245,7 @@
     }
 
     .row .formField {
+        flex: 0 0 auto;
         margin-bottom: 14px;
     }
 
@@ -261,12 +262,14 @@
     /* Фикс для полей даты и времени */
     .formInput[type="time"],
     .formInput[type="date"] {
-        padding: 6px 12px; /* Убираем огромные отступы */
-        height: 40px;      /* Фиксируем высоту */
-        min-height: 40px;
-        font-size: 0.9rem;
-        line-height: 1.5;
-        -webkit-appearance: none; /* Убираем нативные стили Safari */
+        width: 110px;
+        flex: 0 0 110px;
+        height: 40px;
+        font-size: 16px;
+        padding: 6px 10px;
+        text-align: left;
+        box-sizing: border-box;
+        -webkit-appearance: none;
         appearance: none;
     }
 }
