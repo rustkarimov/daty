@@ -179,7 +179,7 @@ export default function ServicesList({
                                     />
                                 )}
                                 <i className="fas fa-tag" />
-                                <span>Без категории</span>
+                                <span>Другие услуги</span>
                                 <span className={styles.badge}>{uncategorized.length}</span>
                             </div>
                         </div>

@@ -177,18 +177,32 @@ export default function ServicesStep({ identifier, selectedServices, onChange })
                     );
                 })}
 
-                {/* Без категории */}
+                {/* Другие услуги (без категории) */}
                 {uncategorized.length > 0 && (
-                    <div className={styles.categoryGroup}>
-                        <div className={styles.categoryTitle} style={{ cursor: 'default' }}>
-                            <i className="fas fa-tag me-1" style={{ color: 'var(--gray-400)', fontSize: '0.7rem' }} />
-                            Без категории
-                            <span className={styles.badge}>{uncategorized.length}</span>
+                    categories.length > 0 ? (
+                        <div className={styles.categoryGroup}>
+                            <div
+                                className={styles.categoryTitle}
+                                onClick={() => toggleCategory('uncategorized')}
+                            >
+                                <i
+                                    className={`fas fa-chevron-right ${styles.chevron} ${openCategories.has('uncategorized') ? styles.chevronOpen : ''}`}
+                                />
+                                <i className="fas fa-tag me-1" style={{ color: 'var(--gray-400)', fontSize: '0.7rem' }} />
+                                Другие услуги
+                                <span className={styles.badge}>{uncategorized.length}</span>
+                            </div>
+                            <div className="row" style={{ display: openCategories.has('uncategorized') ? 'flex' : 'none' }}>
+                                {uncategorized.map(s => renderServiceCard(s, null))}
+                            </div>
                         </div>
-                        <div className="row">
-                            {uncategorized.map(s => renderServiceCard(s, null))}
+                    ) : (
+                        <div className={styles.categoryGroup}>
+                            <div className="row">
+                                {uncategorized.map(s => renderServiceCard(s, null))}
+                            </div>
                         </div>
-                    </div>
+                    )
                 )}
                 
             </div>

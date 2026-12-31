@@ -64,12 +64,19 @@
 }
 
 .badge {
-    font-weight: 400;
-    font-size: 0.6rem;
-    background: var(--gray-100);
-    color: var(--gray-500);
-    padding: 2px 8px;
-    border-radius: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    background: transparent;
+    color: var(--gray-900);
+    border: 1px solid var(--gray-900);
+    border-radius: 50%;
+    font-weight: 600;
+    font-size: 0.65rem;
+    line-height: 1;
     margin-left: 4px;
 }
 

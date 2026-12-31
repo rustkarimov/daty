@@ -3,7 +3,7 @@
 // Сетка карточек услуг, сгруппированных по категориям.
 // Используется в AddBookingModal, EditBookingModal, ClientFormStep.
 
-import React from 'react';
+import React, { useState } from 'react';
 import { formatDuration } from '../../../utils/duration';
 import shared from './BookingModalShared.module.css';
 
@@ -22,6 +22,7 @@ export default function ServiceCards({
     onToggle,
     showCloseButton = false,
 }) {
+    const [otherOpen, setOtherOpen] = useState(false);
     const selectedSet = new Set(selectedIds || []);
 
     function renderServiceCard(s, categoryName) {
@@ -69,12 +70,29 @@ export default function ServiceCards({
             ))}
 
             {uncategorized.length > 0 && (
-                <div style={{ marginBottom: '12px' }}>
-                    <div className={shared.categoryLabel}>Без категории</div>
-                    <div className={shared.grid}>
-                        {uncategorized.map(s => renderServiceCard(s, null))}
+                categories.length > 0 ? (
+                    <div style={{ marginBottom: '12px' }}>
+                        <div
+                            className={shared.categoryLabel}
+                            style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}
+                            onClick={() => setOtherOpen(!otherOpen)}
+                        >
+                            <i className={`fas fa-chevron-${otherOpen ? 'down' : 'right'}`} style={{ fontSize: '0.6rem' }} />
+                            Другие услуги
+                        </div>
+                        {otherOpen && (
+                            <div className={shared.grid}>
+                                {uncategorized.map(s => renderServiceCard(s, null))}
+                            </div>
+                        )}
                     </div>
-                </div>
+                ) : (
+                    <div style={{ marginBottom: '12px' }}>
+                        <div className={shared.grid}>
+                            {uncategorized.map(s => renderServiceCard(s, null))}
+                        </div>
+                    </div>
+                )
             )}
         </>
     );
