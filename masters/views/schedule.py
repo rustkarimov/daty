@@ -236,7 +236,14 @@ def api_add_extra_day(request):
         start_time = data.get('start_time')
         end_time = data.get('end_time')
         breaks = data.get('breaks', [])
-        is_away_day = data.get('is_away_day', False)
+        if 'is_away_day' in data:
+            is_away_day = bool(data.get('is_away_day'))
+        elif extra_day_id:
+            # редактирование — сохранить текущее значение
+            existing = ExtraWorkingDay.objects.filter(id=extra_day_id, master=master).first()
+            is_away_day = existing.is_away_day if existing else False
+        else:
+            is_away_day = False
 
         if not date_str or not start_time or not end_time:
             return api_error('Заполните все обязательные поля', status=400)
