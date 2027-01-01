@@ -472,18 +472,6 @@ body {
 
 }
 
-/* Тень, которая "дышит" вместе с телефоном */
-.phone-shadow {
-    position: absolute;
-    bottom: -30px;
-    left: 10%;
-    width: 80%;
-    height: 30px;
-    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.2) 0%, transparent 70%);
-    z-index: 0;
-    animation: shadowPulse 6s ease-in-out infinite;
-}
-
 /* Картинка телефона */
 .phone-frame-img {
     position: relative;
@@ -498,14 +486,15 @@ body {
 /* Контейнер для видео (вырез экрана) */
 .phone-screen-container {
     position: absolute;
-    top: 2.2%; /* ← Подгони под свой мокап */
-    left: 5.5%; /* ← Подгони под свой мокап */
-    width: 89%; /* ← Подгони под свой мокап */
-    height: 95.5%; /* ← Подгони под свой мокап */
-    border-radius: 30px; /* ← Подгони под свой мокап */
+    top: 5%;          /* было 2.2% — сдвинули вниз под чёлку */
+    left: 7%;
+    width: 85%;
+    height: 93%;      /* было 95.5% — уменьшили, чтобы не вылезало снизу */
+    border-radius: 0px 0px 30px 30px;
     overflow: hidden;
     background: #000;
-    z-index: 1; /* Видео под рамкой */
+    z-index: 1;
+    border: none;
 }
 
 .phone-screen-container video {
@@ -539,7 +528,6 @@ body {
         width: 250px;
         height: 500px;
     }
-    .phone-screen-container,
     .phone-glare {
         border-radius: 36px;
     }

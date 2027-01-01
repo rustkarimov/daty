@@ -38,18 +38,16 @@
     <div class="hero-single-phone-wrapper">
         <!-- Легкое парение -->
         <div class="hero-single-phone animate-float">
-            
-            <!-- Фоновая тень под телефоном (для объема) -->
-            <div class="phone-shadow"></div>
 
             <!-- Твой мокап -->
-            <img src="{% static 'images/phone-front.png' %}" alt="Смартфон" class="phone-frame-img">
+            <img src="{% static 'images/phone.png' %}" alt="Смартфон" class="phone-frame-img">
             
             <!-- Видео внутри экрана -->
             <div class="phone-screen-container">
-                <video autoplay loop muted playsinline poster="{% static 'images/video-poster.jpg' %}">
-                    <!-- Твое смонтированное видео (лучше webm, если есть) -->
+                <video autoplay loop muted playsinline preload="metadata"
+                    poster="{% static 'images/video-poster.jpg' %}">
                     <source src="{% static 'video/hero.webm' %}" type="video/webm">
+                    <source src="{% static 'video/hero.mp4' %}" type="video/mp4">
                 </video>
             </div>
 
